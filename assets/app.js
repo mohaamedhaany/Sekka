@@ -28,7 +28,8 @@ function excerpt(j){
   if(out.length>165){ out=out.slice(0,165).replace(/\s+\S*$/,'')+'…'; }
   return out;
 }
-const flagImg=j=>j.countryCode&&j.countryCode!=='WW'?`<img class="fl" src="https://flagcdn.com/w20/${String(j.countryCode).toLowerCase()}.png" alt="" loading="lazy" width="18" height="13">`:(j.countryCode==='WW'?'<span class="gl">🌍</span>':' ');
+const FLAGS=['eg','sa','ae','de','gb','fr','jo','nl','bh','us','ch','om','qa','kw','ca','pl','es','br','ph','in','ar','au','dz','ma','ie','za'];
+const flagImg=j=>j.countryCode&&j.countryCode!=='WW'&&FLAGS.includes(String(j.countryCode).toLowerCase())?`<img class="fl" src="assets/flags/${String(j.countryCode).toLowerCase()}.png" alt="" loading="lazy" width="18" height="13">`:(j.countryCode==='WW'?'<span class="gl">🌍</span>':' ');
 const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const fmt=n=>new Intl.NumberFormat('en-US').format(n);
 function ago(d){ if(d===null||d===undefined) return ''; if(d<=0) return 'النهاردة'; if(d===1) return 'منذ يوم'; if(d<7) return `منذ ${d} أيام`; if(d<30) return `منذ ${Math.round(d/7)} أسابيع`; return `منذ ${Math.round(d/30)} شهر`; }
@@ -51,20 +52,26 @@ function footer(){return `<footer class="site"><div class="wrap cols">
 </div></footer>`;}
 
 function badgeNew(j){ return (j.postedDays!==null&&j.postedDays!==undefined&&j.postedDays<=7)?'<span class="chip fresh">جديد</span>':''; }
+function coHue(s){ let h=0; const t=(s||'').trim(); for(let i=0;i<t.length;i++){ h=(h*31+t.charCodeAt(i))>>>0; } return h%360; }
+function coInit(s){ const t=(s||'?').trim().replace(/^(شركة|مؤسسة|مجموعة|بنك)\s+/,''); return (t[0]||'?'); }
 function jobCard(j,opt={}){
   const m=opt.match;
   return `<article class="job" data-href="job.html?id=${encodeURIComponent(j.id)}">
     <div class="top">
-      <div style="min-width:0">
+      <div class="main">
+        <span class="coLogo" style="--h:${coHue(j.company)}" aria-hidden="true">${esc(coInit(j.company))}</span>
+        <div class="txt">
         ${j.arTitle?`<div class="jobAr">${esc(j.arTitle)}</div>`:''}
         <h3><a href="job.html?id=${encodeURIComponent(j.id)}">${esc(j.title)}</a></h3>
-        <div class="co">${esc(j.company)} · ${esc(j.city||'—')} · ${LV[j.level]||'—'}</div>
+        <div class="co"><span>${esc(j.company)}</span><i>·</i><span>${esc(j.city||'—')}</span></div>
         <div class="meta">
           <span class="chip flag">${flagImg(j)}${esc(j.countryLabel||'')}</span>
+          ${LV[j.level]?`<span class="chip">${LV[j.level]}</span>`:''}
           ${badgeNew(j)}${ago(j.postedDays)?`<span class="chip">${ago(j.postedDays)}</span>`:''}
           ${j.relocation?'<span class="chip warm">فرصة سفر</span>':''}
           ${(j.postedDays!=null&&j.postedDays>45)?'<span class="chip rose">ممكن تكون قديمة</span>':''}
           ${j.remote==='remote'?'<span class="chip blue">عن بعد</span>':''}
+        </div>
         </div>
       </div>
       <div class="side">

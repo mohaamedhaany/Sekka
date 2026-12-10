@@ -10,15 +10,22 @@ const pages=[];
   const p=path.join(d,e.name);
   if(e.isDirectory()) walk(p); else if(e.name.endsWith('.html')) pages.push(p);
 }})('.');
+// بريلود على الوزن الأساسي للعربي واللاتيني — الخطوط كلها محلية فالصفحة بتفرش بنفس الشكل أوفلاين.
+const FONTS=['assets/fonts/plex-ar-400.woff2','assets/fonts/inter-400.woff2'];
 let n=0; const used={};
 for(const f of pages){
-  const s=fs.readFileSync(f,'utf8');
+  let s=fs.readFileSync(f,'utf8');
+  const orig=s;
+  const mm=s.match(/href="((?:\.\.\/)*|\/Sekka\/)assets\/style\.css/);
+  const pre0=mm?mm[1]:'';
+  const pre=FONTS.map(x=>`<link rel="preload" href="${pre0}${x}" as="font" type="font/woff2" crossorigin>`).join('\n');
+  if(!s.includes('plex-ar-400.woff2')) s=s.replace('<link rel="stylesheet"', pre+'\n<link rel="stylesheet"');
   const out=s.replace(/((?:\.\.\/|\/Sekka\/)?assets\/[^"?'#]+\.(?:css|js))(\?v=[^"']*)?/g,(m,p1)=>{
     const rel=p1.replace(/^\/Sekka\//,'').replace(/^(\.\.\/)+/,'');
     if(!fs.existsSync(rel)) return m;
     used[rel]=used[rel]||hashOf(rel);
     return p1+'?v='+used[rel];
   });
-  if(out!==s){ fs.writeFileSync(f,out); n++; }
+  if(out!==orig){ fs.writeFileSync(f,out); n++; }
 }
 console.log(JSON.stringify({stamped:n,assets:used}));
