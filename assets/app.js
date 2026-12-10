@@ -143,6 +143,7 @@ async function boot(){
   }
   try{ const pr=await fetch('data/paths.json'); S.paths=await pr.json(); }catch(e){}
   paint();
+  document.dispatchEvent(new Event('sekka:ready'));
   if(!S.jobs.length){ const box=document.querySelector('.jobs'); if(box) box.innerHTML='<div class="empty">مش قادرين نحمّل الوظايف دلوقتي — <a href="'+location.pathname+'?t='+Date.now()+'">جرّب تحديث الصفحة</a></div>'; }
 }
 
