@@ -4,9 +4,18 @@ const SRC='data/jobs.json';
 const OUT='data';
 const jobs=JSON.parse(fs.readFileSync(SRC,'utf8'));
 const GULF=['SA','AE','KW','QA','BH','OM'];
+const SEEN=`${OUT}/seen.json`;
+let seen={}; try{ seen=JSON.parse(fs.readFileSync(SEEN,'utf8')); }catch{}
+const meta0=(()=>{ try{ return JSON.parse(fs.readFileSync(`${OUT}/meta.json`,'utf8')); }catch{ return {}; } })();
+const seedSec=Math.floor(new Date(meta0.generatedAt||Date.now()).getTime()/1000);
+const liveIds=new Set(jobs.map(j=>j.id));
+for(const id of Object.keys(seen)) if(!liveIds.has(id)) delete seen[id];
+let brandNew=0;
+for(const j of jobs){ if(!seen[j.id]){ seen[j.id]=seedSec; brandNew++; } }
+fs.writeFileSync(SEEN, JSON.stringify(seen));
 const KEEP=['id','source','sourceLabel','company','title','city','country','countryCode','countryLabel','remote','employment','level','postedAt','postedDays','status','url','tags','track','trackLabel','skills','salary','salaryNum','salaryEGPLo','salaryEGPHi','salaryCur','salaryPer','snippet','hasDesc','descLen','kind','relocation'];
 const rank=j=>j.countryCode==='EG'?0:(GULF.includes(j.countryCode)?1:(j.relocation?2:(j.remote==='remote'?3:4)));
-const slim=j=>{const o={};for(const k of KEEP){if(j[k]!==undefined&&j[k]!==null&&j[k]!=='')o[k]=k==='snippet'?String(j[k]).slice(0,260):j[k];}return o;};
+const slim=j=>{const o={fst:seen[j.id]};for(const k of KEEP){if(j[k]!==undefined&&j[k]!==null&&j[k]!=='')o[k]=k==='snippet'?String(j[k]).slice(0,260):j[k];}return o;};
 const sorted=jobs.slice().sort((a,b)=>rank(a)-rank(b)||((a.postedDays??999)-(b.postedDays??999)));
 const s0=sorted.slice(0,400).map(slim);
 const s1=sorted.slice(400,3000).map(slim);
@@ -24,4 +33,4 @@ const meta={...old,
   shards:3};
 fs.writeFileSync(`${OUT}/meta.json`,JSON.stringify(meta,null,1));
 const kb=p=>Math.round(fs.statSync(`${OUT}/${p}`).size/1024);
-console.log(JSON.stringify({meta,sizes:{s0:kb('list-0.json'),s1:kb('list-1.json'),s2:kb('list-2.json'),jobs:kb('jobs.json')}}));
+console.log(JSON.stringify({brandNew,meta,sizes:{s0:kb('list-0.json'),s1:kb('list-1.json'),s2:kb('list-2.json'),jobs:kb('jobs.json')}}));

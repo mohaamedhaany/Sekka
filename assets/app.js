@@ -253,7 +253,8 @@ function renderJobs(){
   if(F.remote.size){ F.remote=new Set([...F.remote].map(v=>/remote|عن بعد|ريمونت/i.test(v)?'remote':(/hybrid|هجين/i.test(v)?'hybrid':(/onsite|office|من المكتب/i.test(v)?'onsite':v)))); }
   const LVK='sekka.lastVisit';
   const prevVisit=Number(localStorage.getItem(LVK)||0);
-  const daysSince=prevVisit?Math.max(1,Math.ceil((Date.now()-prevVisit)/86400000)):0;
+  // "جديد" = وظيفة ظهرت في الفهرس بعد آخر زيارة فعلية، مش تاريخ نشرها عند المصدر
+  const isFresh=j=>!!(j.fst && prevVisit && j.fst*1000>prevVisit);
   F.fresh=params.get('fresh')==='1';
   const OPEN=new Set(), SQ={};
   let page=1;
@@ -292,7 +293,7 @@ function renderJobs(){
       for(const x of v){ if(sel.has(x)){ ok=true; break; } }
       if(!ok) return false;
     }
-    if(F.fresh && daysSince && !(j.postedDays!=null && j.postedDays<=daysSince)) return false;
+    if(F.fresh && prevVisit && !isFresh(j)) return false;
     if(F.q){
       const words=lc(F.q).split(/\s+/).filter(w=>w.length>1);
       const hay=lc([j.title,j.company,j.city,j.countryLabel,j.trackLabel,(j.skills||[]).join(' '),j.snippet].join(' '));
@@ -368,17 +369,19 @@ function renderJobs(){
     chips();
     const nb=$('#newbar');
     if(nb){
+      const freshN=prevVisit?S.jobs.filter(isFresh).length:0;
+      const dismissed=localStorage.getItem('sekka.freshSeen')===String(prevVisit);
       if(F.fresh){
         nb.style.display='flex';
-        nb.innerHTML=`<span>بتراجع الجديد بس — ${daysSince?('آخر '+daysSince+' يوم'):'النهاردة'} · ${fmt(total)} وظيفة</span><button type="button" class="linkbtn" id="nb-clear">شوف الكل</button>`;
-        const c=$('#nb-clear'); if(c) c.onclick=()=>{ F.fresh=false; page=1; sync(); draw(); };
-      } else if(daysSince){
-        const freshN=S.jobs.filter(j=>j.postedDays!=null&&j.postedDays<=daysSince).length;
-        if(freshN){
-          nb.style.display='flex';
-          nb.innerHTML=`<span>${fmt(freshN)} وظيفة جديدة من آخر زيارة لك</span><button type="button" class="linkbtn" id="nb-go">ورّيني الجديد</button>`;
-          const g=$('#nb-go'); if(g) g.onclick=()=>{ F.fresh=true; page=1; sync(); draw(); };
-        } else nb.style.display='none';
+        nb.innerHTML=`<span>بتراجع الجديد بس · ${fmt(total)} وظيفة</span><button type="button" class="linkbtn" id="nb-clear">شوف الكل</button>`;
+        const c=$('#nb-clear'); if(c) c.onclick=()=>{ F.fresh=false; localStorage.setItem('sekka.freshSeen',String(prevVisit)); page=1; sync(); draw(); };
+      } else if(!prevVisit){
+        nb.style.display='flex';
+        nb.innerHTML=`<span>أهلاً بيك — الوظايف بتتحدّث ٤ مرات في اليوم (٨ص · ١م · ٦م · ١١م بتوقيت القاهرة).</span>`;
+      } else if(freshN && !dismissed){
+        nb.style.display='flex';
+        nb.innerHTML=`<span>${fmt(freshN)} وظيفة جديدة من آخر زيارة لك</span><button type="button" class="linkbtn" id="nb-go">ورّيني الجديد</button>`;
+        const g=$('#nb-go'); if(g) g.onclick=()=>{ F.fresh=true; page=1; sync(); draw(); };
       } else nb.style.display='none';
     }
   }
@@ -677,4 +680,7 @@ async function freshness(){
   setInterval(poll,10*60000);
   document.addEventListener('visibilitychange',()=>{ if(!document.hidden) poll(); });
 }
+function markVisit(){ try{ localStorage.setItem('sekka.lastVisit',String(Date.now())); }catch(e){} }
+document.addEventListener('visibilitychange',()=>{ if(document.visibilityState==='hidden') markVisit(); });
+window.addEventListener('pagehide', markVisit);
 boot().then(freshness);
