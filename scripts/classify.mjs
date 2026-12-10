@@ -42,6 +42,11 @@ async function callGemini(text){
   throw new Error(last);
 }
 
+const flush=()=>{
+  for(const n of Object.keys(cache)) fs.writeFileSync(`${AI_DIR}/${n}.json`,JSON.stringify(cache[n]));
+  for(const j of jobs){ const r=shard(shardOf(j.id))[j.id]; if(r){ if(r.level) j.level=r.level; if(r.ar) j.arTitle=r.ar; if(r.reqs&&r.reqs.length) j.reqs=r.reqs; } }
+  fs.writeFileSync(DATA,JSON.stringify(jobs));
+};
 let used=0, filled=0, stop=null;
 for(let i=0;i<take.length;i+=BATCH){
   const batch=take.slice(i,i+BATCH);
@@ -56,7 +61,8 @@ for(let i=0;i<take.length;i+=BATCH){
       if(!rec.level&&!rec.ar) continue;
       shard(shardOf(j.id))[j.id]=rec; filled++;
     }
-  }catch(e){ stop=String(e.message||e).slice(0,40); break; }
+  }catch(e){ stop=String(e.message||e).slice(0,40); flush(); break; }
+  flush();
 }
 for(const n of Object.keys(cache)) fs.writeFileSync(`${AI_DIR}/${n}.json`,JSON.stringify(cache[n]));
 // ادمج النتايج في jobs.json
