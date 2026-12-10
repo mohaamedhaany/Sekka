@@ -118,8 +118,9 @@ async function boot(){
     try{ const pr=await fetch('data/paths.json'); S.paths=await pr.json(); }catch(e){}
     paint(); return;
   }
-  const first=await shard(0);
-  if(!first){ try{ const r=await fetch('data/jobs.json'); S.jobs=await r.json(); }catch(e){ S.jobs=[]; } }
+  let first=await shard(0);
+  if(!first){ await new Promise(r=>setTimeout(r,700)); first=await shard(0); }
+  if(!first){ try{ const r=await fetch('data/jobs.json?v='+Date.now(),{cache:'no-cache'}); S.jobs=await r.json(); }catch(e){ S.jobs=[]; } }
   else{
     S.jobs=first; S.partial=true;
     if(page==='home') paint();
@@ -129,6 +130,7 @@ async function boot(){
   }
   try{ const pr=await fetch('data/paths.json'); S.paths=await pr.json(); }catch(e){}
   paint();
+  if(!S.jobs.length){ const box=document.querySelector('.jobs'); if(box) box.innerHTML='<div class="empty">مش قادرين نحمّل الوظايف دلوقتي — <a href="'+location.pathname+'?t='+Date.now()+'">جرّب تحديث الصفحة</a></div>'; }
 }
 
 /* ---------- home ---------- */

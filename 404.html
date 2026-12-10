@@ -1,0 +1,19 @@
+<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>سِكّة</title><meta name="robots" content="noindex">
+<style>body{background:#0a0b0d;color:#e8e6e1;font-family:system-ui,sans-serif;display:grid;place-items:center;height:100vh;margin:0;text-align:center}
+a{color:#c9b28c}</style></head><body>
+<div><p>بنجهّز الصفحة…</p><p><a id="fb" href="/Sekka/">اضغط هنا لو مفيش تحويل</a></p></div>
+<script>
+(function(){
+  var base='/Sekka/';
+  var p=location.pathname.replace(/^\/+/,'').replace(/\/+$/,'');
+  if(p.indexOf('Sekka')===0) p=p.slice(5).replace(/^\/+/,'');
+  var target=null;
+  if(/^(jobs|paths|sources|plans|index)$/.test(p)) target=base+p+'.html';
+  else if(/^(governorates|path|job)\/[^/]+$/.test(p)) target=base+p+'.html';
+  if(!target) target=base;
+  document.getElementById('fb').setAttribute('href',target);
+  location.replace(target);
+})();
+</script></body></html>
