@@ -46,7 +46,7 @@
     if (ST.terms && ST.terms.length) out.push({ k: 'terms', label: 'كلمات: ' + ST.terms.slice(0, 2).join(' / ') });
     return out;
   }
-  function dropped(k) { return !!(RES && RES.dropped && RES.dropped.indexOf(k) !== -1); }
+  function dropped(k) { return !!(RES && ((RES.dropped && RES.dropped.indexOf(k) !== -1) || (RES.useless && RES.useless.indexOf(k) !== -1))); }
   function summary() {
     var bits = [];
     var what = ST.track ? 'شغل ' + (TRACK_AR[ST.track] || '') : 'شغل';
@@ -135,7 +135,7 @@
     var ch = chips();
     box.innerHTML = '<div class="fh-head"><span class="fh-k">فهمت إنك عايز</span><span class="fh-sum">' + esc(summary()) + '</span></div>' +
       '<div class="chips fh-chips">' + ch.map(function (c) {
-        var off = RES && RES.dropped && RES.dropped.indexOf(c.k) !== -1;
+        var off = dropped(c.k);
         return '<button type="button" class="u fh-chip' + (EDIT === c.k ? ' on' : '') + (off ? ' off' : '') + '" data-k="' + c.k + '" title="' + (off ? 'الفلاتر دي مش لاقية نتايج، فمتشالة مؤقتاً' : 'دوس تعدّل') + '">' + esc(c.label) + '<i>×</i></button>';
       }).join('') + '<button type="button" class="u clr" id="fh-clear">امسح الكل</button></div>' +
       '<div class="fh-tip small muted">دوس على أي شريحة تعدّلها أو تشيلها.</div>' +
@@ -151,7 +151,10 @@
     } else if (RES.dropped.length) {
       notes.push({ t: 'مفيش نتايج بكل الفلاتر — شلت «' + (dropLabel[RES.dropped[0]] || RES.dropped[0]) + '» مؤقتاً عشان تلاقي حاجة.', cls: 'warn', restore: RES.dropped[0] });
     }
-    if (ST.pay && ST.pay.good) notes.push({ t: 'الراتب معلن في ' + fmt(SAL_N()) + ' وظيفة بس من ' + fmt(jobs().length) + '، فمش بفلتر بيه — بس بقدّم اللي مرتبه معلوم.', cls: '' });
+    if (ST.pay) notes.push({ t: 'المرتب معلن في ' + fmt(SAL_N()) + ' وظيفة بس من ' + fmt(jobs().length) + ' — بنوريك اللي مرتبه معلوم.', cls: '' });
+    if (ST.pay && ST.pay.min) notes.push({ t: 'المرتبات المعلنة بعملات مختلفة — الرقم بيتقارن بالرقم المعلن زي ما هو، من غير تحويل عملة.', cls: '' });
+    if (RES.payRelaxed && ST.pay && ST.pay.min) notes.push({ t: 'مفيش وظيفة مرتبها المعلن ' + fmt(ST.pay.min) + ' أو أكتر — دي أقرب حاجة وكلها بمرتب معلن.', cls: 'warn' });
+    if (RES.useless && RES.useless.length) notes.push({ t: 'شلت «' + (dropLabel[RES.useless[0]] || RES.useless[0]) + '» لأن لوحده بيشيل أقل من ١٠٪ من الوظايف — يعني مش بيفلتر.', cls: 'warn', restore: RES.useless[0] });
     if (RES.total && RES.total < 4) notes.push({ t: 'النتايج قليلة — جرّب تشيل شريحة (المدينة أو المستوى) عشان توسّع.', cls: '' });
     if (AI_NOTE) notes.push({ t: AI_NOTE, cls: 'ai' });
     $('#fh-note').innerHTML = notes.map(function (n) {

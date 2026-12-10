@@ -430,9 +430,10 @@
   function cloneState(s) {
     return { city: s.city, country: (s.country || []).slice(), track: s.track, level: s.level, kind: s.kind, remote: s.remote, travel: s.travel, days: s.days, pay: s.pay, terms: s.terms, arTerms: s.arTerms };
   }
-  var RELAX = ['days', 'kind', 'level', 'travel', 'city', 'track'];
+  var RELAX = ['days', 'kind', 'level', 'travel', 'city', 'track', 'pay'];
 
   function search(jobs, s) {
+    s = cloneState(s);
     var terms = (s.terms || []).map(function (t) { return String(t).toLowerCase(); }).filter(Boolean);
     var arTerms = s.arTerms || [];
     function pass(j, st) {
@@ -444,6 +445,7 @@
       if (st.remote && j.remote !== st.remote) return false;
       if (st.travel === 'yes' && !j.relocation) return false;
       if (st.days && !dayOk(j, st.days)) return false;
+      if (st.pay) { var sn = j.salaryNum || 0; if (!sn) return false; if (st.pay.min && sn < st.pay.min) return false; }
       return true;
     }
     function matchesTerms(j) {
@@ -486,7 +488,13 @@
       return out;
     }
 
-    var mode = 'ok', dropped = [], list = run(s, true);
+    var mode = 'ok', dropped = [], payRelaxed = false, useless = [], list = run(s, true);
+    // مرتب برقم: لو مفيش حاجة بالرقم ده، نعرض اللي مرتبه معلن برضه (بدون حد أدنى)
+    if (!list.length && s.pay && s.pay.min) {
+      var stPay = cloneState(s); stPay.pay = { good: true };
+      var tPay = run(stPay, true);
+      if (tPay.length) { s = stPay; list = tPay; payRelaxed = true; }
+    }
 
     // مرحلة أ: نفس الفلاتر بس بندوس على الأقل فلتر واحد لحد ما نلاقي نتايج مطابقة للكلام
     if (!list.length && (terms.length || arTerms.length)) {
@@ -515,14 +523,32 @@
         if (t2.length) { list = t2; mode = 'weak'; dropped = ['terms', k2]; break; }
       }
     }
-    if (!list.length) return { items: [], total: 0, mode: 'none', dropped: [], gateDropped: false };
+    // فلتر مش بيفلتر: أي فلتر لوحده بيرجّع ٩٠٪+ من الفهرس بيتشال
+    if (list.length) {
+      var PRUNE = ['days', 'kind', 'level', 'travel', 'remote', 'country', 'city', 'track'];
+      for (var q = 0; q < PRUNE.length; q++) {
+        var kq = PRUNE[q], vq = s[kq];
+        if (!vq || (Array.isArray(vq) && !vq.length)) continue;
+        var solo = cloneState(s);
+        ['city', 'country', 'track', 'level', 'kind', 'remote', 'travel', 'days'].forEach(function (kk) {
+          if (kk !== kq) solo[kk] = Array.isArray(solo[kk]) ? [] : '';
+        });
+        solo.pay = null; solo.terms = []; solo.arTerms = [];
+        if (run(solo, false).length >= jobs.length * 0.9) {
+          useless.push(kq);
+          if (Array.isArray(s[kq])) s[kq] = []; else s[kq] = '';
+        }
+      }
+      if (useless.length) { var relist = run(s, true); if (relist.length) list = relist; }
+    }
+    if (!list.length) return { items: [], total: 0, mode: 'none', dropped: [], useless: [], payRelaxed: false, gateDropped: false };
     var out = sortOut(list), seen = {}, uniq = [];
     for (var u = 0; u < out.length; u++) {
       var jj = out[u].j, key = (jj.title + '|' + jj.company + '|' + jj.city).toLowerCase();
       if (seen[key]) continue;
       seen[key] = 1; uniq.push(jj);
     }
-    return { items: uniq, total: uniq.length, mode: mode, dropped: dropped, gateDropped: dropped.indexOf('terms') !== -1 };
+    return { items: uniq, total: uniq.length, mode: mode, dropped: dropped, useless: useless, payRelaxed: payRelaxed, gateDropped: dropped.indexOf('terms') !== -1 };
   }
 
   return {
