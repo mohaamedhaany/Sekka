@@ -56,6 +56,8 @@ jobs:
       # الملخصات بقت عند الطلب من الـWorker (worker/gemini.js → /summary) — مفيش توليد بالدفعات هنا
       - name: ختم نسخة الأصول (كسر الكاش)
         run: node scripts/stamp.mjs
+      - name: اختبارات التصميم (خطوط محلية + بريلود + أعلام)
+        run: node scripts/test-design.mjs
       - name: كوميت التحديث
         run: |
           git config user.name "Mohamed Hany"
