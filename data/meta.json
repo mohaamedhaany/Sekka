@@ -1,5 +1,5 @@
 {
- "generatedAt": "2026-12-10T19:39:18.662Z",
+ "generatedAt": "2026-12-10T20:06:39.321Z",
  "jobs": 6004,
  "egypt": 1879,
  "slots": [
@@ -27,8 +27,8 @@
  "travel": 365,
  "sources": 11,
  "shards": 3,
- "qcursor": 7,
- "postedToday": 345,
+ "qcursor": 8,
+ "postedToday": 342,
  "noexpEG": 57,
  "noexpAll": 199
 }
