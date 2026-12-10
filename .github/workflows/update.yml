@@ -26,6 +26,9 @@ jobs:
         env:
           JOOBLE_KEY: ${{ secrets.JOOBLE_KEY }}
         run: node scripts/refresh-jooble.mjs
+      - name: وظايف مصر من Workday (شركات عالمية)
+        continue-on-error: true
+        run: WD_MAX_JOBS=40 node scripts/refresh-workday.mjs
       - name: وظايف مصر من بوردات Teamtailor
         run: node scripts/refresh-teamtailor.mjs
       - name: وظايف مصر من بوردات Recruitee
