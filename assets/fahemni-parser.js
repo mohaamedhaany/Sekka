@@ -326,6 +326,7 @@
         break;
       }
     }
+    if (pay && pay.min) pay.cur = detectCurrency(text) || 'EGP';
     if (!pay && payGood) pay = { good: true };
 
     // 5) سنين الخبرة
@@ -427,6 +428,49 @@
     if (p.pay) s.pay = p.pay;
     return s;
   }
+  var CUR_LABEL = { EGP: 'جنيه', USD: 'دولار', EUR: 'يورو', GBP: 'جنيه إسترليني', SAR: 'ريال', AED: 'درهم', QAR: 'ريال قطري', KWD: 'دينار', CAD: 'دولار كندي', MXN: 'بيزو', CZK: 'كرونة', '?': 'عملة مش معروفة' };
+  var CUR_WORDS = [
+    ['EGP', ['جنيه', 'جنية', 'جنيهات', 'egp', 'gypt']],
+    ['USD', ['دولار', 'دولارات', 'usd', 'dollar', 'dollars', '\u062f\u0648\u0644\u0627\u0631']],
+    ['EUR', ['يورو', 'eur', 'euro']],
+    ['GBP', ['استرليني', 'جنيه استرليني', 'gbp', 'pound']],
+    ['SAR', ['ريال سعودي', 'سعودي', 'sar']],
+    ['AED', ['درهم', 'aed', 'dirham']],
+    ['QAR', ['ريال قطري', 'qar']],
+    ['KWD', ['دينار كويتي', 'kwd']],
+    ['CAD', ['دولار كندي', 'cad']],
+    ['MXN', ['mxn', 'peso']],
+    ['CZK', ['czk', 'koruna']]
+  ];
+  function detectCurrency(text) {
+    var t = ' ' + String(text || '').toLowerCase() + ' ';
+    for (var i = 0; i < CUR_WORDS.length; i++) {
+      var w = CUR_WORDS[i][1];
+      for (var k = 0; k < w.length; k++) if (t.indexOf(w[k]) !== -1) return CUR_WORDS[i][0];
+    }
+    return '';
+  }
+  // عملة الوظيفة + المرتب الشهري (بنحوّل السنوي لشهري، ومفيش تحويل بين العملات)
+  function salaryInfo(j) {
+    var num = j.salaryNum || 0;
+    if (!num) return null;
+    var raw = String(j.salary || '');
+    var cur = '?';
+    if (/EGP|\u062c\u0646\u064a\u0647/i.test(raw)) cur = 'EGP';
+    else if (/USD|US\$|\$/i.test(raw)) cur = 'USD';
+    else if (/EUR|\u20ac/i.test(raw)) cur = 'EUR';
+    else if (/GBP|\u00a3/i.test(raw)) cur = 'GBP';
+    else if (/SAR/i.test(raw)) cur = 'SAR';
+    else if (/AED/i.test(raw)) cur = 'AED';
+    else if (/QAR/i.test(raw)) cur = 'QAR';
+    else if (/KWD/i.test(raw)) cur = 'KWD';
+    else if (/CAD/i.test(raw)) cur = 'CAD';
+    else if (/MXN/i.test(raw)) cur = 'MXN';
+    else if (/CZK/i.test(raw)) cur = 'CZK';
+    var monthly = num;
+    if (/year|annual|\u0633\u0646\u0648/i.test(raw)) monthly = Math.round(num / 12);
+    return { cur: cur, monthly: monthly };
+  }
   function cloneState(s) {
     return { city: s.city, country: (s.country || []).slice(), track: s.track, level: s.level, kind: s.kind, remote: s.remote, travel: s.travel, days: s.days, pay: s.pay, terms: s.terms, arTerms: s.arTerms };
   }
@@ -436,6 +480,8 @@
     s = cloneState(s);
     var terms = (s.terms || []).map(function (t) { return String(t).toLowerCase(); }).filter(Boolean);
     var arTerms = s.arTerms || [];
+    var salMap = {};
+    for (var sj = 0; sj < jobs.length; sj++) salMap[jobs[sj].id] = salaryInfo(jobs[sj]);
     function pass(j, st) {
       if (!cityOk(j, st.city)) return false;
       if (st.country && st.country.length && st.country.indexOf(j.countryCode || '') === -1) return false;
@@ -445,7 +491,11 @@
       if (st.remote && j.remote !== st.remote) return false;
       if (st.travel === 'yes' && !j.relocation) return false;
       if (st.days && !dayOk(j, st.days)) return false;
-      if (st.pay) { var sn = j.salaryNum || 0; if (!sn) return false; if (st.pay.min && sn < st.pay.min) return false; }
+      if (st.pay) {
+        var si = salMap[j.id];
+        if (!si) return false;
+        if (st.pay.min) { var want = st.pay.cur || 'EGP'; if (si.cur !== want || si.monthly < st.pay.min) return false; }
+      }
       return true;
     }
     function matchesTerms(j) {
@@ -483,9 +533,13 @@
       return base.filter(matchesTerms);
     }
     function sortOut(list) {
-      var out = list.map(function (j) { var sc = score(j); return { j: j, sc: sc.sc, hits: sc.hits }; });
-      out.sort(function (a, b) { return (b.sc - a.sc) || (rankOf(a.j) - rankOf(b.j)) || ((a.j.postedDays == null ? 999 : a.j.postedDays) - (b.j.postedDays == null ? 999 : b.j.postedDays)); });
-      return out;
+      var arr = list.slice();
+      arr.sort(function (a, b) {
+        var pa = a.postedAt || '', pb = b.postedAt || '';
+        if (pa !== pb) return pa < pb ? 1 : -1;
+        return (b.descLen || 0) - (a.descLen || 0);
+      });
+      return arr;
     }
 
     var mode = 'ok', dropped = [], payRelaxed = false, useless = [], list = run(s, true);
@@ -525,10 +579,11 @@
     }
     // فلتر مش بيفلتر: أي فلتر لوحده بيرجّع ٩٠٪+ من الفهرس بيتشال
     if (list.length) {
-      var PRUNE = ['days', 'kind', 'level', 'travel', 'remote', 'country', 'city', 'track'];
+      var PRUNE = ['days', 'kind', 'level', 'travel', 'remote', 'country', 'city', 'track', 'pay'];
       for (var q = 0; q < PRUNE.length; q++) {
         var kq = PRUNE[q], vq = s[kq];
         if (!vq || (Array.isArray(vq) && !vq.length)) continue;
+        if (kq === 'pay') continue; // المرتب فلتر حقيقي دايماً (154 وظيفة بس) — مش محتاج قياس
         var solo = cloneState(s);
         ['city', 'country', 'track', 'level', 'kind', 'remote', 'travel', 'days'].forEach(function (kk) {
           if (kk !== kq) solo[kk] = Array.isArray(solo[kk]) ? [] : '';
@@ -544,7 +599,7 @@
     if (!list.length) return { items: [], total: 0, mode: 'none', dropped: [], useless: [], payRelaxed: false, gateDropped: false };
     var out = sortOut(list), seen = {}, uniq = [];
     for (var u = 0; u < out.length; u++) {
-      var jj = out[u].j, key = (jj.title + '|' + jj.company + '|' + jj.city).toLowerCase();
+      var jj = out[u], key = (jj.title + '|' + jj.company + '|' + jj.city).toLowerCase();
       if (seen[key]) continue;
       seen[key] = 1; uniq.push(jj);
     }
@@ -556,6 +611,9 @@
     search: search,
     stateFrom: stateFrom,
     norm: norm,
+    salaryInfo: salaryInfo,
+    detectCurrency: detectCurrency,
+    CUR_LABEL: CUR_LABEL,
     CITIES: CITY_LIST,
     COUNTRIES: COUNTRY_LIST,
     COUNTRY_LABEL: COUNTRY_LABEL,
