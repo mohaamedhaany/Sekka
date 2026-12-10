@@ -42,10 +42,11 @@
     if (ST.remote) out.push({ k: 'remote', label: REMOTE_AR[ST.remote] || ST.remote });
     if (ST.travel) out.push({ k: 'travel', label: 'فيه فرصة سفر' });
     if (ST.days) out.push({ k: 'days', label: DAYS_AR[ST.days] || ST.days });
-    if (ST.pay) out.push({ k: 'pay', label: ST.pay.min ? 'مرتب من ' + fmt(ST.pay.min) : 'مرتب كويس' });
+    if (ST.pay) out.push({ k: 'pay', label: ST.pay.min ? 'مرتب من ' + fmt(ST.pay.min) + ' ' + curLabel(ST.pay.cur) : 'مرتب معلن' });
     if (ST.terms && ST.terms.length) out.push({ k: 'terms', label: 'كلمات: ' + ST.terms.slice(0, 2).join(' / ') });
     return out;
   }
+  function curLabel(c) { return (NL.CUR_LABEL && NL.CUR_LABEL[c || 'EGP']) || 'جنيه'; }
   function dropped(k) { return !!(RES && ((RES.dropped && RES.dropped.indexOf(k) !== -1) || (RES.useless && RES.useless.indexOf(k) !== -1))); }
   function summary() {
     var bits = [];
@@ -59,7 +60,7 @@
     if (ST.kind && !dropped('kind')) bits.push(KIND_AR[ST.kind]);
     if (ST.travel && !dropped('travel')) bits.push('بفرصة سفر');
     if (ST.days && !dropped('days')) bits.push(DAYS_AR[ST.days]);
-    if (ST.pay) bits.push(ST.pay.min ? 'مرتب من ' + fmt(ST.pay.min) : 'مرتب كويس');
+    if (ST.pay) bits.push(ST.pay.min ? 'مرتب من ' + fmt(ST.pay.min) + ' ' + curLabel(ST.pay.cur) : 'مرتب معلن');
     return bits.filter(Boolean).join(' · ');
   }
 
@@ -152,17 +153,28 @@
       notes.push({ t: 'مفيش نتايج بكل الفلاتر — شلت «' + (dropLabel[RES.dropped[0]] || RES.dropped[0]) + '» مؤقتاً عشان تلاقي حاجة.', cls: 'warn', restore: RES.dropped[0] });
     }
     if (ST.pay) notes.push({ t: 'المرتب معلن في ' + fmt(SAL_N()) + ' وظيفة بس من ' + fmt(jobs().length) + ' — بنوريك اللي مرتبه معلوم.', cls: '' });
-    if (ST.pay && ST.pay.min) notes.push({ t: 'المرتبات المعلنة بعملات مختلفة — الرقم بيتقارن بالرقم المعلن زي ما هو، من غير تحويل عملة.', cls: '' });
-    if (RES.payRelaxed && ST.pay && ST.pay.min) notes.push({ t: 'مفيش وظيفة مرتبها المعلن ' + fmt(ST.pay.min) + ' أو أكتر — دي أقرب حاجة وكلها بمرتب معلن.', cls: 'warn' });
+    if (ST.pay && ST.pay.min) notes.push({ t: 'بندوّر على مرتب ' + fmt(ST.pay.min) + ' ' + curLabel(ST.pay.cur) + ' أو أكتر جوه نفس العملة — مش بنحوّل بين العملات.', cls: '' });
+    if (RES.payRelaxed && ST.pay && ST.pay.min) notes.push({ t: 'مفيش وظيفة مرتبها المعلن ' + fmt(ST.pay.min) + ' ' + curLabel(ST.pay.cur) + ' أو أكتر — دي الوظايف اللي مرتبها معلن، بعملاتها زي ما هي.', cls: 'warn' });
+    if (ST.pay && ST.pay.min && RES.total && RES.total < 5) {
+      var altC = otherCurrency(ST.pay.cur, ST.pay.min);
+      notes.push({
+        t: 'مرتب معلن بال' + curLabel(ST.pay.cur) + ': ' + fmt(RES.total) + ' وظيفة بس.' + (altC ? ' عندنا ' + fmt(altC.n) + ' وظيفة كمان مرتبها معلن بال' + curLabel(altC.cur) + '.' : ''),
+        cls: 'warn',
+        swap: altC ? { cur: altC.cur, label: 'شوفهم بال' + curLabel(altC.cur) } : null
+      });
+    }
     if (RES.useless && RES.useless.length) notes.push({ t: 'شلت «' + (dropLabel[RES.useless[0]] || RES.useless[0]) + '» لأن لوحده بيشيل أقل من ١٠٪ من الوظايف — يعني مش بيفلتر.', cls: 'warn', restore: RES.useless[0] });
     if (RES.total && RES.total < 4) notes.push({ t: 'النتايج قليلة — جرّب تشيل شريحة (المدينة أو المستوى) عشان توسّع.', cls: '' });
     if (AI_NOTE) notes.push({ t: AI_NOTE, cls: 'ai' });
     $('#fh-note').innerHTML = notes.map(function (n) {
       return '<div class="fh-note ' + n.cls + '"><span>' + esc(n.t) + '</span>' +
-        (n.restore && n.restore !== 'terms' ? '<button type="button" class="linkbtn" data-restore="' + n.restore + '">رجّع «' + (dropLabel[n.restore] || 'الفلتر') + '»</button>' : '') + '</div>';
+        (n.restore && n.restore !== 'terms' ? '<button type="button" class="linkbtn" data-restore="' + n.restore + '">رجّع «' + (dropLabel[n.restore] || 'الفلتر') + '»</button>' : '') +
+        (n.swap ? '<button type="button" class="linkbtn" data-swap="' + n.swap.cur + '">' + esc(n.swap.label) + '</button>' : '') + '</div>';
     }).join('');
     var rs = document.querySelector('[data-restore]');
     if (rs) rs.onclick = function () { restore(rs.dataset.restore); };
+    var sw = document.querySelector('[data-swap]');
+    if (sw) sw.onclick = function () { ST.pay = { min: ST.pay.min, cur: sw.dataset.swap }; PAGE = 1; render(); };
 
     // نتايج
     if (!RES.total) {
@@ -192,6 +204,20 @@
         render(); window.scrollTo({ top: Math.max(0, $('#fh-out').offsetTop - 90), behavior: 'smooth' });
       };
     });
+  }
+
+  function otherCurrency(cur, min) {
+    var by = {}, l = jobs(), best = null;
+    for (var i = 0; i < l.length; i++) {
+      var si = NL.salaryInfo(l[i]);
+      if (!si || si.cur === cur || si.monthly < min) continue;
+      by[si.cur] = (by[si.cur] || 0) + 1;
+    }
+    Object.keys(by).forEach(function (c) {
+      if (c === '?') return;
+      if (!best || by[c] > best.n) best = { cur: c, n: by[c] };
+    });
+    return best;
   }
 
   function SAL_N() {
