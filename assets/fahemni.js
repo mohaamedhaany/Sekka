@@ -46,18 +46,19 @@
     if (ST.terms && ST.terms.length) out.push({ k: 'terms', label: 'كلمات: ' + ST.terms.slice(0, 2).join(' / ') });
     return out;
   }
+  function dropped(k) { return !!(RES && RES.dropped && RES.dropped.indexOf(k) !== -1); }
   function summary() {
     var bits = [];
     var what = ST.track ? 'شغل ' + (TRACK_AR[ST.track] || '') : 'شغل';
     if (ST.terms && ST.terms.length && !ST.track) what = 'شغل بكلمة «' + ST.terms[0] + '»';
     bits.push(what.trim());
-    if (ST.city) { var g = NL.cityGroup(ST.city); bits.push('في ' + (g ? g.label : ST.city)); }
+    if (ST.city && !dropped('city')) { var g = NL.cityGroup(ST.city); bits.push('في ' + (g ? g.label : ST.city)); }
     else if (ST.country && ST.country.length) bits.push('في ' + ST.country.map(function (c) { return NL.COUNTRY_LABEL[c] || c; }).join(' أو '));
-    if (ST.remote) bits.push(REMOTE_AR[ST.remote]);
-    if (ST.level) bits.push(LV_AR[ST.level]);
-    if (ST.kind) bits.push(KIND_AR[ST.kind]);
-    if (ST.travel) bits.push('بفرصة سفر');
-    if (ST.days) bits.push(DAYS_AR[ST.days]);
+    if (ST.remote && !dropped('remote')) bits.push(REMOTE_AR[ST.remote]);
+    if (ST.level && !dropped('level')) bits.push(LV_AR[ST.level]);
+    if (ST.kind && !dropped('kind')) bits.push(KIND_AR[ST.kind]);
+    if (ST.travel && !dropped('travel')) bits.push('بفرصة سفر');
+    if (ST.days && !dropped('days')) bits.push(DAYS_AR[ST.days]);
     if (ST.pay) bits.push(ST.pay.min ? 'مرتب من ' + fmt(ST.pay.min) : 'مرتب كويس');
     return bits.filter(Boolean).join(' · ');
   }
@@ -92,6 +93,7 @@
     return arr.slice(0, k === 'city' ? 14 : 12);
   }
   function setChip(k, v) {
+    if (k === 'track') ST.terms = [];
     if (k === 'country') { ST.country = v ? [v] : []; if (ST.city && v) { var g = NL.cityGroup(ST.city); if (g && g.country && g.country !== v) ST.city = ''; } }
     else if (k === 'days') ST.days = v || '';
     else if (k === 'terms') ST.terms = [];
@@ -147,7 +149,7 @@
     if (RES.mode === 'weak') {
       notes.push({ t: 'مفيش وظايف مطابقة لكلامك دلوقتي. دي أقرب حاجة حسب اللي فهمته — جرّب تشيل شريحة أو تغيّرها.', cls: 'warn' });
     } else if (RES.dropped.length) {
-      notes.push({ t: 'مفيش نتايج بكل الفلاتر، فشلت «' + (dropLabel[RES.dropped[0]] || RES.dropped[0]) + '» عشان تلاقي حاجة.', cls: 'warn', restore: RES.dropped[0] });
+      notes.push({ t: 'مفيش نتايج بكل الفلاتر — شلت «' + (dropLabel[RES.dropped[0]] || RES.dropped[0]) + '» مؤقتاً عشان تلاقي حاجة.', cls: 'warn', restore: RES.dropped[0] });
     }
     if (ST.pay && ST.pay.good) notes.push({ t: 'الراتب معلن في ' + fmt(SAL_N()) + ' وظيفة بس من ' + fmt(jobs().length) + '، فمش بفلتر بيه — بس بقدّم اللي مرتبه معلوم.', cls: '' });
     if (RES.total && RES.total < 4) notes.push({ t: 'النتايج قليلة — جرّب تشيل شريحة (المدينة أو المستوى) عشان توسّع.', cls: '' });
