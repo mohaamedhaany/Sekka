@@ -1,0 +1,1257 @@
+{
+ "generatedAt": "2026-12-10T18:22:28.489Z",
+ "totalJobs": 1426,
+ "tracks": [
+  {
+   "key": "software",
+   "label": "هندسة البرمجيات",
+   "desc": "بناء وتشغيل البرمجيات: واجهات، باك إند، موبايل، اختبار وبنية تحتية.",
+   "total": 250,
+   "levels": [
+    {
+     "level": "entry",
+     "label": "مبتدئ",
+     "count": 7,
+     "skills": [
+      {
+       "name": "APIs والتكامل",
+       "count": 2,
+       "share": 29,
+       "grew": false
+      },
+      {
+       "name": "الباك إند (Node/.NET/Java/Python)",
+       "count": 2,
+       "share": 29,
+       "grew": false
+      },
+      {
+       "name": "قواعد بيانات SQL",
+       "count": 1,
+       "share": 14,
+       "grew": false
+      },
+      {
+       "name": "الاختبار (QA/Automation)",
+       "count": 1,
+       "share": 14,
+       "grew": false
+      }
+     ]
+    },
+    {
+     "level": "mid",
+     "label": "متوسط",
+     "count": 118,
+     "skills": [
+      {
+       "name": "الواجهة (React/JS)",
+       "count": 20,
+       "share": 17,
+       "grew": true
+      },
+      {
+       "name": "APIs والتكامل",
+       "count": 20,
+       "share": 17,
+       "grew": false
+      },
+      {
+       "name": "الباك إند (Node/.NET/Java/Python)",
+       "count": 19,
+       "share": 16,
+       "grew": false
+      },
+      {
+       "name": "الاختبار (QA/Automation)",
+       "count": 17,
+       "share": 14,
+       "grew": false
+      },
+      {
+       "name": "قواعد بيانات SQL",
+       "count": 15,
+       "share": 13,
+       "grew": false
+      },
+      {
+       "name": "السحابة وDevOps",
+       "count": 13,
+       "share": 11,
+       "grew": true
+      }
+     ]
+    },
+    {
+     "level": "senior",
+     "label": "خبير",
+     "count": 125,
+     "skills": [
+      {
+       "name": "الباك إند (Node/.NET/Java/Python)",
+       "count": 35,
+       "share": 28,
+       "grew": true
+      },
+      {
+       "name": "APIs والتكامل",
+       "count": 26,
+       "share": 21,
+       "grew": false
+      },
+      {
+       "name": "الواجهة (React/JS)",
+       "count": 22,
+       "share": 18,
+       "grew": false
+      },
+      {
+       "name": "السحابة وDevOps",
+       "count": 20,
+       "share": 16,
+       "grew": false
+      },
+      {
+       "name": "قواعد بيانات SQL",
+       "count": 18,
+       "share": 14,
+       "grew": false
+      },
+      {
+       "name": "الاختبار (QA/Automation)",
+       "count": 11,
+       "share": 9,
+       "grew": false
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "key": "data",
+   "label": "البيانات والذكاء الاصطناعي",
+   "desc": "تحليل الأرقام وبناء التقارير والنماذج اللي القرارات بتتاخد بيها.",
+   "total": 85,
+   "levels": [
+    {
+     "level": "entry",
+     "label": "مبتدئ",
+     "count": 3,
+     "skills": [
+      {
+       "name": "Excel",
+       "count": 1,
+       "share": 33,
+       "grew": false
+      }
+     ]
+    },
+    {
+     "level": "mid",
+     "label": "متوسط",
+     "count": 41,
+     "skills": [
+      {
+       "name": "Machine Learning",
+       "count": 16,
+       "share": 39,
+       "grew": true
+      },
+      {
+       "name": "Python",
+       "count": 7,
+       "share": 17,
+       "grew": true
+      },
+      {
+       "name": "الإحصاء والتجارب",
+       "count": 4,
+       "share": 10,
+       "grew": true
+      },
+      {
+       "name": "خطوط البيانات (ETL)",
+       "count": 4,
+       "share": 10,
+       "grew": true
+      },
+      {
+       "name": "Excel",
+       "count": 3,
+       "share": 7,
+       "grew": false
+      },
+      {
+       "name": "SQL",
+       "count": 3,
+       "share": 7,
+       "grew": true
+      }
+     ]
+    },
+    {
+     "level": "senior",
+     "label": "خبير",
+     "count": 41,
+     "skills": [
+      {
+       "name": "Machine Learning",
+       "count": 20,
+       "share": 49,
+       "grew": true
+      },
+      {
+       "name": "Python",
+       "count": 12,
+       "share": 29,
+       "grew": true
+      },
+      {
+       "name": "خطوط البيانات (ETL)",
+       "count": 8,
+       "share": 20,
+       "grew": true
+      },
+      {
+       "name": "SQL",
+       "count": 6,
+       "share": 15,
+       "grew": true
+      },
+      {
+       "name": "الإحصاء والتجارب",
+       "count": 5,
+       "share": 12,
+       "grew": false
+      },
+      {
+       "name": "Excel",
+       "count": 5,
+       "share": 12,
+       "grew": false
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "key": "design",
+   "label": "التصميم",
+   "desc": "واجهات وتجربة مستخدم وجرافيك، من الفكرة لحد التسليم للمطورين.",
+   "total": 42,
+   "levels": [
+    {
+     "level": "entry",
+     "label": "مبتدئ",
+     "count": 1,
+     "skills": []
+    },
+    {
+     "level": "mid",
+     "label": "متوسط",
+     "count": 24,
+     "skills": [
+      {
+       "name": "تجربة المستخدم (UX)",
+       "count": 6,
+       "share": 25,
+       "grew": true
+      },
+      {
+       "name": "تصميم الواجهات (UI)",
+       "count": 5,
+       "share": 21,
+       "grew": true
+      },
+      {
+       "name": "النماذج الأولية",
+       "count": 2,
+       "share": 8,
+       "grew": true
+      },
+      {
+       "name": "موشن وجرافيك",
+       "count": 2,
+       "share": 8,
+       "grew": true
+      },
+      {
+       "name": "Figma",
+       "count": 1,
+       "share": 4,
+       "grew": false
+      },
+      {
+       "name": "أنظمة التصميم",
+       "count": 1,
+       "share": 4,
+       "grew": false
+      }
+     ]
+    },
+    {
+     "level": "senior",
+     "label": "خبير",
+     "count": 17,
+     "skills": [
+      {
+       "name": "تصميم الواجهات (UI)",
+       "count": 6,
+       "share": 35,
+       "grew": true
+      },
+      {
+       "name": "تجربة المستخدم (UX)",
+       "count": 4,
+       "share": 24,
+       "grew": false
+      },
+      {
+       "name": "النماذج الأولية",
+       "count": 3,
+       "share": 18,
+       "grew": true
+      },
+      {
+       "name": "أنظمة التصميم",
+       "count": 2,
+       "share": 12,
+       "grew": true
+      },
+      {
+       "name": "موشن وجرافيك",
+       "count": 2,
+       "share": 12,
+       "grew": false
+      },
+      {
+       "name": "Figma",
+       "count": 1,
+       "share": 6,
+       "grew": false
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "key": "marketing",
+   "label": "التسويق",
+   "desc": "جذب الناس وقياس اللي بيحصل بعدها: سيو، إعلانات، ومحتوى.",
+   "total": 73,
+   "levels": [
+    {
+     "level": "entry",
+     "label": "مبتدئ",
+     "count": 3,
+     "skills": [
+      {
+       "name": "المحتوى والكتابة",
+       "count": 1,
+       "share": 33,
+       "grew": false
+      },
+      {
+       "name": "السوشيال ميديا",
+       "count": 1,
+       "share": 33,
+       "grew": false
+      }
+     ]
+    },
+    {
+     "level": "mid",
+     "label": "متوسط",
+     "count": 50,
+     "skills": [
+      {
+       "name": "المحتوى والكتابة",
+       "count": 7,
+       "share": 14,
+       "grew": false
+      },
+      {
+       "name": "السوشيال ميديا",
+       "count": 6,
+       "share": 12,
+       "grew": false
+      },
+      {
+       "name": "استراتيجية العلامة",
+       "count": 1,
+       "share": 2,
+       "grew": false
+      },
+      {
+       "name": "الإيميل ماركتنج",
+       "count": 1,
+       "share": 2,
+       "grew": false
+      }
+     ]
+    },
+    {
+     "level": "senior",
+     "label": "خبير",
+     "count": 20,
+     "skills": [
+      {
+       "name": "استراتيجية العلامة",
+       "count": 5,
+       "share": 25,
+       "grew": true
+      },
+      {
+       "name": "المحتوى والكتابة",
+       "count": 3,
+       "share": 15,
+       "grew": false
+      },
+      {
+       "name": "السوشيال ميديا",
+       "count": 1,
+       "share": 5,
+       "grew": false
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "key": "sales",
+   "label": "المبيعات",
+   "desc": "إغلاق الصفقات وإدارة الحسابات، والتفاوض اللي بيحوّل عميل لمشروع.",
+   "total": 131,
+   "levels": [
+    {
+     "level": "entry",
+     "label": "مبتدئ",
+     "count": 2,
+     "skills": [
+      {
+       "name": "CRM (Salesforce/HubSpot)",
+       "count": 1,
+       "share": 50,
+       "grew": false
+      }
+     ]
+    },
+    {
+     "level": "mid",
+     "label": "متوسط",
+     "count": 108,
+     "skills": [
+      {
+       "name": "إدارة الحسابات",
+       "count": 23,
+       "share": 21,
+       "grew": true
+      },
+      {
+       "name": "توليد العملاء (Outbound)",
+       "count": 16,
+       "share": 15,
+       "grew": true
+      },
+      {
+       "name": "التفاوض والإغلاق",
+       "count": 14,
+       "share": 13,
+       "grew": true
+      },
+      {
+       "name": "مبيعات B2B",
+       "count": 11,
+       "share": 10,
+       "grew": true
+      },
+      {
+       "name": "CRM (Salesforce/HubSpot)",
+       "count": 8,
+       "share": 7,
+       "grew": false
+      },
+      {
+       "name": "مبيعات التجزئة",
+       "count": 6,
+       "share": 6,
+       "grew": true
+      }
+     ]
+    },
+    {
+     "level": "senior",
+     "label": "خبير",
+     "count": 21,
+     "skills": [
+      {
+       "name": "التفاوض والإغلاق",
+       "count": 5,
+       "share": 24,
+       "grew": true
+      },
+      {
+       "name": "توليد العملاء (Outbound)",
+       "count": 4,
+       "share": 19,
+       "grew": false
+      },
+      {
+       "name": "CRM (Salesforce/HubSpot)",
+       "count": 3,
+       "share": 14,
+       "grew": true
+      },
+      {
+       "name": "إدارة الحسابات",
+       "count": 3,
+       "share": 14,
+       "grew": false
+      },
+      {
+       "name": "مبيعات B2B",
+       "count": 2,
+       "share": 10,
+       "grew": false
+      },
+      {
+       "name": "مبيعات التجزئة",
+       "count": 1,
+       "share": 5,
+       "grew": false
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "key": "support",
+   "label": "دعم العملاء",
+   "desc": "خدمة العملاء والدعم الفني، أول خط بين الشركة والناس.",
+   "total": 69,
+   "levels": [
+    {
+     "level": "entry",
+     "label": "مبتدئ",
+     "count": 0,
+     "skills": []
+    },
+    {
+     "level": "mid",
+     "label": "متوسط",
+     "count": 65,
+     "skills": [
+      {
+       "name": "خدمة العملاء",
+       "count": 43,
+       "share": 66,
+       "grew": true
+      },
+      {
+       "name": "الشات والتليفون",
+       "count": 31,
+       "share": 48,
+       "grew": true
+      },
+      {
+       "name": "الإنجليزي",
+       "count": 11,
+       "share": 17,
+       "grew": true
+      },
+      {
+       "name": "رضا العملاء (CSAT)",
+       "count": 6,
+       "share": 9,
+       "grew": true
+      },
+      {
+       "name": "SLA والتصعيد",
+       "count": 4,
+       "share": 6,
+       "grew": true
+      },
+      {
+       "name": "حل المشاكل التقنية",
+       "count": 3,
+       "share": 5,
+       "grew": false
+      }
+     ]
+    },
+    {
+     "level": "senior",
+     "label": "خبير",
+     "count": 4,
+     "skills": [
+      {
+       "name": "خدمة العملاء",
+       "count": 2,
+       "share": 50,
+       "grew": false
+      },
+      {
+       "name": "الإنجليزي",
+       "count": 1,
+       "share": 25,
+       "grew": true
+      },
+      {
+       "name": "SLA والتصعيد",
+       "count": 1,
+       "share": 25,
+       "grew": true
+      },
+      {
+       "name": "الشات والتليفون",
+       "count": 1,
+       "share": 25,
+       "grew": false
+      },
+      {
+       "name": "رضا العملاء (CSAT)",
+       "count": 1,
+       "share": 25,
+       "grew": true
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "key": "finance",
+   "label": "المالية والمحاسبة",
+   "desc": "محاسبة وتقارير مالية وضرايب وتدقيق.",
+   "total": 80,
+   "levels": [
+    {
+     "level": "entry",
+     "label": "مبتدئ",
+     "count": 3,
+     "skills": [
+      {
+       "name": "المحاسبة (IFRS)",
+       "count": 1,
+       "share": 33,
+       "grew": false
+      }
+     ]
+    },
+    {
+     "level": "mid",
+     "label": "متوسط",
+     "count": 49,
+     "skills": [
+      {
+       "name": "المحاسبة (IFRS)",
+       "count": 17,
+       "share": 35,
+       "grew": false
+      },
+      {
+       "name": "الدفعات (AP/AR)",
+       "count": 10,
+       "share": 20,
+       "grew": true
+      },
+      {
+       "name": "التقارير المالية",
+       "count": 8,
+       "share": 16,
+       "grew": true
+      },
+      {
+       "name": "Excel والنمذجة",
+       "count": 7,
+       "share": 14,
+       "grew": true
+      },
+      {
+       "name": "أنظمة ERP (SAP/Odoo)",
+       "count": 5,
+       "share": 10,
+       "grew": true
+      },
+      {
+       "name": "التدقيق",
+       "count": 4,
+       "share": 8,
+       "grew": true
+      }
+     ]
+    },
+    {
+     "level": "senior",
+     "label": "خبير",
+     "count": 28,
+     "skills": [
+      {
+       "name": "المحاسبة (IFRS)",
+       "count": 8,
+       "share": 29,
+       "grew": false
+      },
+      {
+       "name": "الدفعات (AP/AR)",
+       "count": 6,
+       "share": 21,
+       "grew": false
+      },
+      {
+       "name": "التقارير المالية",
+       "count": 4,
+       "share": 14,
+       "grew": false
+      },
+      {
+       "name": "الضرايب وVAT",
+       "count": 4,
+       "share": 14,
+       "grew": true
+      },
+      {
+       "name": "التدقيق",
+       "count": 2,
+       "share": 7,
+       "grew": false
+      },
+      {
+       "name": "Excel والنمذجة",
+       "count": 1,
+       "share": 4,
+       "grew": false
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "key": "product",
+   "label": "المنتج والتنفيذ",
+   "desc": "تحويل المشكلة لمنتج: أولويات، تنفيذ، وقياس بعد الإطلاق.",
+   "total": 38,
+   "levels": [
+    {
+     "level": "entry",
+     "label": "مبتدئ",
+     "count": 0,
+     "skills": []
+    },
+    {
+     "level": "mid",
+     "label": "متوسط",
+     "count": 23,
+     "skills": [
+      {
+       "name": "خريطة الطريق والأولويات",
+       "count": 6,
+       "share": 26,
+       "grew": true
+      },
+      {
+       "name": "الإطلاق والسوق",
+       "count": 4,
+       "share": 17,
+       "grew": true
+      },
+      {
+       "name": "الفهم التقني وAPIs",
+       "count": 3,
+       "share": 13,
+       "grew": true
+      },
+      {
+       "name": "اكتشاف المستخدم",
+       "count": 3,
+       "share": 13,
+       "grew": true
+      },
+      {
+       "name": "التحليلات والتجارب",
+       "count": 3,
+       "share": 13,
+       "grew": true
+      },
+      {
+       "name": "SQL والبيانات",
+       "count": 3,
+       "share": 13,
+       "grew": true
+      }
+     ]
+    },
+    {
+     "level": "senior",
+     "label": "خبير",
+     "count": 15,
+     "skills": [
+      {
+       "name": "خريطة الطريق والأولويات",
+       "count": 4,
+       "share": 27,
+       "grew": false
+      },
+      {
+       "name": "SQL والبيانات",
+       "count": 4,
+       "share": 27,
+       "grew": true
+      },
+      {
+       "name": "الفهم التقني وAPIs",
+       "count": 3,
+       "share": 20,
+       "grew": true
+      },
+      {
+       "name": "الإطلاق والسوق",
+       "count": 3,
+       "share": 20,
+       "grew": false
+      },
+      {
+       "name": "اكتشاف المستخدم",
+       "count": 2,
+       "share": 13,
+       "grew": false
+      },
+      {
+       "name": "التحليلات والتجارب",
+       "count": 2,
+       "share": 13,
+       "grew": false
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "key": "risk",
+   "label": "الامتثال والمخاطر",
+   "desc": "مخاطر وامتثال ومكافحة غسل أموال — وظايف كتير في الفينتك المصري والخليجي.",
+   "total": 27,
+   "levels": [
+    {
+     "level": "entry",
+     "label": "مبتدئ",
+     "count": 1,
+     "skills": [
+      {
+       "name": "الضوابط والتدقيق",
+       "count": 1,
+       "share": 100,
+       "grew": false
+      }
+     ]
+    },
+    {
+     "level": "mid",
+     "label": "متوسط",
+     "count": 14,
+     "skills": [
+      {
+       "name": "التقارير التنظيمية",
+       "count": 5,
+       "share": 36,
+       "grew": true
+      },
+      {
+       "name": "الضوابط والتدقيق",
+       "count": 5,
+       "share": 36,
+       "grew": false
+      },
+      {
+       "name": "أدوات وتحليلات",
+       "count": 3,
+       "share": 21,
+       "grew": true
+      },
+      {
+       "name": "تحليل الاحتيال",
+       "count": 2,
+       "share": 14,
+       "grew": true
+      },
+      {
+       "name": "اعرف عميلك (KYC)",
+       "count": 1,
+       "share": 7,
+       "grew": true
+      },
+      {
+       "name": "مكافحة غسل الأموال (AML)",
+       "count": 1,
+       "share": 7,
+       "grew": true
+      }
+     ]
+    },
+    {
+     "level": "senior",
+     "label": "خبير",
+     "count": 12,
+     "skills": [
+      {
+       "name": "التقارير التنظيمية",
+       "count": 8,
+       "share": 67,
+       "grew": true
+      },
+      {
+       "name": "الضوابط والتدقيق",
+       "count": 6,
+       "share": 50,
+       "grew": true
+      },
+      {
+       "name": "تقييم المخاطر",
+       "count": 2,
+       "share": 17,
+       "grew": true
+      },
+      {
+       "name": "مكافحة غسل الأموال (AML)",
+       "count": 1,
+       "share": 8,
+       "grew": false
+      },
+      {
+       "name": "تحليل الاحتيال",
+       "count": 1,
+       "share": 8,
+       "grew": false
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "key": "hr",
+   "label": "الموارد البشرية",
+   "desc": "توظيف وموارد بشرية وإدارة الناس.",
+   "total": 33,
+   "levels": [
+    {
+     "level": "entry",
+     "label": "مبتدئ",
+     "count": 2,
+     "skills": [
+      {
+       "name": "التوظيف",
+       "count": 1,
+       "share": 50,
+       "grew": false
+      },
+      {
+       "name": "إدارة الأداء",
+       "count": 1,
+       "share": 50,
+       "grew": false
+      },
+      {
+       "name": "علاقات الموظفين",
+       "count": 1,
+       "share": 50,
+       "grew": false
+      }
+     ]
+    },
+    {
+     "level": "mid",
+     "label": "متوسط",
+     "count": 26,
+     "skills": [
+      {
+       "name": "التوظيف",
+       "count": 9,
+       "share": 35,
+       "grew": false
+      },
+      {
+       "name": "علاقات الموظفين",
+       "count": 1,
+       "share": 4,
+       "grew": false
+      },
+      {
+       "name": "قانون العمل",
+       "count": 1,
+       "share": 4,
+       "grew": false
+      },
+      {
+       "name": "الرواتب (Payroll)",
+       "count": 1,
+       "share": 4,
+       "grew": false
+      },
+      {
+       "name": "أنظمة HRIS",
+       "count": 1,
+       "share": 4,
+       "grew": false
+      },
+      {
+       "name": "التهيئة (Onboarding)",
+       "count": 1,
+       "share": 4,
+       "grew": false
+      }
+     ]
+    },
+    {
+     "level": "senior",
+     "label": "خبير",
+     "count": 5,
+     "skills": [
+      {
+       "name": "التوظيف",
+       "count": 4,
+       "share": 80,
+       "grew": true
+      },
+      {
+       "name": "التهيئة (Onboarding)",
+       "count": 1,
+       "share": 20,
+       "grew": true
+      },
+      {
+       "name": "علاقات الموظفين",
+       "count": 1,
+       "share": 20,
+       "grew": true
+      },
+      {
+       "name": "الرواتب (Payroll)",
+       "count": 1,
+       "share": 20,
+       "grew": true
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "key": "operations",
+   "label": "التشغيل واللوجستيات",
+   "desc": "تشغيل ولوجستيات ومخازن ومشتريات، الشغل اللي بيخلي الحاجة توصل.",
+   "total": 136,
+   "levels": [
+    {
+     "level": "entry",
+     "label": "مبتدئ",
+     "count": 2,
+     "skills": [
+      {
+       "name": "التشغيل الميداني",
+       "count": 1,
+       "share": 50,
+       "grew": false
+      }
+     ]
+    },
+    {
+     "level": "mid",
+     "label": "متوسط",
+     "count": 87,
+     "skills": [
+      {
+       "name": "اللوجستيات والتوصيل",
+       "count": 27,
+       "share": 31,
+       "grew": true
+      },
+      {
+       "name": "المخازن والمخزون",
+       "count": 21,
+       "share": 24,
+       "grew": true
+      },
+      {
+       "name": "التشغيل الميداني",
+       "count": 16,
+       "share": 18,
+       "grew": false
+      },
+      {
+       "name": "التخطيط والتنبؤ",
+       "count": 11,
+       "share": 13,
+       "grew": true
+      },
+      {
+       "name": "المشتريات",
+       "count": 10,
+       "share": 11,
+       "grew": true
+      },
+      {
+       "name": "التحسين المستمر (Lean)",
+       "count": 4,
+       "share": 5,
+       "grew": false
+      }
+     ]
+    },
+    {
+     "level": "senior",
+     "label": "خبير",
+     "count": 47,
+     "skills": [
+      {
+       "name": "اللوجستيات والتوصيل",
+       "count": 27,
+       "share": 57,
+       "grew": true
+      },
+      {
+       "name": "التشغيل الميداني",
+       "count": 15,
+       "share": 32,
+       "grew": true
+      },
+      {
+       "name": "المشتريات",
+       "count": 8,
+       "share": 17,
+       "grew": true
+      },
+      {
+       "name": "التخطيط والتنبؤ",
+       "count": 5,
+       "share": 11,
+       "grew": false
+      },
+      {
+       "name": "التحسين المستمر (Lean)",
+       "count": 2,
+       "share": 4,
+       "grew": false
+      },
+      {
+       "name": "المخازن والمخزون",
+       "count": 2,
+       "share": 4,
+       "grew": false
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "key": "engineering",
+   "label": "الهندسة",
+   "desc": "هندسة مدنية وميكانيكية وكهربائية وتنفيذ.",
+   "total": 88,
+   "levels": [
+    {
+     "level": "entry",
+     "label": "مبتدئ",
+     "count": 3,
+     "skills": [
+      {
+       "name": "الكهرباء",
+       "count": 1,
+       "share": 33,
+       "grew": false
+      },
+      {
+       "name": "إدارة المشروعات",
+       "count": 1,
+       "share": 33,
+       "grew": false
+      }
+     ]
+    },
+    {
+     "level": "mid",
+     "label": "متوسط",
+     "count": 54,
+     "skills": [
+      {
+       "name": "الكهرباء",
+       "count": 22,
+       "share": 41,
+       "grew": true
+      },
+      {
+       "name": "الميكانيكا",
+       "count": 20,
+       "share": 37,
+       "grew": true
+      },
+      {
+       "name": "التصميم الإنشائي",
+       "count": 9,
+       "share": 17,
+       "grew": true
+      },
+      {
+       "name": "السلامة (HSE)",
+       "count": 2,
+       "share": 4,
+       "grew": false
+      },
+      {
+       "name": "الكميات والعقود",
+       "count": 2,
+       "share": 4,
+       "grew": false
+      },
+      {
+       "name": "إدارة المشروعات",
+       "count": 2,
+       "share": 4,
+       "grew": false
+      }
+     ]
+    },
+    {
+     "level": "senior",
+     "label": "خبير",
+     "count": 31,
+     "skills": [
+      {
+       "name": "الكهرباء",
+       "count": 13,
+       "share": 42,
+       "grew": false
+      },
+      {
+       "name": "الميكانيكا",
+       "count": 12,
+       "share": 39,
+       "grew": false
+      },
+      {
+       "name": "التصميم الإنشائي",
+       "count": 4,
+       "share": 13,
+       "grew": false
+      },
+      {
+       "name": "إدارة المشروعات",
+       "count": 4,
+       "share": 13,
+       "grew": true
+      },
+      {
+       "name": "السلامة (HSE)",
+       "count": 2,
+       "share": 6,
+       "grew": false
+      },
+      {
+       "name": "AutoCAD",
+       "count": 1,
+       "share": 3,
+       "grew": false
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

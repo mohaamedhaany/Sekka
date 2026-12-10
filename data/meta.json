@@ -1,0 +1,26 @@
+{
+ "generatedAt": "2026-12-10T18:27:32.730Z",
+ "jobs": 1426,
+ "egypt": 1185,
+ "slots": [
+  [
+   8,
+   0
+  ],
+  [
+   13,
+   0
+  ],
+  [
+   18,
+   0
+  ],
+  [
+   23,
+   0
+  ]
+ ],
+ "checkMinutes": 10,
+ "timezone": "Africa/Cairo",
+ "note": "Jooble REST API: 100 requests/day; 4 rebuilds per day."
+}

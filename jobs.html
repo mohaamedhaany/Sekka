@@ -1,0 +1,25 @@
+<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>كل الوظايف — سِكّة</title><link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%2317130e'/%3E%3Ccircle cx='16' cy='16' r='5' fill='%23d9a35f'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="assets/style.css"></head>
+<body data-page="jobs"><div id="site-header"></div>
+<main class="wrap" style="padding-top:34px">
+  <h1 class="big" style="font-size:34px;margin:0">كل الوظايف</h1>
+  <p class="lede" style="font-size:15.5px;margin-top:8px">فلتر حر، من غير تسجيل. كل وظيفة بتوريك مصدرها وحالتها.</p>
+  <div class="layout" style="margin-top:26px">
+    <aside class="filters">
+      <h4>بحث</h4><input id="f-q" type="text" placeholder="مثال: flutter أو Tamara">
+      <h4>المسار</h4><select id="f-track"></select>
+      <h4>المستوى</h4><select id="f-level"></select>
+      <h4>المدينة</h4><select id="f-city"></select>
+      <h4>المصدر</h4><select id="f-source"></select>
+      <h4>خيارات</h4>
+      <label class="check"><input id="f-remote" type="checkbox"> عن بعد بس</label>
+      <label class="check"><input id="f-fresh" type="checkbox"> لسه مفتوحة بس (٢١ يوم)</label>
+    </aside>
+    <div>
+      <div class="resbar"><span id="res-count">—</span><span class="small">الترتيب: الأقرب لبروفايلك، وإلا الأحدث</span></div>
+      <div class="suggest" id="suggest"></div>
+      <div class="jobs" id="list"></div>
+    </div>
+  </div>
+</main><div id="site-footer"></div><script src="assets/app.js"></script></body></html>

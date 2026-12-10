@@ -1,0 +1,54 @@
+<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>سِكّة — وظايف مصر والخليج في صفحة واحدة</title>
+<meta name="description" content="وظايف حقيقية متجمعة من أنظمة التوظيف الرسمية للشركات، بفلتر شغال وقسم تناسبك. من غير تسجيل.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%2317130e'/%3E%3Ccircle cx='16' cy='16' r='5' fill='%23d9a35f'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="assets/style.css"></head>
+<body data-page="home"><div id="site-header"></div>
+<main class="wrap">
+  <section class="hero">
+    <span class="eyebrow">وظايف من أنظمة التوظيف الرسمية · محدّثة النهاردة</span>
+    <h1 class="big">كل وظايف <em>مصر والخليج</em> اللي تنفعك، في صفحة واحدة.</h1>
+    <p class="lede">مش بنعيد نشر إعلانات. بنقرا الفيد الرسمي لكل شركة — Greenhouse وLever وWorkable وAshby وSmartRecruiters — ونجيب الوظيفة من صاحبها. كل وظيفة معاها اسمها ولينكها الأصلي، وحالتها: لسه مفتوحة ولا قديمة.</p>
+    <div class="searchbar">
+      <input id="hero-q" type="text" placeholder="دوّر على وظيفة، شركة، أو مهارة… مثال: backend, Flutter, data">
+      <a class="btn primary" href="jobs.html">كل الوظايف</a>
+    </div>
+    <div class="stats">
+      <div class="stat"><b id="stat-jobs">—</b><span>وظيفة في الفهرس</span></div>
+      <div class="stat"><b id="stat-eg">—</b><span>وظيفة في مصر</span></div>
+      <div class="stat"><b id="stat-open">—</b><span>لسه مفتوحة (٢١ يوم)</span></div>
+      <div class="stat"><b id="stat-src">—</b><span>نظام توظيف</span></div>
+    </div>
+  </section>
+
+  <section id="match">
+    <div class="sechead"><div><h2>تناسبك</h2><div class="sub" id="match-hint">من غير حساب. بيتحفظ على جهازك بس.</div></div>
+      <a class="more" href="jobs.html">شوف كل الوظايف ←</a></div>
+    <div class="profile" id="profile-form">
+      <div style="font-size:15px;color:var(--ink)">اكتب عن نفسك سطرين، وهنرتب الوظايف على أساسهم.</div>
+      <div class="grid">
+        <div><label>المسار</label><select id="p-track"></select></div>
+        <div><label>المستوى</label><select id="p-level"></select></div>
+        <div><label>المدينة</label><input id="p-city" type="text" placeholder="Cairo / Giza / Alexandria"></div>
+        <div><label>الشغل عن بعد</label><label class="check" style="color:var(--tx)"><input id="p-remote" type="checkbox"> بس الوظايف اللي عن بعد</label></div>
+      </div>
+      <div style="margin-top:14px"><label>مهاراتك</label><div class="skillpick" id="skillpick"></div></div>
+    </div>
+    <div class="jobs" id="match-results" style="margin-top:16px"></div>
+  </section>
+
+  <section>
+    <div class="sechead"><div><h2>أحدث الوظايف</h2><div class="sub">مرتبة بالأحدث من الفيدات الرسمية.</div></div>
+      <a class="more" href="jobs.html">كل الوظايف ←</a></div>
+    <div class="jobs" id="latest"></div>
+  </section>
+
+  <section>
+    <div class="sechead"><div><h2>المسارات</h2><div class="sub">كل مسار ٣ مستويات، والمهارات اللي بتفرق بينهم محسوبة من الوظايف نفسها.</div></div>
+      <a class="more" href="paths.html">كل المسارات ←</a></div>
+    <div class="tracks" id="tracks-preview"></div>
+  </section>
+</main>
+<div id="site-footer"></div>
+<script src="assets/app.js"></script></body></html>
