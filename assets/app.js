@@ -245,6 +245,12 @@ function renderJobs(){
   const params=new URLSearchParams(location.search);
   const F={q:params.get('q')||''};
   for(const k of FK) F[k]=new Set(String(params.get(k)||'').split(',').map(s=>s.trim()).filter(Boolean));
+  // compat: old section links used kind=travel / kind=contract
+  for(const legacy of ['travel','contract','relocation']){
+    if(F.kind.has(legacy)){ F.kind.delete(legacy); if(legacy==='contract') F.kind.add('contract'); else F.travel.add('yes'); }
+  }
+  if(F.travel.size){ F.travel=new Set([...F.travel].map(v=>/^(yes|true|1|travel|relocation)$/i.test(v)?'yes':(/^(no|false|0)$/i.test(v)?'no':'yes'))); }
+  if(F.remote.size){ F.remote=new Set([...F.remote].map(v=>/remote|عن بعد|ريمونت/i.test(v)?'remote':(/hybrid|هجين/i.test(v)?'hybrid':(/onsite|office|من المكتب/i.test(v)?'onsite':v)))); }
   const LVK='sekka.lastVisit';
   const prevVisit=Number(localStorage.getItem(LVK)||0);
   const daysSince=prevVisit?Math.max(1,Math.ceil((Date.now()-prevVisit)/86400000)):0;
