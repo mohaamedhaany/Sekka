@@ -3,6 +3,7 @@ const LVO={entry:0,mid:1,senior:2,lead:2};
 const SRC={greenhouse:'Greenhouse',lever:'Lever',workable:'Workable',ashby:'Ashby',smartrecruiters:'SmartRecruiters',amazon:'Amazon Jobs',jooble:'Jooble'};
 const S={jobs:[],paths:null,profile:JSON.parse(localStorage.getItem('sekka.profile')||'null')||{track:'',level:'',skills:[],city:'',remote:false}};
 const $=(s,r=document)=>r.querySelector(s), $$=(s,r=document)=>[...r.querySelectorAll(s)];
+const flagImg=j=>j.countryCode?`<img class="fl" src="https://flagcdn.com/w20/${String(j.countryCode).toLowerCase()}.png" alt="" loading="lazy" width="18" height="13">`:' ';
 const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const fmt=n=>new Intl.NumberFormat('en-US').format(n);
 function ago(d){ if(d===null||d===undefined) return 'تاريخ غير معلن'; if(d<=0) return 'منذ ساعات'; if(d===1) return 'منذ يوم'; if(d<7) return `منذ ${d} أيام`; if(d<30) return `منذ ${Math.round(d/7)} أسابيع`; return `منذ ${Math.round(d/30)} شهر`; }
@@ -29,7 +30,7 @@ function jobCard(j,opt={}){
         <h3><a href="job.html?id=${encodeURIComponent(j.id)}">${esc(j.title)}</a></h3>
         <div class="co">${esc(j.company)} · ${esc(j.city||'—')} · ${LV[j.level]||'—'}</div>
         <div class="meta">
-          <span class="chip flag">${esc(j.flag||'')} ${esc(j.countryLabel||'')}</span>
+          <span class="chip flag">${flagImg(j)}${esc(j.countryLabel||'')}</span>
           <span class="chip">${ago(j.postedDays)}</span>
           ${j.remote==='remote'?'<span class="chip blue">عن بعد</span>':''}
         </div>
@@ -212,7 +213,7 @@ function renderJobs(){
   $('#f-track').innerHTML='<option value="">كل المسارات</option>'+tracks.map(([k,v])=>`<option value="${k}">${v} (${fmt(count('track',j=>j.track===k))})</option>`).join('');
   $('#f-level').innerHTML='<option value="">كل المستويات</option>'+['entry','mid','senior'].map(l=>`<option value="${l}">${LV[l]} (${fmt(count('level',j=>levelOk(j,l)))})</option>`).join('');
   $('#f-city').innerHTML='<option value="">كل المدن</option>'+cities.map(c=>`<option value="${esc(c)}">${esc(c)} (${fmt(count('city',j=>cityOk(j,c)))})</option>`).join('');
-  if($('#f-country')) $('#f-country').innerHTML='<option value="">كل البلدان</option>'+countryList.map(([k,v])=>`<option value="${k}">${v.flag} ${v.label} (${fmt(count('country',j=>j.countryCode===k))})</option>`).join('');
+  if($('#f-country')) $('#f-country').innerHTML='<option value="">كل البلدان</option>'+countryList.map(([k,v])=>`<option value="${k}">${v.label} (${fmt(count('country',j=>j.countryCode===k))})</option>`).join('');
   $('#f-source').innerHTML='<option value="">كل المصادر</option>'+sources.map(([k,v])=>`<option value="${k}">${esc(v)} (${fmt(count('source',j=>j.source===k))})</option>`).join('');
   const chips=()=>{
     const parts=[];
@@ -305,7 +306,7 @@ function renderJob(){
        <div class="eyebrow">${esc(j.trackLabel)} · ${LV[j.level]||'—'}</div>
        <h1 class="big" style="font-size:32px;margin-top:14px">${esc(j.title)}</h1>
        <div class="co" style="color:var(--mu);margin-top:8px">${esc(j.company)} · ${esc(j.city)} · ${esc(j.countryLabel||'')}</div>
-       <div class="meta" style="display:flex;gap:8px;flex-wrap:wrap;margin-top:16px"><span class="chip flag">${esc(j.flag||'')} ${esc(j.countryLabel||'')}</span><span class="chip">${ago(j.postedDays)}</span>${j.remote==='remote'?'<span class="chip blue">عن بعد</span>':''}<span class="chip">${esc(j.sourceLabel)}</span></div>
+       <div class="meta" style="display:flex;gap:8px;flex-wrap:wrap;margin-top:16px"><span class="chip flag">${flagImg(j)}${esc(j.countryLabel||'')}</span><span class="chip">${ago(j.postedDays)}</span>${j.remote==='remote'?'<span class="chip blue">عن بعد</span>':''}<span class="chip">${esc(j.sourceLabel)}</span></div>
        ${j.desc?`<div class="prose">${esc(j.desc)}</div>`:'<div class="note">الوصف الكامل موجود على صفحة الشركة. الوظيفة متجمعة من فيد رسمي، واللينك الأصلي تحت.</div>'}
      </div>
    </div>

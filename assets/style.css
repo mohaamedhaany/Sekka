@@ -91,7 +91,8 @@ section{padding:66px 0}
 .job .meta{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
 .chip{font-size:12px;line-height:1.5;color:var(--tx);border:1px solid var(--line);border-radius:8px;padding:4px 9px;background:rgba(255,255,255,.015);white-space:nowrap}
 .chip.warm{color:var(--acc2);border-color:var(--accLine);background:var(--accSoft)}
-.chip.flag{color:var(--ink);border-color:var(--line2)}
+.chip.flag{color:var(--ink);border-color:var(--line2);display:inline-flex;align-items:center;gap:7px}
+.fl{width:17px;height:12px;border-radius:2px;object-fit:cover;display:block;box-shadow:0 0 0 1px rgba(255,255,255,.10)}
 .chip.blue{color:#b7c6d6;border-color:rgba(140,160,180,.28);background:rgba(140,160,180,.06)}
 .chip.green{color:#a8c3b4;border-color:rgba(120,160,140,.26);background:rgba(120,160,140,.06)}
 .chip.rose{color:#c8a79c;border-color:rgba(180,130,115,.24);background:rgba(180,130,115,.06)}
