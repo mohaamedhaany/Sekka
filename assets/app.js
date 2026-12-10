@@ -116,7 +116,7 @@ async function boot(){
   if(page==='home'){
     try{ const hr=await fetch('data/home.json?v='+Date.now(),{cache:'no-cache'}); S.home=await hr.json(); }catch(e){ S.home={latest:[],travel:[]}; }
     try{ const pr=await fetch('data/paths.json'); S.paths=await pr.json(); }catch(e){}
-    paint(); return;
+    paint(); document.dispatchEvent(new Event('sekka:ready')); return;
   }
   let first=await shard(0);
   if(!first){ await new Promise(r=>setTimeout(r,700)); first=await shard(0); }

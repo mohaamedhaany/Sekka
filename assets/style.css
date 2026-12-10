@@ -472,3 +472,4 @@ main,footer.site{position:relative;z-index:1}
   .fh-panel{padding:16px 16px}
   .fh-sum{font-size:15px}
 }
+.fh-chip.off{opacity:.45;text-decoration:line-through;text-decoration-thickness:1px}

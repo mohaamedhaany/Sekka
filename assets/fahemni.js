@@ -33,7 +33,9 @@
   function chips() {
     var out = [];
     if (ST.city) { var g = NL.cityGroup(ST.city); out.push({ k: 'city', label: g ? g.label : ST.city }); }
-    if (ST.country && ST.country.length) out.push({ k: 'country', label: ST.country.map(function (c) { return NL.COUNTRY_LABEL[c] || c; }).join(' أو ') });
+    var cityG = ST.city ? NL.cityGroup(ST.city) : null;
+    var countryRedundant = cityG && cityG.country && ST.country && ST.country.length === 1 && ST.country[0] === cityG.country;
+    if (ST.country && ST.country.length && !countryRedundant) out.push({ k: 'country', label: ST.country.map(function (c) { return NL.COUNTRY_LABEL[c] || c; }).join(' أو ') });
     if (ST.track) out.push({ k: 'track', label: TRACK_AR[ST.track] || ST.track });
     if (ST.level) out.push({ k: 'level', label: LV_AR[ST.level] || ST.level });
     if (ST.kind) out.push({ k: 'kind', label: KIND_AR[ST.kind] || ST.kind });
@@ -131,7 +133,8 @@
     var ch = chips();
     box.innerHTML = '<div class="fh-head"><span class="fh-k">فهمت إنك عايز</span><span class="fh-sum">' + esc(summary()) + '</span></div>' +
       '<div class="chips fh-chips">' + ch.map(function (c) {
-        return '<button type="button" class="u fh-chip' + (EDIT === c.k ? ' on' : '') + '" data-k="' + c.k + '">' + esc(c.label) + '<i>×</i></button>';
+        var off = RES && RES.dropped && RES.dropped.indexOf(c.k) !== -1;
+        return '<button type="button" class="u fh-chip' + (EDIT === c.k ? ' on' : '') + (off ? ' off' : '') + '" data-k="' + c.k + '" title="' + (off ? 'الفلاتر دي مش لاقية نتايج، فمتشالة مؤقتاً' : 'دوس تعدّل') + '">' + esc(c.label) + '<i>×</i></button>';
       }).join('') + '<button type="button" class="u clr" id="fh-clear">امسح الكل</button></div>' +
       '<div class="fh-tip small muted">دوس على أي شريحة تعدّلها أو تشيلها.</div>' +
       (EDIT ? editPanel(EDIT) : '');
@@ -151,7 +154,7 @@
     if (AI_NOTE) notes.push({ t: AI_NOTE, cls: 'ai' });
     $('#fh-note').innerHTML = notes.map(function (n) {
       return '<div class="fh-note ' + n.cls + '"><span>' + esc(n.t) + '</span>' +
-        (n.restore && n.restore !== 'terms' ? '<button type="button" class="linkbtn" data-restore="' + n.restore + '">رجّع الفلتر</button>' : '') + '</div>';
+        (n.restore && n.restore !== 'terms' ? '<button type="button" class="linkbtn" data-restore="' + n.restore + '">رجّع «' + (dropLabel[n.restore] || 'الفلتر') + '»</button>' : '') + '</div>';
     }).join('');
     var rs = document.querySelector('[data-restore]');
     if (rs) rs.onclick = function () { restore(rs.dataset.restore); };
@@ -313,11 +316,14 @@
     else { $('#fh-in').focus(); }
   }
 
-  // نستنى داتا app.js (الشاردات) قبل ما نرسم
-  var tries = 0;
+  // نستنى داتا app.js كاملة (٣ شاردات) قبل ما نرسم — مش أول شارد بس
+  var tries = 0, started = false;
+  function startOnce() { if (started) return; started = true; start(); }
+  document.addEventListener('sekka:ready', startOnce);
   (function wait() {
-    if (window.SEKKA && window.SEKKA.S && window.SEKKA.S.jobs && window.SEKKA.S.jobs.length) { start(); return; }
-    if (++tries > 100) { start(); return; }
+    var n = (window.SEKKA && window.SEKKA.S && window.SEKKA.S.jobs) ? window.SEKKA.S.jobs.length : 0;
+    if (n > 1000) { startOnce(); return; }
+    if (++tries > 150) { startOnce(); return; }
     setTimeout(wait, 100);
   })();
 })();

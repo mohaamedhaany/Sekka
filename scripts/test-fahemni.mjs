@@ -1,0 +1,53 @@
+// اختبار «فاهمني» محلياً: بياخد جمل عامية، يشغّل البارسر والبحث على داتا الفهرس الحقيقية.
+// الاستخدام: node scripts/test-fahemni.mjs ["جملة إضافية"]
+import fs from 'node:fs';
+import { createRequire } from 'node:module';
+const require = createRequire(import.meta.url);
+const NL = require('../assets/fahemni-parser.js');
+
+const jobs = [];
+for (const n of [0, 1, 2]) jobs.push(...JSON.parse(fs.readFileSync(new URL(`../data/list-${n}.json`, import.meta.url), 'utf8')));
+
+const SENTENCES = [
+  'عايز شغل كول سنتر في القاهرة بفلوس كويس وبدون خبرة',
+  'فيه حاجة ريموت من البيت للبرمجة؟',
+  'بدور على شغل محاسب في دبي',
+  'شغل داتا انترى في الاسكندريه للمبتدئين',
+  'عاوز وظيفة تسويق سوشيال ميديا من البيت',
+  'شغل في السعوديه بفيزا وسكن',
+  'محتاج شغل جرافيك ديزاين بارت تايم',
+  'وظايف هندسه مدنيه في الجيزه جديده',
+  'عايز اشتغل كول سنتر انجلش بمرتب 15 الف',
+  'فيه شغل موظف استقبال فندق في الغردقه؟'
+];
+const extra = process.argv.slice(2);
+const list = extra.length ? extra : SENTENCES;
+
+let pass = 0;
+const rows = [];
+for (const s of list) {
+  const p = NL.parse(s);
+  const st = NL.stateFrom(p);
+  const r = NL.search(jobs, st);
+  const understood = !!(st.track || st.city || (st.country && st.country.length) || st.level || st.kind || st.remote || st.travel || st.days || st.pay || (st.terms && st.terms.length));
+  const ok = understood && r.total > 0 && r.mode === 'ok';
+  if (ok) pass++;
+  const f = [];
+  if (st.city) f.push('city=' + st.city);
+  if (st.country && st.country.length) f.push('country=' + st.country.join('+'));
+  if (st.track) f.push('track=' + st.track);
+  if (st.level) f.push('level=' + st.level);
+  if (st.kind) f.push('kind=' + st.kind);
+  if (st.remote) f.push('remote=' + st.remote);
+  if (st.travel) f.push('travel=' + st.travel);
+  if (st.days) f.push('days=' + st.days);
+  if (st.pay) f.push('pay=' + JSON.stringify(st.pay));
+  if (st.terms && st.terms.length) f.push('terms=' + st.terms.slice(0, 3).join('|'));
+  rows.push({ s, f: f.join(' '), total: r.total, mode: r.mode, dropped: r.dropped.join(','), ok, top: (r.items[0] || {}).title || '' });
+}
+for (const r of rows) {
+  console.log((r.ok ? 'PASS' : 'FAIL') + '  ' + r.s);
+  console.log('      ' + r.f);
+  console.log('      => ' + r.total + ' نتيجة · ' + r.mode + (r.dropped ? ' · شال: ' + r.dropped : '') + (r.top ? ' · أول واحدة: ' + r.top : ''));
+}
+console.log('\nالنتيجة: ' + pass + '/' + list.length + ' اتفهمت وطلعت نتايج من غير أي API');
