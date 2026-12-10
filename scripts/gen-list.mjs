@@ -40,6 +40,7 @@ const meta={...old,
   gulf:jobs.filter(j=>GULF.includes(j.countryCode)).length,
   travel:jobs.filter(j=>j.relocation).length,
   sources:new Set(jobs.map(j=>j.source)).size,
+  postedToday:jobs.filter(j=>j.postedDays!=null&&j.postedDays<=0).length,
   shards:3};
 fs.writeFileSync(`${OUT}/meta.json`,JSON.stringify(meta,null,1));
 const kb=p=>Math.round(fs.statSync(`${OUT}/${p}`).size/1024);

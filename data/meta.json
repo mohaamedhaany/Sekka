@@ -27,5 +27,6 @@
  "travel": 365,
  "sources": 11,
  "shards": 3,
- "qcursor": 7
+ "qcursor": 7,
+ "postedToday": 345
 }

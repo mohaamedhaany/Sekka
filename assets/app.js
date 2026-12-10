@@ -696,7 +696,8 @@ async function freshness(){
   const gen=new Date(meta.generatedAt);
   const Td=d=>new Intl.DateTimeFormat('ar-EG',{day:'numeric',month:'long',timeZone:'Africa/Cairo'}).format(d);
   const Tt=d=>new Intl.DateTimeFormat('ar-EG',{hour:'2-digit',minute:'2-digit',timeZone:'Africa/Cairo'}).format(d);
-  bar.innerHTML='<span class="fb-i">آخر تحديث <b><bdi>'+Td(gen)+'</bdi> · <bdi>'+Tt(gen)+'</bdi></b></span><span class="fb-d">·</span><span class="fb-i">التحديث الجاي <b id="fb-next"><bdi>—</bdi></b></span>';
+  bar.innerHTML='<span class="fb-i">آخر تحديث <b><bdi>'+Td(gen)+'</bdi></b><b class="fb-t"><bdi>'+Tt(gen)+'</bdi></b></span>'+
+    '<span class="fb-i">التحديث الجاي <b class="fb-t" id="fb-next"><bdi>—</bdi></b></span>';
   startCountdown(meta);
   const poll=async()=>{ try{ const r=await fetch('data/meta.json?t='+Date.now(),{cache:'no-store'}); const m=await r.json();
     if(m.generatedAt!==meta.generatedAt){ location.reload(); } }catch(e){} };
