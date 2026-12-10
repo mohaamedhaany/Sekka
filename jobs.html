@@ -6,21 +6,16 @@
   <h1 class="big" style="font-size:34px;margin:0">كل الوظايف</h1>
   <p class="lede" style="font-size:15px;margin-top:10px;max-width:70ch">فلتر حر، من غير تسجيل. كل وظيفة بتوريك بلدها وشركتها ومصدرها ولينكها الأصلي.</p>
   <div class="layout" style="margin-top:26px">
-    <aside class="filters sticky">
-      <details id="fbox" open><summary>الفلاتر</summary>
-      <h4>بحث</h4><input id="f-q" type="text" placeholder="مثال: شغل باك اند ريموت في القاهرة">
-      <div class="small muted" id="nl-hint" style="margin-top:8px;line-height:1.8">اكتب عربي أو إنجليزي زي ما بتتكلم: «شغل باك اند ريموت في القاهرة فوق ١٥ ألف».</div>
-      <h4>المسار</h4><select id="f-track"></select>
-      <h4>المستوى</h4><select id="f-level"></select>
-      <h4>نوع الفرصة</h4><select id="f-kind"></select>
-      <h4>البلد</h4><select id="f-country"></select>
-      <h4>المدينة</h4><select id="f-city"></select>
-      <h4>المصدر</h4><select id="f-source"></select>
-      <h4>خيارات</h4>
-      <label class="check"><input id="f-remote" type="checkbox"> عن بعد بس</label>
-      </details>
+    <aside class="filters sticky" id="fpanel">
+      <div class="fhead"><b>الفلاتر</b><button type="button" class="btn" id="fclose">تم</button></div>
+      <input id="f-q" type="text" placeholder="دوّر: مسمى وظيفة، شركة، مدينة، مهارة">
+      <div class="small muted" id="nl-hint" style="margin-top:8px;line-height:1.8">اكتب عربي أو إنجليزي زي ما بتتكلم: «شغل باك اند ريموت في القاهرة».</div>
+      <div class="fbar"><span class="small muted" id="f-sum">مفيش فلاتر</span><button type="button" class="linkbtn" id="f-clear">امسح الكل</button></div>
+      <div id="facets"></div>
     </aside>
+    <div class="fback" id="fback"></div>
     <div>
+      <button type="button" class="btn fopen" id="fopen">الفلاتر <span id="f-n"></span></button>
       <div class="resbar"><span id="res-count">—</span><span class="small">الترتيب: الأقرب لبروفايلك، وإلا الأحدث</span></div>
       <div class="suggest" id="suggest"></div>
       <div class="chips" id="understood" style="display:none"></div>
