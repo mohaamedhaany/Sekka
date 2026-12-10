@@ -3,7 +3,14 @@ const LVO={entry:0,mid:1,senior:2,lead:2};
 const SRC={greenhouse:'Greenhouse',lever:'Lever',workable:'Workable',ashby:'Ashby',smartrecruiters:'SmartRecruiters',amazon:'Amazon Jobs',jooble:'Jooble',himalayas:'Himalayas',remoteok:'RemoteOK',jobicy:'Jobicy',arbeitnow:'Arbeitnow'};
 const CFG=(typeof window!=='undefined'&&window.SEKKA_CONFIG)||{};
 const FEATURES=CFG.features||{};
-function waLink(text){ const n=String(CFG.WHATSAPP_NUMBER||'').replace(/[^0-9]/g,''); if(!n) return ''; return 'https://wa.me/'+n+'?text='+encodeURIComponent(text); }
+function channelUrl(){
+  const raw=String(CFG.WHATSAPP_CHANNEL||'').trim();
+  if(!raw) return '';
+  if(/^https?:\/\//i.test(raw)) return raw;
+  return 'https://whatsapp.com/channel/'+raw.replace(/^\/+/,'');
+}
+function channelBtn(cls){ const u=channelUrl(); if(!u||FEATURES.whatsappChannel===false) return '';
+  return '<a class="btn primary chan '+(cls||'')+'" target="_blank" rel="noopener" href="'+u+'">تابع قناة وظايف النهاردة</a>'; }
 const S={jobs:[],paths:null,profile:JSON.parse(localStorage.getItem('sekka.profile')||'null')||{track:'',level:'',skills:[],city:'',remote:false}};
 const $=(s,r=document)=>r.querySelector(s), $$=(s,r=document)=>[...r.querySelectorAll(s)];
 function clean(s){ let t=String(s??'');
@@ -39,6 +46,7 @@ function footer(){return `<footer class="site"><div class="wrap cols">
   <div class="small">الوظايف مفتوحة ومجانية للباحث عن شغل. من غير تسجيل.
   <div class="govlinks">وظايف بالمحافظة: <a href="governorates/cairo/">القاهرة</a> · <a href="governorates/giza/">الجيزة</a> · <a href="governorates/alexandria/">الإسكندرية</a> · <a href="governorates/">كل المحافظات</a></div>
   <div class="govlinks"><a href="plans.html">الخطط</a></div></div>
+  ${channelBtn()?'<div class="chanwrap footer-chan">'+channelBtn()+'</div>':''}
 </div></footer>`;}
 
 function jobCard(j,opt={}){
@@ -116,7 +124,7 @@ async function boot(){
   const page=document.body.dataset.page;
   const h=document.getElementById('site-header'); if(h) h.innerHTML=header(page);
   const f=document.getElementById('site-footer'); if(f) f.innerHTML=footer();
-  const paint=()=>{ if(page==='home'){ renderHome(); renderTreasure(); } else if(page==='jobs') renderJobs(); else if(page==='paths') renderPaths(); else if(page==='path') renderPath(); else if(page==='job') renderJob(); else if(page==='sources') renderSources(); else if(page==='gov') renderGov(); else if(page==='govindex') renderGovIndex(); else if(page==='plans') renderPlans(); };
+  const paint=()=>{ if(page==='home'){ renderHome(); renderTreasure(); renderChannelStrip(); } else if(page==='jobs') renderJobs(); else if(page==='paths') renderPaths(); else if(page==='path') renderPath(); else if(page==='job') renderJob(); else if(page==='sources') renderSources(); else if(page==='gov') renderGov(); else if(page==='govindex') renderGovIndex(); else if(page==='plans') renderPlans(); };
   const shard=async n=>{ try{ const r=await fetch('data/list-'+n+'.json'); return await r.json(); }catch(e){ return null; } };
   if(page==='gov'){
     try{ const pr=await fetch('data/paths.json'); S.paths=await pr.json(); }catch(e){}
@@ -570,6 +578,10 @@ function salaryText(j){
   }
   return esc(j.salary);
 }
+function jobChannelBlock(){
+  const btn=channelBtn(); if(!btn) return '';
+  return '<div class="chanline job-chan"><div><b>زي دي بينزل على القناة كل يوم — تابع</b><span>٥–٧ وظايف مختارة كل يوم، من غير ما تفتح الموقع.</span></div><div class="chanwrap">'+btn+'</div></div>';
+}
 function renderJob(){
   const id=new URLSearchParams(location.search).get('id');
   const j=S.jobs.find(x=>x.id===id);
@@ -584,6 +596,7 @@ function renderJob(){
        <div class="eyebrow">${esc(j.trackLabel)} · ${LV[j.level]||'—'}</div>
        <h1 class="big" style="font-size:30px;margin-top:14px">${esc(j.title)}</h1>
        <div class="co" style="color:var(--mu);margin-top:10px">${esc(j.company)} · ${esc(j.city||'—')} · ${esc(j.countryLabel||'')}</div>
+       ${jobChannelBlock()}
        <div class="meta" style="display:flex;gap:8px;flex-wrap:wrap;margin-top:16px">
          <span class="chip flag">${flagImg(j)}${esc(j.countryLabel||'')}</span>
          ${ago(j.postedDays)?`<span class="chip">${ago(j.postedDays)}</span>`:''}
@@ -701,6 +714,14 @@ function countUp(){
 }
 document.addEventListener('stats:ready',()=>setTimeout(countUp,60));
 
+/* ---------- whatsapp channel strip ---------- */
+function renderChannelStrip(){
+  const box=$('#chan-home'); if(!box) return;
+  const btn=channelBtn(); if(!btn){ box.hidden=true; return; }
+  box.hidden=false;
+  box.innerHTML='<div class="chanline"><div><b>قناة وظايف النهاردة</b><span>٥–٧ وظايف مختارة كل يوم على واتساب، من غير ما تفتح الموقع.</span></div><div class="chanwrap">'+btn+'</div></div>';
+}
+
 /* ---------- treasure ---------- */
 function renderTreasure(){
   const sect=$('#treasure-sect'), box=$('#treasure'); if(!sect||!box) return;
@@ -714,8 +735,8 @@ function renderTreasure(){
 /* ---------- plans ---------- */
 function renderPlans(){
   const box=$('#plans'); if(!box) return;
-  const wa=waLink('علّمني لما الخطة تفتح');
-  const cta=(t)=> wa? '<a class="btn" target="_blank" rel="noopener" href="'+wa+'">'+t+'</a>' : '';
+  const wa=channelUrl();
+  const cta=(t)=> wa? '<a class="btn" target="_blank" rel="noopener" href="'+wa+'">تابع قناة وظايف النهاردة</a>' : '';
   const rows=[
     ['مجاني للأبد','كل حاجة أساسية للباحث عن شغل، من غير حساب ولا كارت.','0 ج',['البحث والفلاتر بكل عداداتها','«فهمني الوظيفة» — ملخص عربي لكل وظيفة','صفحات المحافظات والمسارات','تنبيه واتساب للوظايف الجديدة'],true],
     ['لأصحاب الشغل — قريب','للشركات اللي عايزة توصل لباحثين حقيقيين.','قريب',['نشر وظيفة بمراجعة بشرية','وظايف مميزة في نتايج البحث','صفحة شركة','تقارير مشاهدات وتقديمات'],false],
@@ -735,9 +756,9 @@ async function renderGov(){
   const q=$('#gov-q');
   if(q) q.addEventListener('input',()=>{ const v=q.value.trim(); draw(v?list.filter(j=>relevance(j,v)>0):list); });
   const alert=$('#gov-alert');
-  if(alert && FEATURES.whatsappAlerts!==false){
-    const url=waLink('عايز وظايف '+name+' على واتساب');
-    if(url && count>0) alert.innerHTML='<div class="alertbox"><span>لقيتلك <b>'+fmt(count)+'</b> وظيفة في '+name+' النهاردة — تحب نبعتهالك أول ما تنزل؟</span><a class="btn primary" target="_blank" rel="noopener" href="'+url+'">ابعتلي وظايف '+name+' على واتساب</a></div>';
+  const btn=channelBtn();
+  if(alert && btn && count>0){
+    alert.innerHTML='<div class="alertbox"><span>لقيتلك <b>'+fmt(count)+'</b> وظيفة في '+name+' النهاردة — والجديد بينزل على القناة</span><div class="chanwrap">'+btn+'<span class="chansub">٥–٧ وظايف مختارة كل يوم، من غير ما تفتح الموقع</span></div></div>';
   }
 }
 async function renderGovIndex(){

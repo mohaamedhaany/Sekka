@@ -473,7 +473,6 @@ main,footer.site{position:relative;z-index:1}
   .fh-sum{font-size:15px}
 }
 .fh-chip.off{opacity:.45;text-decoration:line-through;text-decoration-thickness:1px}
-=======
 /* ---- plans, governorates, alert ---- */
 .plans{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
 .plan{border:1px solid var(--line);border-radius:var(--r);background:var(--card);padding:22px}
@@ -501,3 +500,20 @@ main,footer.site{position:relative;z-index:1}
   .fh-note{flex-direction:column;align-items:flex-start;gap:6px}
   .fh-note .linkbtn{white-space:nowrap}
 }
+.job-chan{margin:16px 0 4px;background:var(--bg2)}
+
+.job-chan{display:flex;flex-direction:column;align-items:flex-start;gap:10px;margin:16px 0 6px;padding:14px 16px;border:1px solid var(--accLine);border-radius:14px;background:var(--accSoft)}
+.job-chan b{font-family:var(--disp);font-size:15px;color:var(--ink)}
+.job-chan span{color:var(--acc2);font-size:12.5px}
+.alertbox .chansub{max-width:220px;text-align:start}
+.chanstrip .chanline{border-color:var(--accLine);background:linear-gradient(180deg,rgba(201,178,140,.09),rgba(201,178,140,.02))}
+.chanstrip .chanline b{font-size:15.5px}
+
+/* ---- whatsapp channel ---- */
+.chanwrap{display:flex;flex-wrap:wrap;align-items:center;gap:10px;flex:none}
+.chansub{color:var(--mu);font-size:12px;line-height:1.6}
+.chanstrip{margin:22px 0 4px}
+.chanline{display:flex;flex-wrap:wrap;gap:14px;align-items:center;justify-content:space-between;padding:14px 18px;border:1px solid var(--line);border-radius:14px;background:var(--card)}
+.chanline b{display:block;color:var(--ink);font-size:14.5px;font-family:var(--disp)}
+.chanline span{color:var(--mu);font-size:12.5px}
+.footer-chan{margin-top:12px}

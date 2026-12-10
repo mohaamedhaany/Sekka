@@ -84,7 +84,7 @@ for(const {slug,name,count} of index){
     ${count>=3?'<div class="searchbar"><input id="gov-q" type="text" placeholder="دوّر جوه وظايف '+name+'…"></div>':`<p class="lede">${neighbours}</p>`}
     <div id="gov-alert"></div>
   </section>
-  <section class="sect"><div class="jobs" id="gov-jobs"></div></section>
+  <section class="sect" style="margin-top:18px"><div class="jobs" id="gov-jobs"></div></section>
 </main>
 <div id="site-footer"></div>
 <script src="assets/app.js"></script></body></html>`;
