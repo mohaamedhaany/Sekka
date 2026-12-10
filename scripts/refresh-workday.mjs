@@ -62,19 +62,29 @@ for(const t of tenants){
             off+=20;
           }
           for(const p of all){
-            const id='workday-'+t.tenant+'-'+(p.bulletFields?.[0]||p.externalPath||'').replace(/[^A-Za-z0-9]+/g,'-').slice(-60);
-            let desc='';
+            const id='workday-'+t.tenant+'-'+String(p.externalPath||p.bulletFields?.[0]||'').replace(/[^A-Za-z0-9]+/g,'-').replace(/^-+|-+$/g,'').slice(-60);
+            let desc='', startDate=null;
             try{
               const rr=await fetch(`https://${found.host}/wday/cxs/${t.tenant}/${found.site}${p.externalPath}`,{headers:UA});
               await sleep(DELAY);
-              if(rr.ok){ const dd=await rr.json(); desc=clean(dd.jobPostingInfo&&dd.jobPostingInfo.jobDescription); }
+              if(rr.ok){ const dd=await rr.json(); const info=dd.jobPostingInfo||{}; desc=clean(info.jobDescription); startDate=info.startDate||null; }
             }catch{}
+            // postedDays: التاريخ الحقيقي من تفاصيل الوظيفة لو موجود، وإلا من نص postedOn
+            let days=null;
+            if(startDate&&/^\d{4}-\d{2}-\d{2}/.test(String(startDate))){ days=Math.max(0,Math.floor((now-new Date(String(startDate).slice(0,10)).getTime())/86400000)); }
+            else if(typeof p.postedOn==='string'){
+              const t2=String(p.postedOn).toLowerCase();
+              if(/today|just posted/.test(t2)) days=0;
+              else if(/yesterday/.test(t2)) days=1;
+              else { const mDays=/(\d+)\+?\s*days?\s*ago/.exec(t2); const mMon=/(\d+)\+?\s*months?\s*ago/.exec(t2);
+                if(mDays) days=Number(mDays[1]); else if(mMon) days=Number(mMon[1])*30; }
+            }
             if(!desc) desc=clean(p.title);
             const loc=String(p.locationsText||'');
             const city=(loc.split(',')[0]||'').trim();
             const rec={id, source:'workday', sourceLabel:'Workday', company:t.name||t.tenant, title:p.title||'',
               city, country:'Egypt', countryCode:'EG', countryLabel:'مصر', remote:/remote/i.test(loc)?'remote':'', employment:'', level:null,
-              postedAt:p.postedOn?null:null, postedDays:typeof p.postedOn==='string'&&/ago/.test(p.postedOn)?(parseInt(p.postedOn)||null):null,
+              postedAt:startDate?String(startDate).slice(0,10):null, postedDays:days,
               status:'open', url:`https://${found.host}/en-US/${found.site}${p.externalPath}`, tags:[], track:null, trackLabel:null, skills:[],
               salary:null, salaryNum:null, salaryCur:null, salaryPer:null,
               snippet:desc.slice(0,200), desc, descLen:desc.length, hasDesc:desc.length>=600, kind:null, relocation:false};
