@@ -18,7 +18,9 @@ const KEEP=['id','source','sourceLabel','company','title','city','country','coun
 const rank=j=>j.countryCode==='EG'?0:(GULF.includes(j.countryCode)?1:(j.relocation?2:(j.remote==='remote'?3:4)));
 const NOEXP_RE=/no experience|بدون خبرة|لا يشترط الخبرة|fresh grad|0-1 year|0–1 year|no prior experience|training provided|internship|تدريب/i;
 const SENIOR_RE=/\b(senior|sr\.?|lead|principal|head of|director|manager)\b/i;
+// لو فيه تصنيف من الموديل بنعتمد عليه، والكلمات بتبقى احتياطي بس
 const isNoExp=j=>{
+  if(j.level) return String(j.level).toLowerCase()==='entry';
   const lv=String(j.level||'').toLowerCase();
   if(lv==='senior'||lv==='lead') return false;
   if(SENIOR_RE.test(String(j.title||''))) return false;
