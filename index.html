@@ -15,7 +15,7 @@
       <input id="hero-q" type="text" placeholder="دوّر على وظيفة أو شركة أو مهارة…">
       <a class="btn primary" href="jobs.html">كل الوظايف</a>
     </div>
-    <div class="stats">
+    <div class="stats loading">
       <div class="stat next"><b id="stat-next">—</b><span>باقي على التحديث الجاي</span></div>
       <div class="stat"><b id="stat-jobs">—</b><span>إجمالي الوظايف</span></div>
       <div class="stat"><b id="stat-eg">—</b><span>وظيفة في مصر</span></div>
@@ -58,4 +58,15 @@
   </section>
 </main>
 <div id="site-footer"></div>
+<script>
+(function(){
+  var st=document.querySelector('.stats');
+  function f(n){ return new Intl.NumberFormat('en-US').format(n||0); }
+  function set(id,v){ var e=document.getElementById(id); if(e && typeof v==='number') e.textContent=f(v); }
+  fetch('data/meta.json',{cache:'no-cache'}).then(function(r){ return r.json(); }).then(function(m){
+    set('stat-jobs',m.jobs); set('stat-eg',m.egypt); set('stat-gulf',m.gulf); set('stat-travel',m.travel); set('stat-src',m.sources);
+    if(st) st.classList.remove('loading');
+  }).catch(function(){ if(st) st.classList.remove('loading'); });
+})();
+</script>
 <script src="assets/app.js"></script></body></html>

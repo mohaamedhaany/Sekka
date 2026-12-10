@@ -315,3 +315,8 @@ main,footer.site{position:relative;z-index:1}
 .sumbox .note{margin-top:2px}
 
 .newbar{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 0 14px;padding:10px 14px;border:1px solid var(--accLine);border-radius:12px;background:var(--accSoft);color:var(--acc2);font-size:13px}
+
+/* skeletons */
+.stats.loading b{color:transparent;border-radius:6px;background:linear-gradient(90deg,rgba(255,255,255,.05),rgba(255,255,255,.13),rgba(255,255,255,.05));background-size:200% 100%;animation:sk 1.2s linear infinite}
+.jobs:empty{min-height:190px;border-radius:14px;background:linear-gradient(90deg,rgba(255,255,255,.03),rgba(255,255,255,.08),rgba(255,255,255,.03));background-size:200% 100%;animation:sk 1.2s linear infinite}
+@keyframes sk{0%{background-position:200% 0}100%{background-position:-200% 0}}

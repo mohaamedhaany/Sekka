@@ -22,5 +22,9 @@
  ],
  "checkMinutes": 10,
  "timezone": "Africa/Cairo",
- "nextRunAt": "2026-12-10T21:00:00.000Z"
+ "nextRunAt": "2026-12-10T21:00:00.000Z",
+ "gulf": 2014,
+ "travel": 365,
+ "sources": 11,
+ "shards": 3
 }

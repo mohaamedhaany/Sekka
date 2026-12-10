@@ -108,17 +108,22 @@ function applyFilters(list,f){
   });
 }
 async function boot(){
-  const r=await fetch('data/jobs.json'); S.jobs=await r.json();
-  try{ const p=await fetch('data/paths.json'); S.paths=await p.json(); }catch(e){}
   const page=document.body.dataset.page;
   const h=document.getElementById('site-header'); if(h) h.innerHTML=header(page);
   const f=document.getElementById('site-footer'); if(f) f.innerHTML=footer();
-  if(page==='home') renderHome();
-  if(page==='jobs') renderJobs();
-  if(page==='paths') renderPaths();
-  if(page==='path') renderPath();
-  if(page==='job') renderJob();
-  if(page==='sources') renderSources();
+  const paint=()=>{ if(page==='home') renderHome(); else if(page==='jobs') renderJobs(); else if(page==='paths') renderPaths(); else if(page==='path') renderPath(); else if(page==='job') renderJob(); else if(page==='sources') renderSources(); };
+  const shard=async n=>{ try{ const r=await fetch('data/list-'+n+'.json'); return await r.json(); }catch(e){ return null; } };
+  const first=await shard(0);
+  if(!first){ try{ const r=await fetch('data/jobs.json'); S.jobs=await r.json(); }catch(e){ S.jobs=[]; } }
+  else{
+    S.jobs=first; S.partial=true;
+    if(page==='home') paint();
+    const rest=await Promise.all([shard(1),shard(2)]);
+    for(const part of rest) if(part&&part.length) S.jobs=S.jobs.concat(part);
+    S.partial=false;
+  }
+  try{ const pr=await fetch('data/paths.json'); S.paths=await pr.json(); }catch(e){}
+  paint();
 }
 
 /* ---------- home ---------- */
@@ -126,12 +131,7 @@ function renderHome(){
   const eg=S.jobs.filter(j=>j.countryCode==='EG').length;
   const gulf=S.jobs.filter(j=>['SA','AE','KW','QA','BH','OM'].includes(j.countryCode)).length;
   const srcs=new Set(S.jobs.map(j=>j.source)).size;
-  $('#stat-jobs').textContent=fmt(S.jobs.length);
-  $('#stat-eg').textContent=fmt(eg);
-  if($('#stat-gulf')) $('#stat-gulf').textContent=fmt(gulf);
-  if($('#stat-travel')) $('#stat-travel').textContent=fmt(S.jobs.filter(j=>j.relocation).length);
   if($('#travel')){ const t=S.jobs.filter(j=>j.relocation).sort((a,b)=>(a.postedDays??999)-(b.postedDays??999)).slice(0,4); $('#travel').innerHTML=t.map(j=>jobCard(j)).join(''); }
-  $('#stat-src').textContent=fmt(srcs);
   const latest=S.jobs.slice().sort((a,b)=>(a.postedDays??999)-(b.postedDays??999)).slice(0,6);
   const hq=$('#hero-q');
   if(hq&&!hq.dataset.bound){ hq.dataset.bound='1';
@@ -142,7 +142,7 @@ function renderHome(){
   const box=$('#skillpick');
   if(box) box.innerHTML=topSkills.map(s=>`<button data-skill="${esc(s)}" class="${(S.profile.skills||[]).includes(s)?'on':''}">${esc(s)}</button>`).join('');
   const pf=$('#profile-form');
-  if(pf){
+  if(pf && !pf.dataset.bound){ pf.dataset.bound='1';
     const tracks=[...new Map(S.jobs.map(j=>[j.track,j.trackLabel]))];
     $('#p-track').innerHTML='<option value="">اختار المسار</option>'+tracks.map(([k,v])=>`<option value="${k}" ${S.profile.track===k?'selected':''}>${v}</option>`).join('');
     $('#p-level').innerHTML='<option value="">اختار المستوى</option>'+['entry','mid','senior'].map(l=>`<option value="${l}" ${S.profile.level===l?'selected':''}>${LV[l]}</option>`).join('');
@@ -154,7 +154,7 @@ function renderHome(){
   }
   renderMatch();
   const q=$('#hero-q');
-  if(q) q.addEventListener('keydown',e=>{ if(e.key==='Enter'){ location.href='jobs.html?q='+encodeURIComponent(q.value); } });
+  if(q && !q.dataset.bound2){ q.dataset.bound2='1'; q.addEventListener('keydown',e=>{ if(e.key==='Enter'){ location.href='jobs.html?q='+encodeURIComponent(q.value); } }); }
 }
 function save(){ localStorage.setItem('sekka.profile',JSON.stringify(S.profile)); }
 function renderMatch(){
