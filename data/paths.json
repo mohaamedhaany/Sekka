@@ -1,40 +1,46 @@
 {
- "generatedAt": "2026-12-10T18:22:28.489Z",
- "totalJobs": 1426,
+ "generatedAt": "2026-12-10T18:28:59.088Z",
+ "totalJobs": 1342,
  "tracks": [
   {
    "key": "software",
    "label": "هندسة البرمجيات",
    "desc": "بناء وتشغيل البرمجيات: واجهات، باك إند، موبايل، اختبار وبنية تحتية.",
-   "total": 250,
+   "total": 221,
    "levels": [
     {
      "level": "entry",
      "label": "مبتدئ",
-     "count": 7,
+     "count": 6,
      "skills": [
-      {
-       "name": "APIs والتكامل",
-       "count": 2,
-       "share": 29,
-       "grew": false
-      },
       {
        "name": "الباك إند (Node/.NET/Java/Python)",
        "count": 2,
-       "share": 29,
+       "share": 33,
        "grew": false
       },
       {
-       "name": "قواعد بيانات SQL",
+       "name": "APIs والتكامل",
        "count": 1,
-       "share": 14,
+       "share": 17,
+       "grew": false
+      },
+      {
+       "name": "الواجهة (React/JS)",
+       "count": 1,
+       "share": 17,
        "grew": false
       },
       {
        "name": "الاختبار (QA/Automation)",
        "count": 1,
-       "share": 14,
+       "share": 17,
+       "grew": false
+      },
+      {
+       "name": "قواعد بيانات SQL",
+       "count": 1,
+       "share": 17,
        "grew": false
       }
      ]
@@ -42,41 +48,41 @@
     {
      "level": "mid",
      "label": "متوسط",
-     "count": 118,
+     "count": 107,
      "skills": [
       {
-       "name": "الواجهة (React/JS)",
-       "count": 20,
-       "share": 17,
-       "grew": true
-      },
-      {
-       "name": "APIs والتكامل",
-       "count": 20,
+       "name": "الباك إند (Node/.NET/Java/Python)",
+       "count": 18,
        "share": 17,
        "grew": false
       },
       {
-       "name": "الباك إند (Node/.NET/Java/Python)",
-       "count": 19,
+       "name": "الواجهة (React/JS)",
+       "count": 17,
        "share": 16,
        "grew": false
       },
       {
        "name": "الاختبار (QA/Automation)",
-       "count": 17,
+       "count": 16,
+       "share": 15,
+       "grew": false
+      },
+      {
+       "name": "APIs والتكامل",
+       "count": 15,
        "share": 14,
        "grew": false
       },
       {
        "name": "قواعد بيانات SQL",
-       "count": 15,
+       "count": 14,
        "share": 13,
        "grew": false
       },
       {
        "name": "السحابة وDevOps",
-       "count": 13,
+       "count": 12,
        "share": 11,
        "grew": true
       }
@@ -85,42 +91,42 @@
     {
      "level": "senior",
      "label": "خبير",
-     "count": 125,
+     "count": 108,
      "skills": [
       {
        "name": "الباك إند (Node/.NET/Java/Python)",
-       "count": 35,
-       "share": 28,
+       "count": 27,
+       "share": 25,
        "grew": true
       },
       {
        "name": "APIs والتكامل",
        "count": 26,
-       "share": 21,
-       "grew": false
+       "share": 24,
+       "grew": true
       },
       {
        "name": "الواجهة (React/JS)",
-       "count": 22,
-       "share": 18,
+       "count": 20,
+       "share": 19,
        "grew": false
       },
       {
        "name": "السحابة وDevOps",
-       "count": 20,
-       "share": 16,
-       "grew": false
+       "count": 19,
+       "share": 18,
+       "grew": true
       },
       {
        "name": "قواعد بيانات SQL",
-       "count": 18,
-       "share": 14,
+       "count": 16,
+       "share": 15,
        "grew": false
       },
       {
-       "name": "الاختبار (QA/Automation)",
-       "count": 11,
-       "share": 9,
+       "name": "الموبايل (Flutter/Android/iOS)",
+       "count": 9,
+       "share": 8,
        "grew": false
       }
      ]
@@ -131,7 +137,7 @@
    "key": "data",
    "label": "البيانات والذكاء الاصطناعي",
    "desc": "تحليل الأرقام وبناء التقارير والنماذج اللي القرارات بتتاخد بيها.",
-   "total": 85,
+   "total": 76,
    "levels": [
     {
      "level": "entry",
@@ -149,42 +155,42 @@
     {
      "level": "mid",
      "label": "متوسط",
-     "count": 41,
+     "count": 38,
      "skills": [
       {
        "name": "Machine Learning",
-       "count": 16,
+       "count": 15,
        "share": 39,
        "grew": true
       },
       {
        "name": "Python",
        "count": 7,
-       "share": 17,
+       "share": 18,
        "grew": true
       },
       {
        "name": "الإحصاء والتجارب",
        "count": 4,
-       "share": 10,
-       "grew": true
-      },
-      {
-       "name": "خطوط البيانات (ETL)",
-       "count": 4,
-       "share": 10,
+       "share": 11,
        "grew": true
       },
       {
        "name": "Excel",
        "count": 3,
-       "share": 7,
+       "share": 8,
        "grew": false
       },
       {
        "name": "SQL",
        "count": 3,
-       "share": 7,
+       "share": 8,
+       "grew": true
+      },
+      {
+       "name": "خطوط البيانات (ETL)",
+       "count": 3,
+       "share": 8,
        "grew": true
       }
      ]
@@ -192,42 +198,42 @@
     {
      "level": "senior",
      "label": "خبير",
-     "count": 41,
+     "count": 35,
      "skills": [
       {
        "name": "Machine Learning",
-       "count": 20,
-       "share": 49,
+       "count": 16,
+       "share": 46,
        "grew": true
       },
       {
        "name": "Python",
-       "count": 12,
-       "share": 29,
+       "count": 11,
+       "share": 31,
        "grew": true
       },
       {
        "name": "خطوط البيانات (ETL)",
-       "count": 8,
+       "count": 7,
        "share": 20,
-       "grew": true
-      },
-      {
-       "name": "SQL",
-       "count": 6,
-       "share": 15,
        "grew": true
       },
       {
        "name": "الإحصاء والتجارب",
        "count": 5,
-       "share": 12,
+       "share": 14,
        "grew": false
       },
       {
        "name": "Excel",
-       "count": 5,
-       "share": 12,
+       "count": 4,
+       "share": 11,
+       "grew": false
+      },
+      {
+       "name": "SQL",
+       "count": 4,
+       "share": 11,
        "grew": false
       }
      ]
@@ -238,7 +244,7 @@
    "key": "design",
    "label": "التصميم",
    "desc": "واجهات وتجربة مستخدم وجرافيك، من الفكرة لحد التسليم للمطورين.",
-   "total": 42,
+   "total": 37,
    "levels": [
     {
      "level": "entry",
@@ -249,42 +255,42 @@
     {
      "level": "mid",
      "label": "متوسط",
-     "count": 24,
+     "count": 20,
      "skills": [
       {
        "name": "تجربة المستخدم (UX)",
-       "count": 6,
-       "share": 25,
+       "count": 8,
+       "share": 40,
        "grew": true
       },
       {
        "name": "تصميم الواجهات (UI)",
-       "count": 5,
-       "share": 21,
+       "count": 6,
+       "share": 30,
        "grew": true
       },
       {
        "name": "النماذج الأولية",
-       "count": 2,
-       "share": 8,
+       "count": 3,
+       "share": 15,
        "grew": true
       },
       {
-       "name": "موشن وجرافيك",
+       "name": "الهوية البصرية",
        "count": 2,
-       "share": 8,
+       "share": 10,
        "grew": true
       },
       {
        "name": "Figma",
        "count": 1,
-       "share": 4,
+       "share": 5,
        "grew": false
       },
       {
        "name": "أنظمة التصميم",
        "count": 1,
-       "share": 4,
+       "share": 5,
        "grew": false
       }
      ]
@@ -292,37 +298,37 @@
     {
      "level": "senior",
      "label": "خبير",
-     "count": 17,
+     "count": 16,
      "skills": [
       {
        "name": "تصميم الواجهات (UI)",
-       "count": 6,
-       "share": 35,
+       "count": 7,
+       "share": 44,
        "grew": true
       },
       {
        "name": "تجربة المستخدم (UX)",
-       "count": 4,
-       "share": 24,
+       "count": 5,
+       "share": 31,
        "grew": false
       },
       {
        "name": "النماذج الأولية",
        "count": 3,
-       "share": 18,
-       "grew": true
+       "share": 19,
+       "grew": false
       },
       {
        "name": "أنظمة التصميم",
        "count": 2,
-       "share": 12,
+       "share": 13,
        "grew": true
       },
       {
        "name": "موشن وجرافيك",
        "count": 2,
-       "share": 12,
-       "grew": false
+       "share": 13,
+       "grew": true
       },
       {
        "name": "Figma",
@@ -338,7 +344,7 @@
    "key": "marketing",
    "label": "التسويق",
    "desc": "جذب الناس وقياس اللي بيحصل بعدها: سيو، إعلانات، ومحتوى.",
-   "total": 73,
+   "total": 66,
    "levels": [
     {
      "level": "entry",
@@ -362,18 +368,18 @@
     {
      "level": "mid",
      "label": "متوسط",
-     "count": 50,
+     "count": 44,
      "skills": [
       {
        "name": "المحتوى والكتابة",
        "count": 7,
-       "share": 14,
+       "share": 16,
        "grew": false
       },
       {
        "name": "السوشيال ميديا",
-       "count": 6,
-       "share": 12,
+       "count": 5,
+       "share": 11,
        "grew": false
       },
       {
@@ -393,18 +399,18 @@
     {
      "level": "senior",
      "label": "خبير",
-     "count": 20,
+     "count": 19,
      "skills": [
       {
        "name": "استراتيجية العلامة",
        "count": 5,
-       "share": 25,
+       "share": 26,
        "grew": true
       },
       {
        "name": "المحتوى والكتابة",
        "count": 3,
-       "share": 15,
+       "share": 16,
        "grew": false
       },
       {
@@ -421,7 +427,7 @@
    "key": "sales",
    "label": "المبيعات",
    "desc": "إغلاق الصفقات وإدارة الحسابات، والتفاوض اللي بيحوّل عميل لمشروع.",
-   "total": 131,
+   "total": 132,
    "levels": [
     {
      "level": "entry",
@@ -439,12 +445,12 @@
     {
      "level": "mid",
      "label": "متوسط",
-     "count": 108,
+     "count": 109,
      "skills": [
       {
        "name": "إدارة الحسابات",
-       "count": 23,
-       "share": 21,
+       "count": 24,
+       "share": 22,
        "grew": true
       },
       {
@@ -467,8 +473,8 @@
       },
       {
        "name": "CRM (Salesforce/HubSpot)",
-       "count": 8,
-       "share": 7,
+       "count": 7,
+       "share": 6,
        "grew": false
       },
       {
@@ -528,7 +534,7 @@
    "key": "support",
    "label": "دعم العملاء",
    "desc": "خدمة العملاء والدعم الفني، أول خط بين الشركة والناس.",
-   "total": 69,
+   "total": 73,
    "levels": [
     {
      "level": "entry",
@@ -539,30 +545,30 @@
     {
      "level": "mid",
      "label": "متوسط",
-     "count": 65,
+     "count": 69,
      "skills": [
       {
        "name": "خدمة العملاء",
-       "count": 43,
-       "share": 66,
+       "count": 49,
+       "share": 71,
        "grew": true
       },
       {
        "name": "الشات والتليفون",
-       "count": 31,
-       "share": 48,
+       "count": 29,
+       "share": 42,
        "grew": true
       },
       {
        "name": "الإنجليزي",
-       "count": 11,
-       "share": 17,
+       "count": 13,
+       "share": 19,
        "grew": true
       },
       {
        "name": "رضا العملاء (CSAT)",
-       "count": 6,
-       "share": 9,
+       "count": 5,
+       "share": 7,
        "grew": true
       },
       {
@@ -573,9 +579,9 @@
       },
       {
        "name": "حل المشاكل التقنية",
-       "count": 3,
-       "share": 5,
-       "grew": false
+       "count": 4,
+       "share": 6,
+       "grew": true
       }
      ]
     },
@@ -622,7 +628,7 @@
    "key": "finance",
    "label": "المالية والمحاسبة",
    "desc": "محاسبة وتقارير مالية وضرايب وتدقيق.",
-   "total": 80,
+   "total": 76,
    "levels": [
     {
      "level": "entry",
@@ -640,42 +646,42 @@
     {
      "level": "mid",
      "label": "متوسط",
-     "count": 49,
+     "count": 45,
      "skills": [
       {
        "name": "المحاسبة (IFRS)",
-       "count": 17,
-       "share": 35,
+       "count": 15,
+       "share": 33,
        "grew": false
       },
       {
        "name": "الدفعات (AP/AR)",
        "count": 10,
-       "share": 20,
+       "share": 22,
        "grew": true
       },
       {
        "name": "التقارير المالية",
        "count": 8,
-       "share": 16,
+       "share": 18,
        "grew": true
       },
       {
        "name": "Excel والنمذجة",
-       "count": 7,
-       "share": 14,
+       "count": 6,
+       "share": 13,
        "grew": true
       },
       {
        "name": "أنظمة ERP (SAP/Odoo)",
        "count": 5,
-       "share": 10,
+       "share": 11,
        "grew": true
       },
       {
-       "name": "التدقيق",
-       "count": 4,
-       "share": 8,
+       "name": "الضرايب وVAT",
+       "count": 3,
+       "share": 7,
        "grew": true
       }
      ]
@@ -729,7 +735,7 @@
    "key": "product",
    "label": "المنتج والتنفيذ",
    "desc": "تحويل المشكلة لمنتج: أولويات، تنفيذ، وقياس بعد الإطلاق.",
-   "total": 38,
+   "total": 37,
    "levels": [
     {
      "level": "entry",
@@ -783,42 +789,42 @@
     {
      "level": "senior",
      "label": "خبير",
-     "count": 15,
+     "count": 14,
      "skills": [
       {
        "name": "خريطة الطريق والأولويات",
        "count": 4,
-       "share": 27,
+       "share": 29,
        "grew": false
       },
       {
        "name": "SQL والبيانات",
        "count": 4,
-       "share": 27,
+       "share": 29,
        "grew": true
       },
       {
        "name": "الفهم التقني وAPIs",
        "count": 3,
-       "share": 20,
+       "share": 21,
        "grew": true
-      },
-      {
-       "name": "الإطلاق والسوق",
-       "count": 3,
-       "share": 20,
-       "grew": false
       },
       {
        "name": "اكتشاف المستخدم",
        "count": 2,
-       "share": 13,
+       "share": 14,
        "grew": false
       },
       {
        "name": "التحليلات والتجارب",
        "count": 2,
-       "share": 13,
+       "share": 14,
+       "grew": false
+      },
+      {
+       "name": "الإطلاق والسوق",
+       "count": 2,
+       "share": 14,
        "grew": false
       }
      ]
@@ -829,20 +835,13 @@
    "key": "risk",
    "label": "الامتثال والمخاطر",
    "desc": "مخاطر وامتثال ومكافحة غسل أموال — وظايف كتير في الفينتك المصري والخليجي.",
-   "total": 27,
+   "total": 26,
    "levels": [
     {
      "level": "entry",
      "label": "مبتدئ",
-     "count": 1,
-     "skills": [
-      {
-       "name": "الضوابط والتدقيق",
-       "count": 1,
-       "share": 100,
-       "grew": false
-      }
-     ]
+     "count": 0,
+     "skills": []
     },
     {
      "level": "mid",
@@ -859,7 +858,7 @@
        "name": "الضوابط والتدقيق",
        "count": 5,
        "share": 36,
-       "grew": false
+       "grew": true
       },
       {
        "name": "أدوات وتحليلات",
@@ -930,7 +929,7 @@
    "key": "hr",
    "label": "الموارد البشرية",
    "desc": "توظيف وموارد بشرية وإدارة الناس.",
-   "total": 33,
+   "total": 29,
    "levels": [
     {
      "level": "entry",
@@ -960,12 +959,12 @@
     {
      "level": "mid",
      "label": "متوسط",
-     "count": 26,
+     "count": 23,
      "skills": [
       {
        "name": "التوظيف",
        "count": 9,
-       "share": 35,
+       "share": 39,
        "grew": false
       },
       {
@@ -976,12 +975,6 @@
       },
       {
        "name": "قانون العمل",
-       "count": 1,
-       "share": 4,
-       "grew": false
-      },
-      {
-       "name": "الرواتب (Payroll)",
        "count": 1,
        "share": 4,
        "grew": false
@@ -1003,30 +996,30 @@
     {
      "level": "senior",
      "label": "خبير",
-     "count": 5,
+     "count": 4,
      "skills": [
       {
        "name": "التوظيف",
        "count": 4,
-       "share": 80,
+       "share": 100,
        "grew": true
       },
       {
        "name": "التهيئة (Onboarding)",
        "count": 1,
-       "share": 20,
+       "share": 25,
        "grew": true
       },
       {
        "name": "علاقات الموظفين",
        "count": 1,
-       "share": 20,
+       "share": 25,
        "grew": true
       },
       {
        "name": "الرواتب (Payroll)",
        "count": 1,
-       "share": 20,
+       "share": 25,
        "grew": true
       }
      ]
@@ -1037,7 +1030,7 @@
    "key": "operations",
    "label": "التشغيل واللوجستيات",
    "desc": "تشغيل ولوجستيات ومخازن ومشتريات، الشغل اللي بيخلي الحاجة توصل.",
-   "total": 136,
+   "total": 134,
    "levels": [
     {
      "level": "entry",
@@ -1055,7 +1048,7 @@
     {
      "level": "mid",
      "label": "متوسط",
-     "count": 87,
+     "count": 86,
      "skills": [
       {
        "name": "اللوجستيات والتوصيل",
@@ -1065,26 +1058,26 @@
       },
       {
        "name": "المخازن والمخزون",
-       "count": 21,
-       "share": 24,
+       "count": 20,
+       "share": 23,
        "grew": true
       },
       {
        "name": "التشغيل الميداني",
-       "count": 16,
-       "share": 18,
+       "count": 17,
+       "share": 20,
        "grew": false
       },
       {
        "name": "التخطيط والتنبؤ",
-       "count": 11,
-       "share": 13,
+       "count": 10,
+       "share": 12,
        "grew": true
       },
       {
        "name": "المشتريات",
-       "count": 10,
-       "share": 11,
+       "count": 9,
+       "share": 10,
        "grew": true
       },
       {
@@ -1098,18 +1091,18 @@
     {
      "level": "senior",
      "label": "خبير",
-     "count": 47,
+     "count": 46,
      "skills": [
       {
        "name": "اللوجستيات والتوصيل",
        "count": 27,
-       "share": 57,
+       "share": 59,
        "grew": true
       },
       {
        "name": "التشغيل الميداني",
        "count": 15,
-       "share": 32,
+       "share": 33,
        "grew": true
       },
       {
@@ -1144,7 +1137,7 @@
    "key": "engineering",
    "label": "الهندسة",
    "desc": "هندسة مدنية وميكانيكية وكهربائية وتنفيذ.",
-   "total": 88,
+   "total": 79,
    "levels": [
     {
      "level": "entry",
@@ -1168,24 +1161,24 @@
     {
      "level": "mid",
      "label": "متوسط",
-     "count": 54,
+     "count": 51,
      "skills": [
       {
        "name": "الكهرباء",
        "count": 22,
-       "share": 41,
+       "share": 43,
        "grew": true
       },
       {
        "name": "الميكانيكا",
-       "count": 20,
-       "share": 37,
+       "count": 18,
+       "share": 35,
        "grew": true
       },
       {
        "name": "التصميم الإنشائي",
-       "count": 9,
-       "share": 17,
+       "count": 8,
+       "share": 16,
        "grew": true
       },
       {
@@ -1211,42 +1204,42 @@
     {
      "level": "senior",
      "label": "خبير",
-     "count": 31,
+     "count": 25,
      "skills": [
       {
        "name": "الكهرباء",
-       "count": 13,
-       "share": 42,
+       "count": 11,
+       "share": 44,
        "grew": false
       },
       {
        "name": "الميكانيكا",
-       "count": 12,
-       "share": 39,
+       "count": 9,
+       "share": 36,
        "grew": false
       },
       {
        "name": "التصميم الإنشائي",
-       "count": 4,
-       "share": 13,
+       "count": 3,
+       "share": 12,
        "grew": false
-      },
-      {
-       "name": "إدارة المشروعات",
-       "count": 4,
-       "share": 13,
-       "grew": true
       },
       {
        "name": "السلامة (HSE)",
        "count": 2,
-       "share": 6,
+       "share": 8,
        "grew": false
       },
       {
        "name": "AutoCAD",
        "count": 1,
-       "share": 3,
+       "share": 4,
+       "grew": false
+      },
+      {
+       "name": "إدارة المشروعات",
+       "count": 1,
+       "share": 4,
        "grew": false
       }
      ]
