@@ -53,7 +53,10 @@ select{padding-left:34px;background-image:url("data:image/svg+xml;charset=utf-8,
 select option{background:#14161a;color:var(--ink)}
 input:focus,select:focus{outline:none;border-color:var(--accLine);background:var(--card2)}
 input::placeholder{color:#6f747c}
-input[type=checkbox]{accent-color:var(--acc);width:16px;height:16px;margin:0}
+input[type=checkbox]{appearance:none;-webkit-appearance:none;width:17px;height:17px;margin:0;border-radius:5px;border:1px solid var(--line2);background:var(--bg2);position:relative;cursor:pointer;flex:none;transition:background .15s,border-color .15s}
+input[type=checkbox]:hover{border-color:var(--accLine)}
+input[type=checkbox]:checked{background:var(--acc);border-color:var(--acc)}
+input[type=checkbox]:checked:after{content:'';position:absolute;inset:0;background:url("data:image/svg+xml;charset=utf-8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='10' viewBox='0 0 12 10'%3E%3Cpath d='M1 5.2 4.3 8.5 11 1.5' fill='none' stroke='%2317140f' stroke-width='1.9' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/11px no-repeat}
 
 /* hero */
 .hero{padding:84px 0 52px}
