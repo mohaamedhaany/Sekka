@@ -26,9 +26,6 @@ jobs:
         env:
           JOOBLE_KEY: ${{ secrets.JOOBLE_KEY }}
         run: node scripts/refresh-jooble.mjs
-      - name: وظايف مصر من Workday (شركات عالمية)
-        continue-on-error: true
-        run: WD_MAX_JOBS=40 node scripts/refresh-workday.mjs
       - name: وظايف مصر من بوردات Teamtailor
         run: node scripts/refresh-teamtailor.mjs
       - name: وظايف مصر من بوردات Recruitee
@@ -46,6 +43,8 @@ jobs:
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
         run: AI_LIMIT=300 node scripts/classify.mjs
+      - name: اختبارات بوابة النشر
+        run: node scripts/test-gate.mjs
       - name: بوابة النشر (وصف كامل + ٤٥ يوم)
         run: node scripts/prune.mjs
       - name: تقسيم الشاردات وإحصائيات meta

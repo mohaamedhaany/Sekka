@@ -1,6 +1,7 @@
 // Recruitee: طلب واحد لكل بورد بيرجّع الوصف الكامل. البوردات بتتقرأ من data/recruitee-boards.json
 // (سلاجات الشركات اللي بنراقبها)، وبنسيب بس الوظايف المصرية لأن دي أولويتنا.
 import fs from 'node:fs';
+import { recordPull } from './pulls.mjs';
 const DATA='data/jobs.json', BOARDS='data/recruitee-boards.json';
 const UA={'user-agent':'sekka-index/1.0','accept':'application/json'};
 const clean=s=>String(s||'')
@@ -19,6 +20,7 @@ if(process.env.RECRUITEE_BOARDS) boards=process.env.RECRUITEE_BOARDS.split(',').
 const jobs=JSON.parse(fs.readFileSync(DATA,'utf8'));
 const byId=new Map(jobs.map(j=>[j.id,j]));
 const now=Date.now();
+const pullStart=new Date().toISOString();
 let added=0, updated=0, skipped=0, offers=0; const perBoard={};
 const done=new Set(), throttled=new Set();
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
@@ -52,7 +54,8 @@ for(let i=0;i<boards.length;i+=2){
       postedAt:pub?pub.toISOString().slice(0,10):null, postedDays:pub?Math.max(0,Math.floor((now-pub.getTime())/86400000)):null,
       status:'open', url:o.careers_url||`https://${slug}.recruitee.com/o/${o.slug||''}`, tags:o.department?[o.department]:[],
       track:null, trackLabel:null, skills:[], salary:null, salaryNum:null, salaryCur:null, salaryPer:null,
-      snippet:desc.slice(0,200), desc, descLen:desc.length, hasDesc:desc.length>=600, kind:null, relocation:false};
+      snippet:desc.slice(0,200), desc, descLen:desc.length, hasDesc:desc.length>=600, kind:null, relocation:false,
+      lastSeenAt:new Date().toISOString()};
     if(!rec.title||!rec.company) continue;
     const prev=byId.get(rec.id);
     if(prev){ byId.set(rec.id,{...prev,...rec,level:prev.level||null,arTitle:prev.arTitle,reqs:prev.reqs}); updated++; }
@@ -64,4 +67,6 @@ fs.writeFileSync(DATA,JSON.stringify([...byId.values()]));
 const stillPending=pending.filter(s=>!done.has(s));
 try{ fs.writeFileSync(PEND,JSON.stringify(stillPending)); }catch{}
 perBoard.__pending_left=stillPending.length; perBoard.__throttled=throttled.size;
+// سحب دفعة بس مش القائمة كلها: مبنعتبرهوش كامل، فالبوابة مش هتشيل وظايف المصدر ده
+recordPull('recruitee',{startedAt:pullStart,complete:stillPending.length===0&&throttled.size===0,reason:stillPending.length?('queue '+stillPending.length+' left'):(throttled.size?('throttled '+throttled.size):null),count:offers});
 console.log(JSON.stringify({boards:boards.length,offers,added,updated,skippedNonEG:skipped,perBoard,total:byId.size}));

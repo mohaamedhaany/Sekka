@@ -1,5 +1,6 @@
 // Teamtailor: jobs.json عبارة عن JSON Feed قياسي (items[].content_html). طلب واحد لكل بورد.
 import fs from 'node:fs';
+import { recordPull } from './pulls.mjs';
 const DATA='data/jobs.json', BOARDS='data/teamtailor-boards.json';
 const UA={'user-agent':'sekka-index/1.0','accept':'application/json'};
 const clean=s=>String(s||'')
@@ -18,6 +19,7 @@ else boards=[...new Set([...boards,...chunk])];
 const jobs=JSON.parse(fs.readFileSync(DATA,'utf8'));
 const byId=new Map(jobs.map(j=>[j.id,j]));
 const now=Date.now();
+const pullStart=new Date().toISOString();
 let added=0, updated=0, skipped=0, items=0; const perBoard={};
 for(const slug of boards){
   let d; try{ const r=await fetch(`https://${slug}.teamtailor.com/jobs.json`,{headers:UA}); if(!r.ok){ perBoard[slug]='http '+r.status; continue; } d=await r.json(); }
@@ -42,7 +44,8 @@ for(const slug of boards){
       postedAt:pub?pub.toISOString().slice(0,10):null, postedDays:pub?Math.max(0,Math.floor((now-pub.getTime())/86400000)):null,
       status:'open', url:it.url||'', tags:[], track:null, trackLabel:null, skills:[],
       salary:null, salaryNum:null, salaryCur:null, salaryPer:null,
-      snippet:body.slice(0,200), desc:body, descLen:body.length, hasDesc:body.length>=600, kind:null, relocation:false};
+      snippet:body.slice(0,200), desc:body, descLen:body.length, hasDesc:body.length>=600, kind:null, relocation:false,
+      lastSeenAt:new Date().toISOString()};
     if(!rec.title||!rec.url) continue;
     const prev=byId.get(rec.id);
     if(prev){ byId.set(rec.id,{...prev,...rec,level:prev.level||null,arTitle:prev.arTitle,reqs:prev.reqs}); updated++; }
@@ -53,4 +56,5 @@ fs.writeFileSync(DATA,JSON.stringify([...byId.values()]));
 const stillQueue=queue.filter(s=>!boards.includes(s));
 try{ fs.writeFileSync(QUEUE,JSON.stringify(stillQueue)); }catch{}
 perBoard.__queue_left=stillQueue.length;
+recordPull('teamtailor',{startedAt:pullStart,complete:stillQueue.length===0,reason:stillQueue.length?('queue '+stillQueue.length+' left'):null,count:items});
 console.log(JSON.stringify({boards:boards.length,items,added,updated,skippedNonEG:skipped,perBoard,total:byId.size}));
