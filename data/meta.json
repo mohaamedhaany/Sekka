@@ -1,6 +1,6 @@
 {
  "generatedAt": "2026-12-10T18:28:41.847Z",
- "jobs": 1342,
+ "jobs": 1328,
  "egypt": 1101,
  "slots": [
   [
@@ -22,5 +22,5 @@
  ],
  "checkMinutes": 10,
  "timezone": "Africa/Cairo",
- "note": "Jooble REST API: 100 requests/day; 4 rebuilds per day."
+ "nextRunAt": "2026-12-10T21:00:00.000Z"
 }
