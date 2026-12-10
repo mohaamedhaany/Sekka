@@ -47,6 +47,7 @@ function jobCard(j,opt={}){
           <span class="chip flag">${flagImg(j)}${esc(j.countryLabel||'')}</span>
           ${ago(j.postedDays)?`<span class="chip">${ago(j.postedDays)}</span>`:''}
           ${j.relocation?'<span class="chip warm">فرصة سفر</span>':''}
+          ${(j.postedDays!=null&&j.postedDays>45)?'<span class="chip rose">ممكن تكون قديمة</span>':''}
           ${j.remote==='remote'?'<span class="chip blue">عن بعد</span>':''}
         </div>
       </div>
@@ -484,6 +485,16 @@ async function sumFor(id){
   if(!SUMS.loaded){ try{ const r=await fetch('data/sum.json',{cache:'force-cache'}); SUMS.data=await r.json(); }catch(e){ SUMS.data={}; } SUMS.loaded=true; }
   return SUMS.data[id]||'';
 }
+function salaryText(j){
+  if(!j.salary) return 'غير معلن في المصدر';
+  const per=j.salaryPer==='mo'?' في الشهر':(j.salaryPer==='yr'?' في السنة':'');
+  if(j.salaryEGPLo&&j.salaryEGPHi){
+    const lo=fmt(j.salaryEGPLo), hi=fmt(j.salaryEGPHi);
+    const egp=(lo===hi?`~${lo}`:`~${lo}–${hi}`)+' جنيه'+per;
+    return `${egp} <span class="muted small">(الأصل: ${esc(j.salary)})</span>`;
+  }
+  return esc(j.salary);
+}
 function renderJob(){
   const id=new URLSearchParams(location.search).get('id');
   const j=S.jobs.find(x=>x.id===id);
@@ -504,6 +515,7 @@ function renderJob(){
          <span class="chip">${esc(kindLabel)}</span>
          ${j.remote==='remote'?'<span class="chip blue">عن بعد</span>':'<span class="chip">من المكتب</span>'}
          ${j.relocation?'<span class="chip warm">فرصة سفر</span>':''}
+         ${(j.postedDays!=null&&j.postedDays>45)?`<span class="chip rose">معلنة من ${j.postedDays} يوم — ممكن تكون اتقفلت</span>`:''}
          <span class="chip">${esc(j.sourceLabel)}</span>
        </div>
        <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:22px">
@@ -525,7 +537,7 @@ function renderJob(){
          <div><span class="muted">طريقة الشغل</span><b>${j.remote==='remote'?'عن بعد':'من المكتب'}</b></div>
          <div><span class="muted">نوع العقد</span><b>${esc(kindLabel)}</b></div>
          <div><span class="muted">الخبرة</span><b>${LV[j.level]||'—'}</b></div>
-         <div><span class="muted">الراتب</span><b>${j.salary?esc(j.salary):'غير معلن في المصدر'}</b></div>
+         <div><span class="muted">الراتب</span><b>${salaryText(j)}</b></div>
          <div><span class="muted">تاريخ النشر</span><b>${posted}</b></div>
          <div><span class="muted">المصدر</span><b>${esc(j.sourceLabel)}</b></div>
        </div>
