@@ -209,8 +209,8 @@ const REMOTE_LABEL={remote:'عن بعد',onsite:'من المكتب',hybrid:'هج
 const DAY_LABEL={'1':'آخر ٢٤ ساعة','7':'من ٢ لـ ٧ أيام','30':'من ٨ لـ ٣٠ يوم','old':'أقدم من شهر','x':'تاريخ مش معلن'};
 const SAL_LABEL={u:'غير معلن',a:'أقل من 10 آلاف',b:'10–30 ألف',c:'30–70 ألف',d:'أكتر من 70 ألف'};
 const TRAVEL_LABEL={yes:'فيه فرصة سفر',no:'من غير سفر'};
-const LABEL={country:'البلد',city:'المدينة',track:'المسار',level:'المستوى',kind:'نوع العقد',remote:'مكان الشغل',days:'تاريخ النشر',salary:'نطاق الراتب',travel:'فرصة سفر',source:'المصدر',company:'الشركة'};
-const FK=['country','city','track','level','kind','remote','days','salary','travel','source','company'];
+const LABEL={noexp:'الخبرة',country:'البلد',city:'المدينة',track:'المسار',level:'المستوى',kind:'نوع العقد',remote:'مكان الشغل',days:'تاريخ النشر',salary:'نطاق الراتب',travel:'فرصة سفر',source:'المصدر',company:'الشركة'};
+const FK=['noexp','country','city','track','level','kind','remote','days','salary','travel','source','company'];
 function salaryBucket(j){ const n=j.salaryNum||0; if(!n) return 'u'; if(n<10000) return 'a'; if(n<30000) return 'b'; if(n<70000) return 'c'; return 'd'; }
 function dayBucket(j){ const d=j.postedDays; if(d===null||d===undefined||d>3650) return 'x'; if(d<=1) return '1'; if(d<=7) return '7'; if(d<=30) return '30'; return 'old'; }
 function valsOf(j,k){
@@ -219,6 +219,7 @@ function valsOf(j,k){
     case 'city': return j.city?[j.city]:[];
     case 'track': return j.track?[j.track]:[];
     case 'level': return j.level?[j.level]:[];
+    case 'noexp': return j.noexp?['yes']:[];
     case 'kind': return j.kind?[j.kind]:[];
     case 'remote': return j.remote?[j.remote]:[];
     case 'days': return [dayBucket(j)];
@@ -305,6 +306,7 @@ function renderJobs(){
     country:[...countryOf].sort((a,b)=>b[1].n-a[1].n).map(([k,v])=>[k,v.label]),
     city:[...cityN].sort((a,b)=>b[1]-a[1]).map(([k])=>[k,cityAr(k)]),
     track:[...trackLabelOf].map(([k,v])=>[k,v]),
+    noexp:[['yes','بدون خبرة']],
     level:[['entry',LV.entry],['mid',LV.mid],['senior',LV.senior],['lead',LV.lead]],
     kind:[['full',KIND_LABEL.full],['contract',KIND_LABEL.contract],['intern',KIND_LABEL.intern],['part',KIND_LABEL.part],['other',KIND_LABEL.other]],
     remote:[['remote',REMOTE_LABEL.remote],['onsite',REMOTE_LABEL.onsite],['hybrid',REMOTE_LABEL.hybrid]],
@@ -424,6 +426,7 @@ function renderJobs(){
       if(nl.country){ F.country.clear(); F.country.add(nl.country); }
       if(nl.city){ F.city.clear(); const m=OPT.city.find(([v])=>lc(v).includes(lc(nl.city))||lc(nl.city).includes(lc(v))); F.city.add(m?m[0]:nl.city); }
       if(nl.remote){ F.remote.clear(); F.remote.add('remote'); }
+      if(/بدون خبرة|من غير خبرة|مفيش خبرة|no experience|fresh/i.test(raw)){ F.noexp.clear(); F.noexp.add('yes'); }
       if(nl.kind==='travel'){ F.travel.clear(); F.travel.add('yes'); }
       else if(nl.kind){ F.kind.clear(); F.kind.add(nl.kind); }
       F.q=stripNL(raw);

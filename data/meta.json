@@ -28,5 +28,7 @@
  "sources": 11,
  "shards": 3,
  "qcursor": 7,
- "postedToday": 345
+ "postedToday": 345,
+ "noexpEG": 57,
+ "noexpAll": 199
 }

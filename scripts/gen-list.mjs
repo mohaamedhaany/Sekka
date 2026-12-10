@@ -15,7 +15,16 @@ for(const j of jobs){ if(!seen[j.id]){ seen[j.id]=seedSec; brandNew++; } }
 fs.writeFileSync(SEEN, JSON.stringify(seen));
 const KEEP=['id','source','sourceLabel','company','title','city','country','countryCode','countryLabel','remote','employment','level','postedAt','postedDays','status','url','tags','track','trackLabel','skills','salary','salaryNum','salaryEGPLo','salaryEGPHi','salaryCur','salaryPer','snippet','hasDesc','descLen','kind','relocation'];
 const rank=j=>j.countryCode==='EG'?0:(GULF.includes(j.countryCode)?1:(j.relocation?2:(j.remote==='remote'?3:4)));
-const slim=j=>{const o={fst:seen[j.id]};for(const k of KEEP){if(j[k]!==undefined&&j[k]!==null&&j[k]!=='')o[k]=k==='snippet'?String(j[k]).slice(0,260):j[k];}return o;};
+const NOEXP_RE=/no experience|بدون خبرة|لا يشترط الخبرة|fresh grad|0-1 year|0–1 year|no prior experience|training provided|internship|تدريب/i;
+const SENIOR_RE=/\b(senior|sr\.?|lead|principal|head of|director|manager)\b/i;
+const isNoExp=j=>{
+  const lv=String(j.level||'').toLowerCase();
+  if(lv==='senior'||lv==='lead') return false;
+  if(SENIOR_RE.test(String(j.title||''))) return false;
+  if(['entry','junior','intern','fresh'].includes(lv)) return true;
+  return NOEXP_RE.test((j.title||'')+' '+(j.snippet||'')+' '+((j.tags||[]).join(' ')));
+};
+const slim=j=>{const o={fst:seen[j.id]};for(const k of KEEP){if(j[k]!==undefined&&j[k]!==null&&j[k]!=='')o[k]=k==='snippet'?String(j[k]).slice(0,260):j[k];}if(isNoExp(j))o.noexp=1;return o;};
 const sorted=jobs.slice().sort((a,b)=>rank(a)-rank(b)||((a.postedDays??999)-(b.postedDays??999)));
 const s0=sorted.slice(0,400).map(slim);
 const s1=sorted.slice(400,3000).map(slim);
@@ -58,6 +67,8 @@ const meta={...old,
   travel:jobs.filter(j=>j.relocation).length,
   sources:new Set(jobs.map(j=>j.source)).size,
   postedToday:jobs.filter(j=>j.postedDays!=null&&j.postedDays<=0).length,
+  noexpEG:jobs.filter(j=>j.countryCode==='EG'&&isNoExp(j)).length,
+  noexpAll:jobs.filter(isNoExp).length,
   shards:3};
 fs.writeFileSync(`${OUT}/meta.json`,JSON.stringify(meta,null,1));
 const kb=p=>Math.round(fs.statSync(`${OUT}/${p}`).size/1024);
