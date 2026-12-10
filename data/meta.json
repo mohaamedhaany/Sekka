@@ -1,7 +1,7 @@
 {
  "generatedAt": "2026-12-10T20:11:00.587Z",
- "jobs": 3470,
- "egypt": 539,
+ "jobs": 3741,
+ "egypt": 810,
  "slots": [
   [
    8,
@@ -29,11 +29,11 @@
  "shards": 3,
  "qcursor": 9,
  "postedToday": 315,
- "noexpEG": 18,
- "noexpAll": 126,
+ "noexpEG": 20,
+ "noexpAll": 128,
  "limits": {
   "windowDays": 7,
-  "updatedAt": "2026-12-10T20:32:02.333Z",
+  "updatedAt": "2026-12-10T20:33:47.117Z",
   "sources": {
    "jooble": {
     "requests": 1,
