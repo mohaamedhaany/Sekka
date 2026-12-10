@@ -7,68 +7,58 @@
 <link rel="preload" href="data/list-0.json" as="fetch" crossorigin>
 <link rel="stylesheet" href="assets/style.css"></head>
 <body data-page="home"><div class="amb" aria-hidden="true"><i class="b1"></i><i class="b2"></i><i class="b3"></i><span class="grain"></span></div><div id="site-header"></div>
-<main class="wrap">
-  <section class="hero">
-    <span class="sparks" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></span>
+<main class="wrap home">
+  <section class="hero calm">
     <span class="eyebrow">وظايف من أنظمة التوظيف الرسمية · محدّثة النهاردة</span>
     <h1 class="big">كل وظايف <em>مصر والخليج</em> اللي تنفعك، في صفحة واحدة.</h1>
-    <p class="lede">وظايف متجمعة من بوردات الشركات الرسمية (Workable وGreenhouse وLever وAshby وSmartRecruiters) ومن فيدات التوظيف المباشرة. كل وظيفة معاها شركتها وبلدها ومصدرها ولينكها الأصلي، وتشوفها من غير تسجيل.</p>
+    <p class="lede">من غير تسجيل. اختار وظيفة، شوف شركتها ومصدرها، وافتح لينكها الأصلي.</p>
     <div class="searchbar">
-      <input id="hero-q" type="text" placeholder="دوّر على وظيفة أو شركة أو مهارة…">
-      <a class="btn primary" href="jobs.html">كل الوظايف</a>
-    </div>
-    <div class="stats loading">
-      <div class="stat next"><b id="stat-next">—</b><span>باقي على التحديث الجاي</span></div>
-      <div class="stat"><b id="stat-jobs">—</b><span>إجمالي الوظايف</span></div>
-      <div class="stat"><b id="stat-eg">—</b><span>وظيفة في مصر</span></div>
-      <div class="stat"><b id="stat-gulf">—</b><span>وظيفة في الخليج</span></div>
-      <div class="stat"><b id="stat-travel">—</b><span>فرصة سفر بالخارج</span></div>
-      <div class="stat"><b id="stat-src">—</b><span>مصادر بيانات</span></div>
+      <input id="hero-q" type="text" placeholder="اكتب وظيفة أو شركة أو مهارة…">
+      <a class="btn primary" href="jobs.html">دوّر</a>
     </div>
   </section>
 
-
-  <section>
-    <div class="sechead"><div><h2>فرص السفر بالخارج</h2><div class="sub">وظايف بره مصر بتوفر فيزا أو نقل سكن، مع علم البلد.</div></div>
-      <a class="more" href="jobs.html?travel=yes">كل فرص السفر ←</a></div>
-    <div class="jobs" id="travel"></div>
+  <section class="entries">
+    <a class="entry" href="jobs.html?country=EG"><b>مصر</b><span>وظايف جوّه مصر</span><em id="e-eg">—</em></a>
+    <a class="entry" href="jobs.html?country=SA,AE,QA,KW,BH,OM"><b>الخليج</b><span>السعودية والإمارات والخليج</span><em id="e-gulf">—</em></a>
+    <a class="entry" href="jobs.html?travel=yes"><b>فرص سفر</b><span>بره مصر بتوفّر فيزا أو نقل</span><em id="e-travel">—</em></a>
   </section>
-  <section>
-    <div class="sechead"><div><h2>أحدث الوظايف</h2><div class="sub">مرتبة بالأحدث من الفيدات الرسمية.</div></div>
-      <a class="more" href="jobs.html">كل الوظايف ←</a></div>
+
+  <div class="statline" id="statline">
+    <span><b id="stat-jobs">—</b> وظيفة</span>
+    <span><b id="stat-eg">—</b> في مصر</span>
+    <span><b id="stat-gulf">—</b> في الخليج</span>
+    <span><b id="stat-travel">—</b> فرصة سفر</span>
+    <span><b id="stat-src">—</b> مصدر</span>
+    <span class="upd">آخر تحديث <b id="stat-upd">—</b></span>
+  </div>
+
+  <section class="sect">
+    <div class="sechead"><div><h2>أحدث الوظايف</h2><div class="sub">مرتبة بالأحدث من فيدات الشركات.</div></div>
+      <a class="more" href="jobs.html">شوف الكل ←</a></div>
     <div class="jobs" id="latest"></div>
   </section>
-  <section id="match">
-    <div class="sechead"><div><h2>خلي الترتيب على مقاسك</h2><div class="sub" id="match-hint">اختياري. لو حددت مسارك ومهاراتك، الوظايف بتترتب بالأقرب ليك. بيتحفظ على جهازك بس.</div></div>
-      <a class="more" href="jobs.html">شوف كل الوظايف ←</a></div>
-    <div class="profile" id="profile-form">
-      <div style="font-size:15px;color:var(--ink)">اكتب عن نفسك سطرين، وهنرتب الوظايف على أساسهم.</div>
-      <div class="grid">
-        <div><label>المسار</label><select id="p-track"></select></div>
-        <div><label>المستوى</label><select id="p-level"></select></div>
-        <div><label>المدينة</label><input id="p-city" type="text" placeholder="Cairo / Giza / Alexandria"></div>
-        <div><label>الشغل عن بعد</label><label class="check" style="color:var(--tx)"><input id="p-remote" type="checkbox"> بس الوظايف اللي عن بعد</label></div>
-      </div>
-      <div style="margin-top:14px"><label>مهاراتك</label><div class="skillpick" id="skillpick"></div></div>
-    </div>
-    <div class="jobs" id="match-results" style="margin-top:16px"></div>
-  </section>
-  <section>
-    <div class="sechead"><div><h2>المسارات</h2><div class="sub">كل مسار ٣ مستويات، والمهارات اللي بتفرق بينهم محسوبة من الوظايف نفسها.</div></div>
-      <a class="more" href="paths.html">كل المسارات ←</a></div>
-    <div class="tracks" id="tracks-preview"></div>
+
+  <section class="sect">
+    <div class="sechead"><div><h2>فرص السفر بالخارج</h2><div class="sub">وظايف بره مصر بتوفّر فيزا أو نقل سكن.</div></div>
+      <a class="more" href="jobs.html?travel=yes">شوف كل فرص السفر ←</a></div>
+    <div class="jobs" id="travel"></div>
   </section>
 </main>
 <div id="site-footer"></div>
 <script>
 (function(){
-  var st=document.querySelector('.stats');
   function f(n){ return new Intl.NumberFormat('en-US').format(n||0); }
-  function set(id,v){ var e=document.getElementById(id); if(e && typeof v==='number') e.textContent=f(v); }
+  function set(id,v){ var e=document.getElementById(id); if(!e) return; if(typeof v==='number'){ e.textContent=f(v); } else { e.textContent=v; } }
+  function hide(id){ var e=document.getElementById(id); if(e) e.style.display='none'; }
   fetch('data/meta.json',{cache:'no-cache'}).then(function(r){ return r.json(); }).then(function(m){
     set('stat-jobs',m.jobs); set('stat-eg',m.egypt); set('stat-gulf',m.gulf); set('stat-travel',m.travel); set('stat-src',m.sources);
-    if(st) st.classList.remove('loading');
-  }).catch(function(){ if(st) st.classList.remove('loading'); });
+    set('e-eg',m.egypt); set('e-gulf',m.gulf); set('e-travel',m.travel);
+    if(m.generatedAt){
+      var d=new Date(m.generatedAt);
+      set('stat-upd', new Intl.DateTimeFormat('ar-EG',{hour:'numeric',minute:'2-digit',timeZone:'Africa/Cairo'}).format(d));
+    } else hide('stat-upd');
+  }).catch(function(){ var s=document.getElementById('statline'); if(s) s.style.display='none'; });
 })();
 </script>
 <script src="assets/app.js"></script></body></html>

@@ -113,6 +113,11 @@ async function boot(){
   const f=document.getElementById('site-footer'); if(f) f.innerHTML=footer();
   const paint=()=>{ if(page==='home') renderHome(); else if(page==='jobs') renderJobs(); else if(page==='paths') renderPaths(); else if(page==='path') renderPath(); else if(page==='job') renderJob(); else if(page==='sources') renderSources(); };
   const shard=async n=>{ try{ const r=await fetch('data/list-'+n+'.json'); return await r.json(); }catch(e){ return null; } };
+  if(page==='home'){
+    try{ const hr=await fetch('data/home.json'); S.home=await hr.json(); }catch(e){ S.home={latest:[],travel:[]}; }
+    try{ const pr=await fetch('data/paths.json'); S.paths=await pr.json(); }catch(e){}
+    paint(); return;
+  }
   const first=await shard(0);
   if(!first){ try{ const r=await fetch('data/jobs.json'); S.jobs=await r.json(); }catch(e){ S.jobs=[]; } }
   else{
@@ -128,29 +133,31 @@ async function boot(){
 
 /* ---------- home ---------- */
 function renderHome(){
-  const eg=S.jobs.filter(j=>j.countryCode==='EG').length;
-  const gulf=S.jobs.filter(j=>['SA','AE','KW','QA','BH','OM'].includes(j.countryCode)).length;
-  const srcs=new Set(S.jobs.map(j=>j.source)).size;
-  if($('#travel')){ const t=S.jobs.filter(j=>j.relocation).sort((a,b)=>(a.postedDays??999)-(b.postedDays??999)).slice(0,4); $('#travel').innerHTML=t.map(j=>jobCard(j)).join(''); }
-  const latest=S.jobs.slice().sort((a,b)=>(a.postedDays??999)-(b.postedDays??999)).slice(0,6);
+  const H=S.home||{latest:[],travel:[]};
   const hq=$('#hero-q');
   if(hq&&!hq.dataset.bound){ hq.dataset.bound='1';
     hq.addEventListener('keydown',e=>{ if(e.key==='Enter'&&hq.value.trim()) location.href='jobs.html?q='+encodeURIComponent(hq.value.trim()); }); }
-  $('#latest').innerHTML=latest.map(j=>jobCard(j)).join('');
-  if(S.paths) $('#tracks-preview').innerHTML=S.paths.tracks.slice(0,4).map(t=>trackCard(t)).join('');
-  const topSkills=Object.entries(S.jobs.flatMap(j=>j.skills).reduce((a,s)=>{a[s]=(a[s]||0)+1;return a;},{})).sort((a,b)=>b[1]-a[1]).slice(0,14).map(x=>x[0]);
+  const elL=$('#latest');
+  if(elL){ const l=H.latest||[]; elL.innerHTML=l.length?l.map(j=>jobCard(j)).join(''):''; }
+  const elT=$('#travel');
+  if(elT){
+    const t=H.travel||[];
+    elT.innerHTML=t.length?t.map(j=>jobCard(j)).join(''):'<div class="empty">مفيش فرص سفر متاحة دلوقتي — <a href="jobs.html?travel=yes">شوف كل الوظايف</a></div>';
+  }
+  const elTP=$('#tracks-preview'); if(elTP&&S.paths) elTP.innerHTML=S.paths.tracks.slice(0,4).map(t=>trackCard(t)).join('');
   const box=$('#skillpick');
-  if(box) box.innerHTML=topSkills.map(s=>`<button data-skill="${esc(s)}" class="${(S.profile.skills||[]).includes(s)?'on':''}">${esc(s)}</button>`).join('');
+  if(box&&S.jobs.length){ const top=Object.entries(S.jobs.flatMap(j=>j.skills||[]).reduce((a,x)=>{a[x]=(a[x]||0)+1;return a;},{})).sort((a,b)=>b[1]-a[1]).slice(0,14).map(x=>x[0]);
+    box.innerHTML=top.map(x=>`<button data-skill="${esc(x)}" class="${(S.profile.skills||[]).includes(x)?'on':''}">${esc(x)}</button>`).join(''); }
   const pf=$('#profile-form');
-  if(pf && !pf.dataset.bound){ pf.dataset.bound='1';
+  if(pf && !pf.dataset.bound && S.jobs.length){ pf.dataset.bound='1';
     const tracks=[...new Map(S.jobs.map(j=>[j.track,j.trackLabel]))];
     $('#p-track').innerHTML='<option value="">اختار المسار</option>'+tracks.map(([k,v])=>`<option value="${k}" ${S.profile.track===k?'selected':''}>${v}</option>`).join('');
     $('#p-level').innerHTML='<option value="">اختار المستوى</option>'+['entry','mid','senior'].map(l=>`<option value="${l}" ${S.profile.level===l?'selected':''}>${LV[l]}</option>`).join('');
     $('#p-city').value=S.profile.city||'';
     $('#p-remote').checked=!!S.profile.remote;
     pf.addEventListener('input',()=>{ S.profile.track=$('#p-track').value; S.profile.level=$('#p-level').value; S.profile.city=$('#p-city').value; S.profile.remote=$('#p-remote').checked; save(); renderMatch(); });
-    box.addEventListener('click',e=>{ const b=e.target.closest('button'); if(!b)return; const s=b.dataset.skill; const arr=S.profile.skills||[];
-      const i=arr.indexOf(s); i>=0?arr.splice(i,1):arr.push(s); S.profile.skills=arr; b.classList.toggle('on'); save(); renderMatch(); });
+    if(box) box.addEventListener('click',e=>{ const b=e.target.closest('button'); if(!b)return; const sk=b.dataset.skill; const arr=S.profile.skills||[];
+      const i=arr.indexOf(sk); i>=0?arr.splice(i,1):arr.push(sk); S.profile.skills=arr; b.classList.toggle('on'); save(); renderMatch(); });
   }
   renderMatch();
   const q=$('#hero-q');

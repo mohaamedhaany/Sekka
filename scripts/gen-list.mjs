@@ -23,6 +23,16 @@ const s2=sorted.slice(3000).map(slim);
 fs.writeFileSync(`${OUT}/list-0.json`,JSON.stringify(s0));
 fs.writeFileSync(`${OUT}/list-1.json`,JSON.stringify(s1));
 fs.writeFileSync(`${OUT}/list-2.json`,JSON.stringify(s2));
+// small payload for the home page so its sections never wait on the full catalog
+const pick = (list, n) => list.slice(0, n).map(slim);
+const byNew = jobs.slice().sort((a,b)=>((a.postedDays??999)-(b.postedDays??999)));
+const home = {
+  latest: pick(byNew, 6),
+  travel: pick(jobs.filter(j=>j.relocation).sort((a,b)=>((a.postedDays??999)-(b.postedDays??999))), 4),
+  egypt: pick(jobs.filter(j=>j.countryCode==='EG').sort((a,b)=>((a.postedDays??999)-(b.postedDays??999))), 4),
+  gulf: pick(jobs.filter(j=>['SA','AE','QA','KW','BH','OM'].includes(j.countryCode)).sort((a,b)=>((a.postedDays??999)-(b.postedDays??999))), 4)
+};
+fs.writeFileSync(`${OUT}/home.json`, JSON.stringify(home));
 const old=JSON.parse(fs.readFileSync(`${OUT}/meta.json`,'utf8'));
 const meta={...old,
   jobs:jobs.length,
