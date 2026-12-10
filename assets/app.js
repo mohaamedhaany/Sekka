@@ -1,6 +1,9 @@
 const LV={entry:'مبتدئ',mid:'متوسط',senior:'خبير',lead:'خبير'};
 const LVO={entry:0,mid:1,senior:2,lead:2};
 const SRC={greenhouse:'Greenhouse',lever:'Lever',workable:'Workable',ashby:'Ashby',smartrecruiters:'SmartRecruiters',amazon:'Amazon Jobs',jooble:'Jooble',himalayas:'Himalayas',remoteok:'RemoteOK',jobicy:'Jobicy',arbeitnow:'Arbeitnow'};
+const CFG=(typeof window!=='undefined'&&window.SEKKA_CONFIG)||{};
+const FEATURES=CFG.features||{};
+function waLink(text){ const n=String(CFG.WHATSAPP_NUMBER||'').replace(/[^0-9]/g,''); if(!n) return ''; return 'https://wa.me/'+n+'?text='+encodeURIComponent(text); }
 const S={jobs:[],paths:null,profile:JSON.parse(localStorage.getItem('sekka.profile')||'null')||{track:'',level:'',skills:[],city:'',remote:false}};
 const $=(s,r=document)=>r.querySelector(s), $$=(s,r=document)=>[...r.querySelectorAll(s)];
 function clean(s){ let t=String(s??'');
@@ -33,7 +36,9 @@ function header(active){
 function footer(){return `<footer class="site"><div class="wrap cols">
   <div><div class="brand" style="font-size:19px"><span class="dot"></span>سِكّة</div>
   <div class="small" style="margin-top:8px;max-width:46ch">وظايف مصر والخليج من أنظمة التوظيف الرسمية للشركات. كل وظيفة معاها اسمها ومصدرها ولينكها وحالتها.</div></div>
-  <div class="small">الوظايف مفتوحة ومجانية للباحث عن شغل. من غير تسجيل.</div>
+  <div class="small">الوظايف مفتوحة ومجانية للباحث عن شغل. من غير تسجيل.
+  <div class="govlinks">وظايف بالمحافظة: <a href="governorates/cairo.html">القاهرة</a> · <a href="governorates/giza.html">الجيزة</a> · <a href="governorates/alexandria.html">الإسكندرية</a> · <a href="governorates.html">كل المحافظات</a></div>
+  <div class="govlinks"><a href="plans.html">الخطط</a></div></div>
 </div></footer>`;}
 
 function jobCard(j,opt={}){
@@ -111,8 +116,16 @@ async function boot(){
   const page=document.body.dataset.page;
   const h=document.getElementById('site-header'); if(h) h.innerHTML=header(page);
   const f=document.getElementById('site-footer'); if(f) f.innerHTML=footer();
-  const paint=()=>{ if(page==='home') renderHome(); else if(page==='jobs') renderJobs(); else if(page==='paths') renderPaths(); else if(page==='path') renderPath(); else if(page==='job') renderJob(); else if(page==='sources') renderSources(); };
+  const paint=()=>{ if(page==='home') renderHome(); else if(page==='jobs') renderJobs(); else if(page==='paths') renderPaths(); else if(page==='path') renderPath(); else if(page==='job') renderJob(); else if(page==='sources') renderSources(); else if(page==='home') renderTreasure(); else if(page==='gov') renderGov(); else if(page==='govindex') renderGovIndex(); else if(page==='plans') renderPlans(); };
   const shard=async n=>{ try{ const r=await fetch('data/list-'+n+'.json'); return await r.json(); }catch(e){ return null; } };
+  if(page==='gov'){
+    try{ const pr=await fetch('data/paths.json'); S.paths=await pr.json(); }catch(e){}
+    paint(); return;
+  }
+  if(page==='govindex'){
+    try{ const pr=await fetch('data/paths.json'); S.paths=await pr.json(); }catch(e){}
+    paint(); return;
+  }
   if(page==='home'){
     try{ const hr=await fetch('data/home.json?v='+Date.now(),{cache:'no-cache'}); S.home=await hr.json(); }catch(e){ S.home={latest:[],travel:[]}; }
     try{ const pr=await fetch('data/paths.json'); S.paths=await pr.json(); }catch(e){}
@@ -686,6 +699,53 @@ function countUp(){
   requestAnimationFrame(step);
 }
 document.addEventListener('stats:ready',()=>setTimeout(countUp,60));
+
+/* ---------- treasure ---------- */
+function renderTreasure(){
+  const sect=$('#treasure-sect'), box=$('#treasure'); if(!sect||!box) return;
+  const t=S.home&&S.home.treasure; if(!t){ sect.hidden=true; return; }
+  sect.hidden=false;
+  box.innerHTML=jobCard(t);
+  const d=$('#treasure-day');
+  if(d){ const dt=new Date(); d.textContent=new Intl.DateTimeFormat('ar-EG',{weekday:'long',day:'numeric',month:'long'}).format(dt); }
+}
+
+/* ---------- plans ---------- */
+function renderPlans(){
+  const box=$('#plans'); if(!box) return;
+  const wa=waLink('علّمني لما الخطة تفتح');
+  const cta=(t)=> wa? '<a class="btn" target="_blank" rel="noopener" href="'+wa+'">'+t+'</a>' : '';
+  const rows=[
+    ['مجاني للأبد','كل حاجة أساسية للباحث عن شغل، من غير حساب ولا كارت.','0 ج',['البحث والفلاتر بكل عداداتها','«فهمني الوظيفة» — ملخص عربي لكل وظيفة','صفحات المحافظات والمسارات','تنبيه واتساب للوظايف الجديدة'],true],
+    ['لأصحاب الشغل — قريب','للشركات اللي عايزة توصل لباحثين حقيقيين.','قريب',['نشر وظيفة بمراجعة بشرية','وظايف مميزة في نتايج البحث','صفحة شركة','تقارير مشاهدات وتقديمات'],false],
+    ['مساعد شخصي — قريب','مش بس تلاقي وظيفة — تجهّز نفسك ليها.','قريب',['CV عربي/إنجليزي جاهز للتقديم','تحضير مقابلة على الوظيفة نفسها','خطة مسار من مستواك للمستوى اللي بعده'],false]
+  ];
+  box.innerHTML=rows.map(([t,d,p,f,active])=>`<div class="plan${active?' on':''}"><h3>${esc(t)}</h3><div class="price">${esc(p)}</div><p>${esc(d)}</p><ul>${f.map(x=>'<li>'+esc(x)+'</li>').join('')}</ul>${active?'<div class="muted">مفتوح دلوقتي</div>':cta('علّمني لما يفتح')}</div>`).join('');
+}
+
+/* ---------- governorates ---------- */
+async function renderGov(){
+  const slug=document.body.dataset.gov, name=document.body.dataset.govName||'', count=Number(document.body.dataset.govCount||0);
+  let list=[];
+  try{ const r=await fetch('data/gov/'+slug+'.json?v='+Date.now(),{cache:'no-cache'}); list=await r.json(); }catch(e){ list=[]; }
+  const box=$('#gov-jobs');
+  const draw=(arr)=>box?box.innerHTML=(arr.length?arr.map(j=>jobCard(j)).join(''):'<div class="empty">مفيش وظايف مطابقة — <a href="jobs.html">شوف كل الوظايف</a></div>'):'';
+  draw(list);
+  const q=$('#gov-q');
+  if(q) q.addEventListener('input',()=>{ const v=q.value.trim(); draw(v?list.filter(j=>relevance(j,v)>0):list); });
+  const alert=$('#gov-alert');
+  if(alert && FEATURES.whatsappAlerts!==false){
+    const url=waLink('عايز وظايف '+name+' على واتساب');
+    if(url && count>0) alert.innerHTML='<div class="alertbox"><span>لقيتلك <b>'+fmt(count)+'</b> وظيفة في '+name+' النهاردة — تحب نبعتهالك أول ما تنزل؟</span><a class="btn primary" target="_blank" rel="noopener" href="'+url+'">ابعتلي وظايف '+name+' على واتساب</a></div>';
+  }
+}
+async function renderGovIndex(){
+  const box=$('#gov-list'); if(!box) return;
+  let data={index:[]};
+  try{ const r=await fetch('data/gov.json?v='+Date.now(),{cache:'no-cache'}); data=await r.json(); }catch(e){}
+  const rows=(data.index||[]).slice().sort((a,b)=>b.count-a.count);
+  box.innerHTML=rows.map(g=>'<a class="govcard'+(g.count<3?' thin':'')+'" href="governorates/'+g.slug+'.html"><b>'+esc(g.name)+'</b><span>'+(g.count>=3?fmt(g.count)+' وظيفة':'لسه قليل — شوف الأقرب')+'</span></a>').join('');
+}
 
 /* ---------- freshness ---------- */
 async function freshness(){

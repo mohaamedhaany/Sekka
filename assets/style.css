@@ -421,6 +421,7 @@ main,footer.site{position:relative;z-index:1}
 .hero.calm .searchbar{margin-bottom:0}
 @media (min-width:761px){ .entries{margin-top:18px} }
 
+<<<<<<< HEAD
 /* ---- فاهمني (فهم بالعامية) ---- */
 .fh{max-width:1040px}
 .fh-hero{padding:44px 0 6px;text-align:center}
@@ -473,3 +474,27 @@ main,footer.site{position:relative;z-index:1}
   .fh-sum{font-size:15px}
 }
 .fh-chip.off{opacity:.45;text-decoration:line-through;text-decoration-thickness:1px}
+=======
+/* ---- plans, governorates, alert ---- */
+.plans{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+.plan{border:1px solid var(--line);border-radius:var(--r);background:var(--card);padding:22px}
+.plan.on{border-color:var(--accLine);background:linear-gradient(180deg,rgba(201,178,140,.07),transparent)}
+.plan h3{font-size:17px;color:var(--ink);margin-bottom:6px}
+.plan .price{font-size:26px;font-weight:700;color:var(--acc2);margin:6px 0 10px}
+.plan p{color:var(--mu);font-size:13.5px;line-height:1.7;margin-bottom:12px}
+.plan ul{display:grid;gap:7px;margin:0 0 14px;padding:0;list-style:none}
+.plan li{position:relative;padding-inline-start:18px;color:var(--tx);font-size:13.5px}
+.plan li::before{content:'';position:absolute;inset-inline-start:0;top:7px;width:7px;height:7px;border-radius:50%;background:var(--accLine)}
+.plan .muted{color:var(--mu);font-size:12.5px}
+.govgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:12px}
+.govcard{display:flex;flex-direction:column;gap:5px;padding:16px 18px;border:1px solid var(--line);border-radius:14px;background:var(--card);text-decoration:none}
+.govcard:hover{border-color:var(--accLine)}
+.govcard b{color:var(--ink);font-size:15px}
+.govcard span{color:var(--mu);font-size:12.5px}
+.govcard.thin{opacity:.72}
+.alertbox{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;margin-top:18px;padding:14px 18px;border:1px solid var(--accLine);border-radius:14px;background:var(--accSoft);color:var(--acc2);font-size:13.5px}
+.alertbox b{color:var(--ink)}
+.govlinks{margin-top:8px;color:var(--mu);font-size:12px}
+.govlinks a{color:var(--acc2);text-decoration:none}
+@media (max-width:860px){ .plans{grid-template-columns:1fr} }
+>>>>>>> da64829 (صفحات المحافظات + كنز النهاردة + صفحة الخطط + إعدادات الميزات)

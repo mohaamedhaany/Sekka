@@ -30,6 +30,8 @@ jobs:
         run: node scripts/refresh-workable.mjs
       - name: تقسيم الشاردات وإحصائيات meta
         run: node scripts/gen-list.mjs
+      - name: governorate pages
+        run: node scripts/governorates.mjs
       - name: ملخصات «فهمني الوظيفة»
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}

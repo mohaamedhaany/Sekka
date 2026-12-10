@@ -32,6 +32,23 @@ const home = {
   egypt: pick(jobs.filter(j=>j.countryCode==='EG').sort((a,b)=>((a.postedDays??999)-(b.postedDays??999))), 4),
   gulf: pick(jobs.filter(j=>['SA','AE','QA','KW','BH','OM'].includes(j.countryCode)).sort((a,b)=>((a.postedDays??999)-(b.postedDays??999))), 4)
 };
+// «كنز النهاردة»: وظيفة واحدة مختارة باليوم — مرتب مُعلن + خبرة قليلة + حديثة + في مصر
+const hash=(str)=>{let h=2166136261;for(let i=0;i<str.length;i++){h^=str.charCodeAt(i);h=Math.imul(h,16777619);}return (h>>>0);};
+const dateKey=new Date().toISOString().slice(0,10);
+const goodCo=j=>j.company&&!/^(somewhere|confidential|unknown|n\/a|n\.a\.?|company|hiring company)$/i.test(String(j.company).trim())&&String(j.title||'').length>5;
+const lowExp=j=>!j.level||['entry','junior','intern','mid','fresh'].includes(String(j.level).toLowerCase());
+const tiers=[
+  j=>goodCo(j)&&j.countryCode==='EG'&&j.salaryNum>0&&lowExp(j)&&(j.postedDays??99)<=2,
+  j=>goodCo(j)&&j.countryCode==='EG'&&j.salaryNum>0&&lowExp(j)&&(j.postedDays??99)<=7,
+  j=>goodCo(j)&&j.countryCode==='EG'&&lowExp(j)&&(j.postedDays??99)<=2,
+  j=>goodCo(j)&&j.countryCode==='EG'&&(j.postedDays??99)<=7
+];
+let treasure=null;
+for(const t of tiers){
+  const c=jobs.filter(t);
+  if(c.length){ c.sort((a,b)=>hash(dateKey+a.id)-hash(dateKey+b.id)); treasure=slim(c[0]); break; }
+}
+if(treasure) home.treasure=treasure;
 fs.writeFileSync(`${OUT}/home.json`, JSON.stringify(home));
 const old=JSON.parse(fs.readFileSync(`${OUT}/meta.json`,'utf8'));
 const meta={...old,
