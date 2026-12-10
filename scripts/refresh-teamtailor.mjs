@@ -8,7 +8,13 @@ const clean=s=>String(s||'')
   .replace(/&quot;/gi,'"').replace(/&#0?39;|&apos;/gi,"'").replace(/&[a-zA-Z]+;/g,' ')
   .replace(/[ \t]+/g,' ').replace(/ *\n */g,'\n').replace(/\n{3,}/g,'\n\n').trim();
 let boards=[]; try{ boards=JSON.parse(fs.readFileSync(BOARDS,'utf8')); }catch{}
+// طابور البوردات: بناخد دفعة كل تشغيل ونسيب الباقي، فالمراقبة بتتوسع لوحدها مع كل تشغيل
+const QUEUE='data/teamtailor-queue.json';
+let queue=[]; try{ queue=JSON.parse(fs.readFileSync(QUEUE,'utf8')); }catch{}
+const BATCH=Number(process.env.TT_BATCH||150);
+const chunk=queue.slice(0,BATCH);
 if(process.env.TEAMTAILOR_BOARDS) boards=process.env.TEAMTAILOR_BOARDS.split(',').map(s=>s.trim()).filter(Boolean);
+else boards=[...new Set([...boards,...chunk])];
 const jobs=JSON.parse(fs.readFileSync(DATA,'utf8'));
 const byId=new Map(jobs.map(j=>[j.id,j]));
 const now=Date.now();
@@ -44,4 +50,7 @@ for(const slug of boards){
   }
 }
 fs.writeFileSync(DATA,JSON.stringify([...byId.values()]));
+const stillQueue=queue.filter(s=>!boards.includes(s));
+try{ fs.writeFileSync(QUEUE,JSON.stringify(stillQueue)); }catch{}
+perBoard.__queue_left=stillQueue.length;
 console.log(JSON.stringify({boards:boards.length,items,added,updated,skippedNonEG:skipped,perBoard,total:byId.size}));
