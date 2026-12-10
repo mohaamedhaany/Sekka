@@ -1,5 +1,6 @@
 // Build slim list shards + stats-rich meta.json for instant first paint.
 import fs from 'node:fs';
+import { rebuildLimits } from './limits.mjs';
 const SRC='data/jobs.json';
 const OUT='data';
 const jobs=JSON.parse(fs.readFileSync(SRC,'utf8'));
@@ -73,3 +74,4 @@ const meta={...old,
 fs.writeFileSync(`${OUT}/meta.json`,JSON.stringify(meta,null,1));
 const kb=p=>Math.round(fs.statSync(`${OUT}/${p}`).size/1024);
 console.log(JSON.stringify({brandNew,meta,sizes:{s0:kb('list-0.json'),s1:kb('list-1.json'),s2:kb('list-2.json'),jobs:kb('jobs.json')}}));
+rebuildLimits();

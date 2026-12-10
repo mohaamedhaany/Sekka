@@ -519,3 +519,7 @@ main,footer.site{position:relative;z-index:1}
 
 .e-noexp{--eAcc:#c6b0d8;--eGlow:rgba(198,176,216,.22);border-color:rgba(198,176,216,.22)}
 @media (max-width:1000px){ .entries{grid-template-columns:repeat(2,1fr)} }
+
+/* ---- provider limits ---- */
+.limitsbox{margin-top:22px}
+.limitwarn{padding:11px 14px;border:1px solid var(--accLine);border-radius:12px;background:var(--accSoft);color:var(--acc2);font-size:13px;margin-bottom:10px}

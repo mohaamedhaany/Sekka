@@ -2,6 +2,8 @@
 // Employer-hosted postings with full descriptions, requirements and benefits.
 // Merges into data/jobs.json (same merge rules as discover.mjs). Safe to re-run.
 import fs from 'node:fs';
+import { noteRequests, noteLimit } from './limits.mjs';
+let __reqs=0;
 import { resolve } from './countries.mjs';
 
 const DATA = 'data/jobs.json';
@@ -23,10 +25,12 @@ const levelOf = t => { const s=t.toLowerCase(); if(/\b(principal|head of|directo
 const text = h => String(h||'').replace(/<\/(p|div|li|h[1-6]|tr)>/gi,'\n').replace(/<li[^>]*>/gi,'• ').replace(/<br\s*\/?>/gi,'\n').replace(/<[^>]*>/g,' ').replace(/&nbsp;/gi,' ').replace(/&amp;/gi,'&').replace(/&lt;/gi,'<').replace(/&gt;/gi,'>').replace(/&quot;/gi,'"').replace(/&#0?39;|&apos;/gi,"'").replace(/&[a-zA-Z]+;/g,' ').replace(/[ \t]+/g,' ').replace(/ *\n */g,'\n').replace(/\n{3,}/g,'\n\n').trim();
 
 async function get(url) {
+  __reqs++;
   for (let i = 0; i < 3; i++) {
     try {
       const r = await fetch(url, { headers: UA, signal: AbortSignal.timeout(20000) });
       if (r.ok) return await r.json();
+      if (r.status === 429) noteLimit('workable',{http:429,message:'rate limited',stopped:false});
       if (r.status === 400 || r.status === 404) return null;
     } catch {}
     await new Promise(r => setTimeout(r, 800));
@@ -109,6 +113,7 @@ for (const j of final) {
   delete j.desc;
 }
 shards.forEach((s, i) => fs.writeFileSync(`${DESC_DIR}/${i}.json`, JSON.stringify(s)));
+noteRequests('workable',__reqs);
 fs.writeFileSync(DATA, JSON.stringify(final));
 const eg = final.filter(j => j.countryCode === 'EG').length;
 const gulf = final.filter(j => ['SA','AE','QA','KW','BH','OM'].includes(j.countryCode)).length;

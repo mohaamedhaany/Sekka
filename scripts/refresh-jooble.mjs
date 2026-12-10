@@ -1,6 +1,7 @@
 // Refreshes the Egypt slice of the index from the Jooble REST API.
 // Runs in GitHub Actions; the key comes from the JOOBLE_KEY repository secret.
 import fs from 'node:fs';
+import { noteRequests, noteLimit } from './limits.mjs';
 const KEY=process.env.JOOBLE_KEY;
 if(!KEY){ console.log('no JOOBLE_KEY secret set - skipping Jooble this run (other sources still refresh)'); process.exit(0); }
 const NOW=new Date();
@@ -49,7 +50,8 @@ for(let i=0;i<BUDGET;i++){
   const kw=q.kw;
   const r=await fetch(`https://eg.jooble.org/api/${KEY}`,{method:'POST',headers:{'content-type':'application/json','user-agent':'sekka-index/1.0'},body:JSON.stringify({keywords:kw,location:'Egypt',page:q.page,companysearch:'false'})});
   reqs++;
-  if(r.status===429){ console.error('daily limit reached'); cursor=(cursor+i)%QUERIES.length; break; }
+  if(r.status===429){ console.error('daily limit reached'); noteLimit('jooble',{http:429,message:'daily limit reached (100/day per key)',stopped:true}); cursor=(cursor+i)%QUERIES.length; break; }
+  if(!r.ok && /quota|rate limit|exceeded/i.test(await r.clone().text().catch(()=>''))){ noteLimit('jooble',{http:r.status,message:'quota text in response',stopped:false}); }
   if(!r.ok){ console.error('http',r.status,kw); continue; }
   const j=await r.json();
   for(const x of (j.jobs||[])){
@@ -77,6 +79,7 @@ fs.writeFileSync(DATA,JSON.stringify(out));
 const meta=JSON.parse(fs.readFileSync(META,'utf8'));
 meta.generatedAt=NOW.toISOString(); meta.jobs=out.length; meta.egypt=out.filter(x=>x.countryCode==='EG').length;
 meta.qcursor=(cursor+reqs)%QUERIES.length;
+noteRequests('jooble',reqs);
 const SLOTS=meta.slots&&meta.slots.length?meta.slots:[[8,0],[13,0],[18,0],[23,0]];
 meta.nextRunAt=new Date(nextSlot(NOW.getTime(),SLOTS)).toISOString();
 delete meta.note;

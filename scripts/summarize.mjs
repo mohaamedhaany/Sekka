@@ -3,6 +3,7 @@
 // Env: GEMINI_KEY_FILE (path to key), LIMIT (max per run, default 400), CONC (default 3).
 import fs from 'node:fs';
 import crypto from 'node:crypto';
+import { noteRequests, noteLimit, rebuildLimits } from './limits.mjs';
 
 const DATA = 'data/jobs.json';
 const SUM = 'data/sum.json';
@@ -15,7 +16,8 @@ const RPM = Number(process.env.MAX_RPM || 13);
 const RUNTIME_MS = Number(process.env.RUNTIME_MS || 20*60*1000);
 const startedAt = Date.now();
 let winStart = Date.now(), winCount = 0;
-async function pace(){ for(;;){ const now=Date.now(); if(now-winStart>=60000){ winStart=now; winCount=0; } if(winCount<RPM){ winCount++; return; } await new Promise(r=>setTimeout(r, Math.max(300, 60000-(now-winStart)))); } }
+let __calls=0;
+async function pace(){ __calls++; for(;;){ const now=Date.now(); if(now-winStart>=60000){ winStart=now; winCount=0; } if(winCount<RPM){ winCount++; return; } await new Promise(r=>setTimeout(r, Math.max(300, 60000-(now-winStart)))); } }
 const GULF = ['SA','AE','QA','KW','BH','OM'];
 
 const keyFile = process.env.GEMINI_KEY_FILE;
@@ -67,6 +69,7 @@ async function gen(j, desc, attempt = 0) {
   const body = { contents: [{ role: 'user', parts: [{ text: prompt(j, desc) }] }], generationConfig: { temperature: 0.2, maxOutputTokens: 500 } };
   try {
     const r = await fetch(url, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body), signal: AbortSignal.timeout(45000) });
+    if (r.status === 429) noteLimit('gemini',{http:429,message:'rate limit / quota',stopped:false});
     if (r.status === 429 || r.status >= 500) { const t = await r.text(); const m = /retry in ([0-9.]+)s/.exec(t); const wait = m ? Math.ceil(parseFloat(m[1])*1000)+500 : 3000*(attempt+1); if (attempt < 5) { await new Promise(x => setTimeout(x, wait)); return gen(j, desc, attempt + 1); } return { err: 'rate' }; }
     if (!r.ok) { const t = await r.text(); return { err: 'http ' + r.status + ' ' + t.slice(0, 120) }; }
     const d = await r.json();
@@ -98,4 +101,5 @@ await Promise.all(Array.from({ length: CONC }, worker));
 flush();
 const egCovered = jobs.filter(j => j.countryCode === 'EG' && sums[j.id]).length;
 const gulfCovered = jobs.filter(j => GULF.includes(j.countryCode) && sums[j.id]).length;
+noteRequests('gemini',__calls); rebuildLimits();
 console.log(JSON.stringify({ generated: done, failed, quotaHit: quota, totalSummaries: Object.keys(sums).length, jobs: jobs.length, egyptCovered: egCovered, gulfCovered }));
