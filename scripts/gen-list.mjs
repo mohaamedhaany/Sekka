@@ -14,13 +14,13 @@ for(const id of Object.keys(seen)) if(!liveIds.has(id)) delete seen[id];
 let brandNew=0;
 for(const j of jobs){ if(!seen[j.id]){ seen[j.id]=seedSec; brandNew++; } }
 fs.writeFileSync(SEEN, JSON.stringify(seen));
-const KEEP=['id','source','sourceLabel','company','title','city','country','countryCode','countryLabel','remote','employment','level','postedAt','postedDays','status','url','tags','track','trackLabel','skills','salary','salaryNum','salaryEGPLo','salaryEGPHi','salaryCur','salaryPer','snippet','hasDesc','descLen','kind','relocation','arTitle','reqs'];
+const KEEP=['id','source','sourceLabel','company','title','city','country','countryCode','countryLabel','remote','employment','level','postedAt','postedDays','status','url','tags','track','trackLabel','skills','salary','salaryNum','salaryEGPLo','salaryEGPHi','salaryCur','salaryPer','snippet','hasDesc','descLen','kind','relocation','arTitle','reqs','levelSrc'];
 const rank=j=>j.countryCode==='EG'?0:(GULF.includes(j.countryCode)?1:(j.relocation?2:(j.remote==='remote'?3:4)));
 const NOEXP_RE=/no experience|بدون خبرة|لا يشترط الخبرة|fresh grad|0-1 year|0–1 year|no prior experience|training provided|internship|تدريب/i;
 const SENIOR_RE=/\b(senior|sr\.?|lead|principal|head of|director|manager)\b/i;
 // لو فيه تصنيف من الموديل بنعتمد عليه، والكلمات بتبقى احتياطي بس
 const isNoExp=j=>{
-  if(j.level) return String(j.level).toLowerCase()==='entry';
+  if(j.level&&j.levelSrc==='ai') return String(j.level).toLowerCase()==='entry';
   const lv=String(j.level||'').toLowerCase();
   if(lv==='senior'||lv==='lead') return false;
   if(SENIOR_RE.test(String(j.title||''))) return false;

@@ -44,7 +44,7 @@ async function callGemini(text){
 
 const flush=()=>{
   for(const n of Object.keys(cache)) fs.writeFileSync(`${AI_DIR}/${n}.json`,JSON.stringify(cache[n]));
-  for(const j of jobs){ const r=shard(shardOf(j.id))[j.id]; if(r){ if(r.level) j.level=r.level; if(r.ar) j.arTitle=r.ar; if(r.reqs&&r.reqs.length) j.reqs=r.reqs; } }
+  for(const j of jobs){ const r=shard(shardOf(j.id))[j.id]; if(r){ if(r.level){ j.level=r.level; j.levelSrc='ai'; } if(r.ar) j.arTitle=r.ar; if(r.reqs&&r.reqs.length) j.reqs=r.reqs; } else if(j.level){ j.levelSrc=j.levelSrc||'heuristic'; } }
   fs.writeFileSync(DATA,JSON.stringify(jobs));
 };
 let used=0, filled=0, stop=null;
@@ -66,7 +66,7 @@ for(let i=0;i<take.length;i+=BATCH){
 }
 for(const n of Object.keys(cache)) fs.writeFileSync(`${AI_DIR}/${n}.json`,JSON.stringify(cache[n]));
 // ادمج النتايج في jobs.json
-let lv={}; for(const j of jobs){ const r=shard(shardOf(j.id))[j.id]; if(r){ if(r.level) j.level=r.level; if(r.ar) j.arTitle=r.ar; if(r.reqs&&r.reqs.length) j.reqs=r.reqs; } }
+let lv={}; for(const j of jobs){ const r=shard(shardOf(j.id))[j.id]; if(r){ if(r.level){ j.level=r.level; j.levelSrc='ai'; } if(r.ar) j.arTitle=r.ar; if(r.reqs&&r.reqs.length) j.reqs=r.reqs; } else if(j.level){ j.levelSrc=j.levelSrc||'heuristic'; } }
 fs.writeFileSync(DATA,JSON.stringify(jobs));
 let st={}; try{ st=JSON.parse(fs.readFileSync(STATUS,'utf8')); }catch{}
 st.ai={date:new Date().toISOString().slice(0,10),model:MODEL,requests:used,jobsFilled:filled,remaining:todo.length-filled,stopped:stop};

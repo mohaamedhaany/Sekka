@@ -29,11 +29,11 @@
  "shards": 3,
  "qcursor": 10,
  "postedToday": 418,
- "noexpEG": 74,
- "noexpAll": 172,
+ "noexpEG": 107,
+ "noexpAll": 215,
  "limits": {
   "windowDays": 7,
-  "updatedAt": "2026-12-10T21:25:41.126Z",
+  "updatedAt": "2026-12-10T21:28:50.856Z",
   "sources": {
    "jooble": {
     "requests": 2,

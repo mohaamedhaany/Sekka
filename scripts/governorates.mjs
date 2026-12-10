@@ -31,7 +31,7 @@ const GOV = [
   ['new-valley','الوادي الجديد',['kharga','dakhla','farafra','bahariya oasis']],
   ['matrouh','مطروح',['marsa matrouh','matrouh','siwa','el alamein','alamein','dabaa','hammam']]
 ];
-const KEEP=['id','source','sourceLabel','company','title','city','countryCode','countryLabel','remote','level','postedDays','url','skills','snippet','relocation','kind','track','trackLabel','salary','salaryNum','salaryEGPLo','salaryEGPHi','salaryCur','salaryPer','hasDesc','descLen','arTitle','reqs'];
+const KEEP=['id','source','sourceLabel','company','title','city','countryCode','countryLabel','remote','level','postedDays','url','skills','snippet','relocation','kind','track','trackLabel','salary','salaryNum','salaryEGPLo','salaryEGPHi','salaryCur','salaryPer','hasDesc','descLen','arTitle','reqs','levelSrc'];
 const slim=j=>{const o={};for(const k of KEEP){if(j[k]!==undefined&&j[k]!==null&&j[k]!=='')o[k]=k==='snippet'?String(j[k]).slice(0,240):j[k];}return o;};
 
 const jobs=JSON.parse(fs.readFileSync('data/jobs.json','utf8'));
