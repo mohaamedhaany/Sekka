@@ -1,5 +1,5 @@
 {
- "generatedAt": "2026-12-10T20:06:39.321Z",
+ "generatedAt": "2026-12-10T20:11:00.587Z",
  "jobs": 6004,
  "egypt": 1879,
  "slots": [
@@ -27,13 +27,35 @@
  "travel": 365,
  "sources": 11,
  "shards": 3,
- "qcursor": 8,
- "postedToday": 342,
+ "qcursor": 9,
+ "postedToday": 341,
  "noexpEG": 57,
  "noexpAll": 199,
  "limits": {
   "windowDays": 7,
-  "updatedAt": "2026-12-10T20:10:34.765Z",
-  "sources": {}
+  "updatedAt": "2026-12-10T20:12:38.518Z",
+  "sources": {
+   "jooble": {
+    "requests": 1,
+    "limits": 1,
+    "lastLimitAt": "2026-12-10T20:11:01.155Z",
+    "lastMessage": "daily limit reached (100/day per key)",
+    "lastRun": "stopped"
+   },
+   "workable": {
+    "requests": 153,
+    "limits": 0,
+    "lastLimitAt": null,
+    "lastMessage": null,
+    "lastRun": null
+   },
+   "gemini": {
+    "requests": 11,
+    "limits": 18,
+    "lastLimitAt": "2026-12-10T20:12:38.513Z",
+    "lastMessage": "rate limit / quota",
+    "lastRun": "continued"
+   }
+  }
  }
 }
