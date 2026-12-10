@@ -1,7 +1,7 @@
 {
  "generatedAt": "2026-12-10T20:11:00.587Z",
- "jobs": 3747,
- "egypt": 816,
+ "jobs": 3857,
+ "egypt": 926,
  "slots": [
   [
    8,
@@ -25,15 +25,15 @@
  "nextRunAt": "2026-12-10T21:00:00.000Z",
  "gulf": 1300,
  "travel": 201,
- "sources": 9,
+ "sources": 10,
  "shards": 3,
  "qcursor": 9,
- "postedToday": 315,
+ "postedToday": 318,
  "noexpEG": 20,
  "noexpAll": 128,
  "limits": {
   "windowDays": 7,
-  "updatedAt": "2026-12-10T20:38:20.876Z",
+  "updatedAt": "2026-12-10T20:41:29.917Z",
   "sources": {
    "jooble": {
     "requests": 1,

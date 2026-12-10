@@ -9,14 +9,35 @@ const clean=s=>String(s||'')
   .replace(/&quot;/gi,'"').replace(/&#0?39;|&apos;/gi,"'").replace(/&[a-zA-Z]+;/g,' ')
   .replace(/[ \t]+/g,' ').replace(/ *\n */g,'\n').replace(/\n{3,}/g,'\n\n').trim();
 let boards=[]; try{ boards=JSON.parse(fs.readFileSync(BOARDS,'utf8')); }catch{ boards=[]; }
+// طابور البوردات اللي لسه ما اتجربتش (بترجع 429): بناخد دفعة كل تشغيل ونحفظ الباقي في الريبو
+const PEND='data/recruitee-pending.json';
+let pending=[]; try{ pending=JSON.parse(fs.readFileSync(PEND,'utf8')); }catch{}
+const PEND_BATCH=Number(process.env.RECRUITEE_PENDING_BATCH||60);
+const batchPending=pending.slice(0,PEND_BATCH);
+boards=[...new Set([...boards,...batchPending])];
 if(process.env.RECRUITEE_BOARDS) boards=process.env.RECRUITEE_BOARDS.split(',').map(s=>s.trim()).filter(Boolean);
 const jobs=JSON.parse(fs.readFileSync(DATA,'utf8'));
 const byId=new Map(jobs.map(j=>[j.id,j]));
 const now=Date.now();
 let added=0, updated=0, skipped=0, offers=0; const perBoard={};
-for(const slug of boards){
-  let d; try{ const r=await fetch(`https://${slug}.recruitee.com/api/offers/`,{headers:UA}); if(!r.ok){ perBoard[slug]='http '+r.status; continue; } d=await r.json(); }
-  catch(e){ perBoard[slug]='err'; continue; }
+const done=new Set(), throttled=new Set();
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+async function grab(slug){
+  for(let attempt=0;attempt<2;attempt++){
+    try{
+      const r=await fetch(`https://${slug}.recruitee.com/api/offers/`,{headers:UA});
+      if(r.status===429){ await sleep(900*(attempt+1)); continue; }
+      if(!r.ok){ perBoard[slug]='http '+r.status; done.add(slug); return null; }
+      done.add(slug); return await r.json();
+    }catch(e){ await sleep(400); }
+  }
+  throttled.add(slug); return null;
+}
+for(let i=0;i<boards.length;i+=2){
+  const pair=boards.slice(i,i+2);
+  const res=await Promise.all(pair.map(grab));
+  await sleep(400);
+  for(let k=0;k<pair.length;k++){ const slug=pair[k]; const d=res[k]; if(!d) continue;
   const list=(d&&d.offers)||[]; perBoard[slug]=list.length; offers+=list.length;
   for(const o of list){
     const cc=String(o.country_code||'').toUpperCase();
@@ -37,6 +58,10 @@ for(const slug of boards){
     if(prev){ byId.set(rec.id,{...prev,...rec,level:prev.level||null,arTitle:prev.arTitle,reqs:prev.reqs}); updated++; }
     else { byId.set(rec.id,rec); added++; }
   }
+  }
 }
 fs.writeFileSync(DATA,JSON.stringify([...byId.values()]));
+const stillPending=pending.filter(s=>!done.has(s));
+try{ fs.writeFileSync(PEND,JSON.stringify(stillPending)); }catch{}
+perBoard.__pending_left=stillPending.length; perBoard.__throttled=throttled.size;
 console.log(JSON.stringify({boards:boards.length,offers,added,updated,skippedNonEG:skipped,perBoard,total:byId.size}));

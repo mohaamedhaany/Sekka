@@ -16,17 +16,23 @@ let added=0, updated=0, skipped=0, items=0; const perBoard={};
 for(const slug of boards){
   let d; try{ const r=await fetch(`https://${slug}.teamtailor.com/jobs.json`,{headers:UA}); if(!r.ok){ perBoard[slug]='http '+r.status; continue; } d=await r.json(); }
   catch(e){ perBoard[slug]='err'; continue; }
-  const list=(d&&d.items)||[]; perBoard[slug]=list.length; items+=list.length;
+  let list=(d&&d.items)||[]; let pages=1; let next=d&&d.next_url;
+  while(next&&pages<6){
+    let nd; try{ const rr=await fetch(next,{headers:UA}); if(!rr.ok) break; nd=await rr.json(); }catch{ break; }
+    list=list.concat(nd.items||[]); next=nd.next_url; pages++;
+  }
+  perBoard[slug]=list.length; items+=list.length;
   for(const it of list){
     const body=clean(it.content_html||it.summary||'');
-    const blob=(it.title||'')+' '+body.slice(0,400)+' '+(it._jobposting?.jobLocation?.address?.addressLocality||'');
-    const eg=/egypt|cairo|giza|alexandria|maadi|new cairo|6th of october|smart village/i.test(blob);
-    if(!eg){ skipped++; continue; }
-    const city=(it._jobposting&&it._jobposting.jobLocation&&it._jobposting.jobLocation.address&&(it._jobposting.jobLocation.address.addressLocality||it._jobposting.jobLocation.address.addressRegion))||'';
+    const locs=(it._jobposting&&it._jobposting.jobLocation)||[];
+    const locArr=Array.isArray(locs)?locs:[locs];
+    const egLoc=locArr.find(l=>l&&l.address&&String(l.address.addressCountry||'').toUpperCase()==='EG');
+    if(!egLoc){ skipped++; continue; }
+    const city=(egLoc.address.addressLocality||'')||'';
     const pub=it.date_published?new Date(it.date_published):null;
     const rec={id:'teamtailor-'+slug+'-'+it.id, source:'teamtailor', sourceLabel:'Teamtailor',
       company:(d.title||slug), title:it.title||'', city, country:'Egypt', countryCode:'EG', countryLabel:'مصر',
-      remote:/remote|anywhere/i.test(blob.slice(0,200))?'remote':'', employment:'', level:null,
+      remote:/remote|anywhere/i.test((it.title||'')+' '+body.slice(0,200))?'remote':'', employment:'', level:null,
       postedAt:pub?pub.toISOString().slice(0,10):null, postedDays:pub?Math.max(0,Math.floor((now-pub.getTime())/86400000)):null,
       status:'open', url:it.url||'', tags:[], track:null, trackLabel:null, skills:[],
       salary:null, salaryNum:null, salaryCur:null, salaryPer:null,
