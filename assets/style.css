@@ -497,3 +497,7 @@ main,footer.site{position:relative;z-index:1}
 .govlinks a{color:var(--acc2);text-decoration:none}
 @media (max-width:860px){ .plans{grid-template-columns:1fr} }
 >>>>>>> da64829 (صفحات المحافظات + كنز النهاردة + صفحة الخطط + إعدادات الميزات)
+@media (max-width:760px){
+  .fh-note{flex-direction:column;align-items:flex-start;gap:6px}
+  .fh-note .linkbtn{white-space:nowrap}
+}

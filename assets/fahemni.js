@@ -51,7 +51,7 @@
     var bits = [];
     var what = ST.track ? 'شغل ' + (TRACK_AR[ST.track] || '') : 'شغل';
     if (ST.terms && ST.terms.length && !ST.track) what = 'شغل بكلمة «' + ST.terms[0] + '»';
-    bits.push(what.trim());
+    if (what.trim() !== 'شغل') bits.push(what.trim());
     if (ST.city && !dropped('city')) { var g = NL.cityGroup(ST.city); bits.push('في ' + (g ? g.label : ST.city)); }
     else if (ST.country && ST.country.length) bits.push('في ' + ST.country.map(function (c) { return NL.COUNTRY_LABEL[c] || c; }).join(' أو '));
     if (ST.remote && !dropped('remote')) bits.push(REMOTE_AR[ST.remote]);
