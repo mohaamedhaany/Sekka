@@ -154,35 +154,118 @@ function trackCard(t){
 }
 
 /* ---------- jobs ---------- */
+const PAGE_SIZE=20;
+const CITY_WORDS=[['القاهرة','cairo'],['كايرو','cairo'],['cairo','cairo'],['الجيزة','giza'],['giza','giza'],['الإسكندرية','alexandria'],['الاسكندرية','alexandria'],['اسكندريه','alexandria'],['alexandria','alexandria'],['المنصورة','mansoura'],['mansoura','mansoura'],['طنطا','tanta'],['tanta','tanta'],['السويس','suez'],['suez','suez'],['بورسعيد','port said'],['port said','port said'],['أسيوط','asyut'],['اسيوط','asyut'],['asyut','asyut'],['الرياض','riyadh'],['riyadh','riyadh'],['جدة','jeddah'],['jeddah','jeddah'],['دبي','dubai'],['dubai','dubai'],['أبوظبي','abu dhabi'],['ابوظبي','abu dhabi'],['abu dhabi','abu dhabi'],['الدوحة','doha'],['doha','doha'],['الكويت','kuwait'],['kuwait','kuwait'],['المعادي','maadi'],['maadi','maadi'],['مدينة نصر','nasr city'],['nasr city','nasr city'],['التجمع','new cairo'],['الشيخ زايد','sheikh zayed'],['اكتوبر','6th of october'],['أكتوبر','6th of october']];
+const TRACK_WORDS=[[/باك ?اند|backend|back[- ]end/i,'software'],[/فرونت|frontend|front[- ]end/i,'software'],[/موبايل|mobile|flutter|android|ios|swift|kotlin/i,'software'],[/ديفوبس|devops|sre|kubernetes|docker/i,'software'],[/سوفتوير|برمج|مبرمج|software|developer|programmer/i,'software'],[/داتا|بيانات|data|analyst|تحليل|machine learning|ذكاء/i,'data'],[/تصميم|design|ui|ux|figma/i,'design'],[/تسويق|ماركتنج|marketing|seo|سوشيال|social/i,'marketing'],[/مبيعات|sales|بيع|account manager/i,'sales'],[/دعم|كول سنتر|support|call center|خدمة عملاء/i,'support'],[/محاسب|مالية|finance|account|audit/i,'finance'],[/موارد بشرية|اتش ار|\bhr\b|recruit|talent/i,'hr'],[/لوجستيك|تشغيل|operations|supply|logistics|warehouse/i,'operations'],[/مدني|ميكانيكا|كهرباء|civil|mechanical|electrical/i,'engineering']];
+const LEVEL_WORDS=[[/مبتدئ|جونيور|junior|entry|intern|fresh grad/i,'entry'],[/متوسط|\bmid\b/i,'mid'],[/خبير|سينيور|senior|lead|principal|مدير|manager|head of/i,'senior']];
+const REMOTE_RE=/ريمونت|ريموت|عن بعد|من البيت|remote|work from home|wfh/i;
+const FRESH_RE=/لسه مفتوح|مفتوح بس|حديث|جديد|اخر اسبوع|آخر اسبوع/i;
+const AR2EN={'٠':'0','١':'1','٢':'2','٣':'3','٤':'4','٥':'5','٦':'6','٧':'7','٨':'8','٩':'9'};
+const norm=s=>String(s||'').replace(/[٠-٩]/g,d=>AR2EN[d]);
+function parseNL(text){
+  const t=norm(text).toLowerCase(); const out={};
+  for(const [w,c] of CITY_WORDS){ if(t.includes(w)){ out.city=c; break; } }
+  if(REMOTE_RE.test(t)) out.remote=true;
+  if(FRESH_RE.test(t)) out.fresh=true;
+  for(const [re,k] of TRACK_WORDS){ if(re.test(t)){ out.track=k; break; } }
+  for(const [re,k] of LEVEL_WORDS){ if(re.test(t)){ out.level=k; break; } }
+  const money=/فوق|اكتر من|أكتر من|more than|above|\+/.test(t);
+  if(money){ const m=/(\d[\d.,]*)\s*(ألف|الف|k|جنيه|egp)?/i.exec(t);
+    if(m){ let n=parseInt(m[1].replace(/[.,]/g,''),10); if(/ألف|الف|k/i.test(m[2]||'')) n*=1000; if(n>=3000) out.salaryMin=n; } }
+  return out;
+}
+function stripNL(raw){
+  let t=norm(raw).toLowerCase();
+  for(const [w] of CITY_WORDS) t=t.split(w).join(' ');
+  for(const [re] of TRACK_WORDS) t=t.replace(re,' ');
+  for(const [re] of LEVEL_WORDS) t=t.replace(re,' ');
+  t=t.replace(REMOTE_RE,' ').replace(FRESH_RE,' ');
+  t=t.replace(/(فوق|اكتر من|أكتر من|more than|above)/gi,' ').replace(/[\d.,]+/g,' ').replace(/ألف|الف|\bk\b|جنيه|egp/gi,' ');
+  const FILL=new Set(['شغل','وظيفة','وظايف','وظائف','جوب','job','jobs','في','من','على','عن','with','in','at','for','the','a','an','and','و']);
+  return t.split(/\s+/).filter(w=>w&&!FILL.has(w)).join(' ').trim();
+}
 function renderJobs(){
   const params=new URLSearchParams(location.search);
-  const f={q:params.get('q')||'',track:params.get('track')||'',level:'',city:'',source:'',remote:false,fresh:false};
+  const f={q:params.get('q')||'',track:params.get('track')||'',level:'',city:'',source:'',remote:false,fresh:false,salaryMin:0};
+  let page=1;
   const tracks=[...new Map(S.jobs.map(j=>[j.track,j.trackLabel]))];
   const cities=[...new Set(S.jobs.map(j=>j.city).filter(Boolean))].sort();
   const sources=[...new Map(S.jobs.map(j=>[j.source,j.sourceLabel]))];
+  const lc=s=>String(s||'').toLowerCase();
+  let salaryIgnored=false, remoteIgnored=false;
+  const anySalary=S.jobs.some(j=>parseInt(String(j.salary||'').replace(/[^\d]/g,''),10)>0);
+  const CITY_LABEL={}; for(const [w,c] of CITY_WORDS){ if(!CITY_LABEL[c]) CITY_LABEL[c]=w; }
+  const cityOk=(j,c)=>!c||lc(j.city).includes(lc(c))||lc(c).includes(lc(j.city));
+  const levelOk=(j,l)=>!l||j.level===l||(l==='senior'&&j.level==='lead');
+  const pass=(j,skip)=>{
+    if(skip!=='track'&&f.track&&j.track!==f.track) return false;
+    if(skip!=='level'&&!levelOk(j,f.level)) return false;
+    if(skip!=='city'&&!cityOk(j,f.city)) return false;
+    if(skip!=='source'&&f.source&&j.source!==f.source) return false;
+    if(skip!=='remote'&&f.remote&&!remoteIgnored&&j.remote!=='remote') return false;
+    if(skip!=='fresh'&&f.fresh&&j.status!=='open') return false;
+    if(f.salaryMin&&anySalary&&!salaryIgnored){ const n=parseInt(String(j.salary||'').replace(/[^\d]/g,''),10); if(!n||n<f.salaryMin) return false; }
+    if(f.q){ const words=lc(f.q).split(/\s+/).filter(w=>w.length>1); const hay=lc([j.title,j.company,j.city,j.skills.join(' '),j.snippet].join(' ')); if(!words.every(w=>hay.includes(w))) return false; }
+    return true;
+  };
+  const count=(skip,fn)=>S.jobs.filter(j=>pass(j,skip)&&(!fn||fn(j))).length;
   $('#f-q').value=f.q;
-  $('#f-track').innerHTML='<option value="">كل المسارات</option>'+tracks.map(([k,v])=>`<option value="${k}">${v}</option>`).join('');
-  $('#f-level').innerHTML='<option value="">كل المستويات</option>'+['entry','mid','senior'].map(l=>`<option value="${l}">${LV[l]}</option>`).join('');
-  $('#f-city').innerHTML='<option value="">كل المدن</option>'+cities.map(c=>`<option value="${esc(c)}">${esc(c)}</option>`).join('');
-  $('#f-source').innerHTML='<option value="">كل المصادر</option>'+sources.map(([k,v])=>`<option value="${k}">${esc(v)}</option>`).join('');
+  $('#f-track').innerHTML='<option value="">كل المسارات</option>'+tracks.map(([k,v])=>`<option value="${k}">${v} (${fmt(count('track',j=>j.track===k))})</option>`).join('');
+  $('#f-level').innerHTML='<option value="">كل المستويات</option>'+['entry','mid','senior'].map(l=>`<option value="${l}">${LV[l]} (${fmt(count('level',j=>levelOk(j,l)))})</option>`).join('');
+  $('#f-city').innerHTML='<option value="">كل المدن</option>'+cities.map(c=>`<option value="${esc(c)}">${esc(c)} (${fmt(count('city',j=>cityOk(j,c)))})</option>`).join('');
+  $('#f-source').innerHTML='<option value="">كل المصادر</option>'+sources.map(([k,v])=>`<option value="${k}">${esc(v)} (${fmt(count('source',j=>j.source===k))})</option>`).join('');
+  const chips=()=>{
+    const parts=[];
+    if(f.track) parts.push(['المسار',(tracks.find(t=>t[0]===f.track)||['',''])[1]||f.track]);
+    if(f.level) parts.push(['المستوى',LV[f.level]||f.level]);
+    if(f.city) parts.push(['المدينة',CITY_LABEL[f.city]||f.city]);
+    if(f.remote) parts.push(remoteIgnored?['عن بعد','مفيش نتايج مطابقة، معروض بدون الشرط ده']:['عن بعد','أيوه']);
+    if(f.fresh) parts.push(['حديث','٢١ يوم']);
+    if(f.salaryMin) parts.push((anySalary&&!salaryIgnored)?['راتب','فوق '+fmt(f.salaryMin)]:['راتب','مش معلن في معظم الوظايف، فمش بنفلتر بيه']);
+    const el=$('#understood');
+    el.style.display=parts.length?'flex':'none';
+    el.innerHTML=parts.map(([k,v])=>`<span class="u">${esc(k)}: <b>${esc(v)}</b></span>`).join('');
+  };
   const draw=()=>{
-    let list=applyFilters(S.jobs,f);
+    let list=S.jobs.filter(j=>pass(j));
+    if(!list.length && f.remote && !remoteIgnored){ remoteIgnored=true; list=S.jobs.filter(j=>pass(j)); }
+    if(!list.length && f.salaryMin && anySalary && !salaryIgnored){ salaryIgnored=true; list=S.jobs.filter(j=>pass(j)); }
     const useMatch=hasProfile();
     list=list.map(j=>({j,m:useMatch?profileMatch(j):null}));
     list.sort((a,b)=> useMatch? b.m.score-a.m.score : (relevance(b.j,f.q)-relevance(a.j,f.q)) || ((a.j.postedDays??999)-(b.j.postedDays??999)));
-    $('#res-count').textContent=`${fmt(list.length)} وظيفة`;
-    const sug = (f.q && list.length===0)? suggest(f.q):null;
-    $('#suggest').innerHTML = sug? `مفيش نتايج لـ«${esc(f.q)}». قصدك <a href="#" data-sug="${esc(sug)}">${esc(sug)}</a>؟`:'';
-    $('#list').innerHTML = list.length? list.map(x=>jobCard(x.j,{match:x.m})).join('') : '<div class="empty">مفيش وظايف مطابقة. جرّب تشيل فلتر أو تدوّر بكلمة أوسع.</div>';
-    const s=$('#suggest a'); if(s) s.onclick=e=>{e.preventDefault(); f.q=s.dataset.sug; $('#f-q').value=f.q; draw();};
+    const total=list.length, pages=Math.max(1,Math.ceil(total/PAGE_SIZE));
+    if(page>pages) page=pages;
+    const from=total?((page-1)*PAGE_SIZE)+1:0, to=Math.min(total,page*PAGE_SIZE);
+    $('#res-count').textContent=`${fmt(total)} وظيفة`;
+    const sug=(f.q&&total===0)?suggest(f.q):null;
+    $('#suggest').innerHTML=sug?`مفيش نتايج لـ«${esc(f.q)}». قصدك <a href="#" data-sug="${esc(sug)}">${esc(sug)}</a>؟`:'';
+    $('#list').innerHTML=list.length?list.slice(from-1,to).map(x=>jobCard(x.j,{match:x.m})).join(''):'<div class="empty">مفيش وظايف مطابقة. جرّب تشيل فلتر أو تدوّر بكلمة أوسع.</div>';
+    $('#pg-info').textContent=total?`${fmt(from)}–${fmt(to)} من ${fmt(total)}`:'مفيش نتايج';
+    const prev=$('#pg-prev'), next=$('#pg-next');
+    prev.disabled=page<=1; next.disabled=page>=pages;
+    chips();
+    const s=$('#suggest a'); if(s) s.onclick=e=>{e.preventDefault(); f.q=s.dataset.sug; $('#f-q').value=f.q; page=1; draw();};
   };
-  $('#f-q').addEventListener('input',e=>{ f.q=e.target.value; draw(); });
-  $('#f-track').addEventListener('change',e=>{ f.track=e.target.value; draw(); });
-  $('#f-level').addEventListener('change',e=>{ f.level=e.target.value; draw(); });
-  $('#f-city').addEventListener('change',e=>{ f.city=e.target.value; draw(); });
-  $('#f-source').addEventListener('change',e=>{ f.source=e.target.value; draw(); });
-  $('#f-remote').addEventListener('change',e=>{ f.remote=e.target.checked; draw(); });
-  $('#f-fresh').addEventListener('change',e=>{ f.fresh=e.target.checked; draw(); });
+  $('#pg-prev').onclick=()=>{ if(page>1){ page--; draw(); window.scrollTo({top:0,behavior:'smooth'}); } };
+  $('#pg-next').onclick=()=>{ page++; draw(); window.scrollTo({top:0,behavior:'smooth'}); };
+  $('#f-q').addEventListener('input',e=>{
+    const raw=e.target.value;
+    const nl=parseNL(raw);
+    f.track=nl.track||''; f.level=nl.level||''; f.city=nl.city||''; f.remote=!!nl.remote; f.fresh=!!nl.fresh; f.salaryMin=nl.salaryMin||0;
+    $('#f-track').value=f.track; $('#f-level').value=f.level;
+    const opts=[...$('#f-city').options].map(o=>o.value).filter(Boolean);
+    $('#f-city').value=opts.find(v=>cityOk({city:v},f.city))||'';
+    $('#f-remote').checked=f.remote; $('#f-fresh').checked=f.fresh;
+    const understood=!!(nl.track||nl.level||nl.city||nl.remote||nl.fresh||nl.salaryMin);
+    f.q = understood ? stripNL(raw) : raw;
+    page=1; draw();
+  });
+  $('#f-track').addEventListener('change',e=>{ f.track=e.target.value; page=1; draw(); });
+  $('#f-level').addEventListener('change',e=>{ f.level=e.target.value; page=1; draw(); });
+  $('#f-city').addEventListener('change',e=>{ f.city=e.target.value; page=1; draw(); });
+  $('#f-source').addEventListener('change',e=>{ f.source=e.target.value; page=1; draw(); });
+  $('#f-remote').addEventListener('change',e=>{ f.remote=e.target.checked; page=1; draw(); });
+  $('#f-fresh').addEventListener('change',e=>{ f.fresh=e.target.checked; page=1; draw(); });
   draw();
 }
 

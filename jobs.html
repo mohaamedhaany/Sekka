@@ -6,8 +6,9 @@
   <h1 class="big" style="font-size:34px;margin:0">كل الوظايف</h1>
   <p class="lede" style="font-size:15.5px;margin-top:8px">فلتر حر، من غير تسجيل. كل وظيفة بتوريك مصدرها وحالتها.</p>
   <div class="layout" style="margin-top:26px">
-    <aside class="filters">
-      <h4>بحث</h4><input id="f-q" type="text" placeholder="مثال: flutter أو Tamara">
+    <aside class="filters sticky">
+      <h4>بحث</h4><input id="f-q" type="text" placeholder="مثال: شغل باك اند ريموت في القاهرة">
+      <div class="small muted" id="nl-hint" style="margin-top:6px;line-height:1.7">اكتب عربي أو إنجليزي زي ما بتتكلم: «شغل باك اند ريموت في القاهرة فوق ١٥ ألف».</div>
       <h4>المسار</h4><select id="f-track"></select>
       <h4>المستوى</h4><select id="f-level"></select>
       <h4>المدينة</h4><select id="f-city"></select>
@@ -19,7 +20,13 @@
     <div>
       <div class="resbar"><span id="res-count">—</span><span class="small">الترتيب: الأقرب لبروفايلك، وإلا الأحدث</span></div>
       <div class="suggest" id="suggest"></div>
+      <div class="chips" id="understood" style="display:none"></div>
       <div class="jobs" id="list"></div>
+      <div class="pager" id="pager">
+        <button class="btn" id="pg-prev" type="button">السابق</button>
+        <span class="small" id="pg-info">—</span>
+        <button class="btn" id="pg-next" type="button">التالي</button>
+      </div>
     </div>
   </div>
 </main><div id="site-footer"></div><script src="assets/app.js"></script></body></html>

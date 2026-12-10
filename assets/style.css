@@ -112,3 +112,12 @@ footer .cols{display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap}
 .freshbar .fb-d{opacity:.35}
 .freshbar .fb-n{opacity:.62}
 @media(max-width:640px){.freshbar{font-size:11.5px;padding:8px 12px;gap:6px}}
+
+.filters.sticky{position:sticky;top:12px;align-self:start;max-height:calc(100vh - 24px);overflow:auto}
+.pager{display:flex;gap:12px;align-items:center;justify-content:center;margin:26px 0 10px}
+.pager .btn{min-width:110px;justify-content:center}
+.pager .btn[disabled]{opacity:.35;cursor:not-allowed}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 14px}
+.chips .u{font-size:12.5px;padding:5px 10px;border-radius:999px;background:rgba(217,163,95,.12);border:1px solid rgba(217,163,95,.3);color:var(--warm)}
+.chips .u b{font-weight:600}
+@media(max-width:860px){.filters.sticky{position:static;max-height:none}}
