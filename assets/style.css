@@ -112,6 +112,15 @@ section{padding:66px 0}
 .filters h4:first-child{margin-top:0}
 .filters label.check{display:flex;align-items:center;gap:9px;font-size:13.5px;color:var(--tx);margin-top:12px;cursor:pointer}
 .filters.sticky{position:sticky;top:14px;align-self:start;max-height:calc(100vh - 28px);overflow:auto}
+.filters summary{display:none}
+@media(max-width:980px){
+  .filters{padding:16px 18px}
+  .filters summary{display:flex;align-items:center;justify-content:space-between;cursor:pointer;list-style:none;font-size:14px;font-weight:600;color:var(--ink);padding:2px 0}
+  .filters summary::-webkit-details-marker{display:none}
+  .filters summary:after{content:'';width:9px;height:9px;border-left:1.5px solid var(--mu);border-bottom:1.5px solid var(--mu);transform:rotate(-45deg);margin-right:4px;transition:transform .2s}
+  .filters details[open] summary:after{transform:rotate(135deg)}
+  .filters details[open] summary{margin-bottom:14px}
+}
 .resbar{display:flex;justify-content:space-between;align-items:center;gap:16px;margin-bottom:16px;color:var(--mu);font-size:13.5px}
 .suggest{margin:-2px 0 16px;font-size:13.5px;color:var(--mu)}
 .suggest a{color:var(--acc)}

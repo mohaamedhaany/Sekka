@@ -183,6 +183,7 @@ function stripNL(raw){
   return t.split(/\s+/).filter(w=>w&&!FILL.has(w)).join(' ').trim();
 }
 function renderJobs(){
+  const fbox=document.getElementById('fbox'); if(fbox&&window.matchMedia('(max-width:980px)').matches) fbox.open=false;
   const params=new URLSearchParams(location.search);
   const f={q:params.get('q')||'',track:params.get('track')||'',level:'',city:'',source:'',country:'',remote:false,salaryMin:0};
   let page=1;
