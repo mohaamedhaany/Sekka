@@ -32,6 +32,11 @@ jobs:
         run: DESC_LIMIT=300 node scripts/fetch-desc.mjs
       - name: تطبيع العملات بسعر موثّق
         run: node scripts/currency.mjs
+      - name: تصنيف الوظايف (مستوى + عنوان عربي + متطلبات)
+        continue-on-error: true
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+        run: AI_LIMIT=120 node scripts/classify.mjs
       - name: بوابة النشر (وصف كامل + ٤٥ يوم)
         run: node scripts/prune.mjs
       - name: تقسيم الشاردات وإحصائيات meta
