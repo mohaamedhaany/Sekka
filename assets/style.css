@@ -87,6 +87,8 @@ section{padding:66px 0}
 .jobs{display:grid;gap:12px}
 .job{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:22px 24px;transition:border-color .18s,background .18s,transform .18s}
 .job:hover{border-color:var(--line2);background:var(--card2);transform:translateY(-1px)}
+.job[data-href]{cursor:pointer}
+.prose{white-space:pre-wrap}
 .job .top{display:flex;justify-content:space-between;gap:20px;align-items:flex-start}
 .job h3{font-size:18px;font-weight:600;color:var(--ink);letter-spacing:-.005em}
 .job h3 a:hover{color:var(--acc2)}

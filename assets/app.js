@@ -38,7 +38,7 @@ function footer(){return `<footer class="site"><div class="wrap cols">
 
 function jobCard(j,opt={}){
   const m=opt.match;
-  return `<article class="job">
+  return `<article class="job" data-href="job.html?id=${encodeURIComponent(j.id)}">
     <div class="top">
       <div style="min-width:0">
         <h3><a href="job.html?id=${encodeURIComponent(j.id)}">${esc(j.title)}</a></h3>
@@ -206,6 +206,11 @@ function stripNL(raw){
   const FILL=new Set(['شغل','وظيفة','وظايف','وظائف','جوب','job','jobs','في','من','على','عن','with','in','at','for','the','a','an','and','و']);
   return t.split(/\s+/).filter(w=>w&&!FILL.has(w)).join(' ').trim();
 }
+document.addEventListener('click',e=>{
+  const card=e.target.closest('.job[data-href]');
+  if(!card||e.target.closest('a,button')) return;
+  location.href=card.dataset.href;
+});
 function renderJobs(){
   const fbox=document.getElementById('fbox'); if(fbox&&window.matchMedia('(max-width:980px)').matches) fbox.open=false;
   const params=new URLSearchParams(location.search);
@@ -326,44 +331,75 @@ function renderPath(){
 }
 
 /* ---------- job detail ---------- */
+const shardOf=id=>{ let h=0; for(let i=0;i<id.length;i++) h=(h*31+id.charCodeAt(i))>>>0; return h%16; };
+const DESC_CACHE={};
+async function descFor(id){
+  const n=shardOf(id);
+  if(!DESC_CACHE[n]){ try{ const r=await fetch('data/desc/'+n+'.json',{cache:'force-cache'}); DESC_CACHE[n]=await r.json(); }catch(e){ DESC_CACHE[n]={}; } }
+  return DESC_CACHE[n][id]||'';
+}
 function renderJob(){
   const id=new URLSearchParams(location.search).get('id');
   const j=S.jobs.find(x=>x.id===id);
   if(!j){ $('#job-body').innerHTML='<div class="empty">الوظيفة مش موجودة في الفهرس.</div>'; return; }
   document.title=`${j.title} — ${j.company}`;
   const m=hasProfile()?profileMatch(j):null;
+  const posted=j.postedAt?new Date(j.postedAt).toLocaleDateString('ar-EG',{day:'numeric',month:'long',year:'numeric'}):'غير معلن';
+  const kindLabel=j.contract?'عقد / مؤقت':'دوام كامل';
   $('#job-body').innerHTML=`
    <div>
      <div class="panel">
        <div class="eyebrow">${esc(j.trackLabel)} · ${LV[j.level]||'—'}</div>
-       <h1 class="big" style="font-size:32px;margin-top:14px">${esc(j.title)}</h1>
-       <div class="co" style="color:var(--mu);margin-top:8px">${esc(j.company)} · ${esc(j.city)} · ${esc(j.countryLabel||'')}</div>
-       <div class="meta" style="display:flex;gap:8px;flex-wrap:wrap;margin-top:16px"><span class="chip flag">${flagImg(j)}${esc(j.countryLabel||'')}</span><span class="chip">${ago(j.postedDays)}</span>${j.remote==='remote'?'<span class="chip blue">عن بعد</span>':''}<span class="chip">${esc(j.sourceLabel)}</span></div>
-       ${j.desc?`<div class="prose" dir="auto">${esc(clean(j.desc))}</div>`:'<div class="note">الوصف الكامل موجود على صفحة الشركة. الوظيفة متجمعة من فيد رسمي، واللينك الأصلي تحت.</div>'}
+       <h1 class="big" style="font-size:30px;margin-top:14px">${esc(j.title)}</h1>
+       <div class="co" style="color:var(--mu);margin-top:10px">${esc(j.company)} · ${esc(j.city||'—')} · ${esc(j.countryLabel||'')}</div>
+       <div class="meta" style="display:flex;gap:8px;flex-wrap:wrap;margin-top:16px">
+         <span class="chip flag">${flagImg(j)}${esc(j.countryLabel||'')}</span>
+         ${ago(j.postedDays)?`<span class="chip">${ago(j.postedDays)}</span>`:''}
+         <span class="chip">${esc(kindLabel)}</span>
+         ${j.remote==='remote'?'<span class="chip blue">عن بعد</span>':'<span class="chip">من المكتب</span>'}
+         ${j.relocation?'<span class="chip warm">فرصة سفر</span>':''}
+         <span class="chip">${esc(j.sourceLabel)}</span>
+       </div>
+       <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:22px">
+         <a class="btn primary" href="${esc(j.url)}" target="_blank" rel="noopener">قدّم على المصدر الأصلي ↗</a>
+         <a class="btn" href="${esc(j.url)}" target="_blank" rel="noopener">صفحة الوظيفة عند ${esc(j.sourceLabel)}</a>
+       </div>
+       <div id="job-desc" style="margin-top:24px"><div class="small muted">بنحمّل الوصف الكامل…</div></div>
      </div>
    </div>
    <aside>
      <div class="panel">
        <div class="kv">
          <div><span class="muted">الشركة</span><b>${esc(j.company)}</b></div>
-         <div><span class="muted">المدينة</span><b>${esc(j.city||'—')}</b></div>
-         <div><span class="muted">المستوى</span><b>${LV[j.level]||'—'}</b></div>
-         <div><span class="muted">الراتب</span><b>${j.salary?esc(j.salary):'غير معلن'}</b></div>
-         <div><span class="muted">نوع الشغل</span><b>${j.remote==='remote'?'عن بعد':'من المكتب'}</b></div>
+         <div><span class="muted">البلد والمدينة</span><b>${esc(j.countryLabel||'—')} · ${esc(j.city||'—')}</b></div>
+         <div><span class="muted">طريقة الشغل</span><b>${j.remote==='remote'?'عن بعد':'من المكتب'}</b></div>
+         <div><span class="muted">نوع العقد</span><b>${esc(kindLabel)}</b></div>
+         <div><span class="muted">الخبرة</span><b>${LV[j.level]||'—'}</b></div>
+         <div><span class="muted">الراتب</span><b>${j.salary?esc(j.salary):'غير معلن في المصدر'}</b></div>
+         <div><span class="muted">تاريخ النشر</span><b>${posted}</b></div>
          <div><span class="muted">المصدر</span><b>${esc(j.sourceLabel)}</b></div>
        </div>
        ${m?`<div style="margin-top:16px"><div class="score">${m.score}<small>نسبة المطابقة لبروفايلك</small></div></div>`:''}
-       <a class="btn primary" style="width:100%;justify-content:center;margin-top:16px" href="${esc(j.url)}" target="_blank" rel="noopener">افتح الوظيفة في المصدر ↗</a>
-       <div class="small muted" style="margin-top:10px">اللينك ده بيوّدي لصفحة الوظيفة عند المصدر (الشركة أو Jooble).</div>
      </div>
      <div class="panel" style="margin-top:14px">
-       <div class="small muted">المهارات اللي اتقرأت من الوظيفة</div>
+       <div class="small muted">مهارات اتقرأت من نص الوظيفة</div>
        <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:10px">${j.skills.map(s=>`<span class="chip warm">${esc(s)}</span>`).join('')||'<span class="muted small">مفيش مهارات واضحة في نص الوظيفة.</span>'}</div>
      </div>
    </aside>`;
+  const rest=$('#job-body').innerHTML;
+  const idx=rest.indexOf('</aside>');
+  if(idx>0) $('#job-body').innerHTML=rest;
+  descFor(j.id).then(txt=>{
+    const box=document.getElementById('job-desc'); if(!box) return;
+    const t=(txt||'').trim();
+    if(t.length>80){
+      box.innerHTML=`<div class="small muted" style="margin-bottom:10px">الوصف والمتطلبات زي ما المصدر كتبها</div><div class="prose" dir="auto">${esc(t)}</div>`;
+    } else {
+      box.innerHTML=`<div class="note">المصدر بعت وصف مختصر للوظيفة دي. التفاصيل والمتطلبات الكاملة على صفحة المصدر — الزرار فوق بيوّدك عليها مباشرة.</div>`;
+    }
+  });
 }
 
-/* ---------- sources ---------- */
 function renderSources(){
   const by={}; for(const j of S.jobs){ by[j.source]=by[j.source]||{n:0,eg:0,gulf:0}; by[j.source].n++; j.countryCode==='EG'?by[j.source].eg++:by[j.source].gulf++; }
   const rows=Object.entries(by).sort((a,b)=>b[1].n-a[1].n).map(([k,v])=>`<tr><td>${esc(SRC[k]||k)}</td><td>${fmt(v.n)}</td><td>${fmt(v.eg)}</td><td>${fmt(v.gulf)}</td></tr>`).join('');
