@@ -1,20 +1,26 @@
-// قطع صريح: أي وظيفة أقدم من 45 يوم بتتشال من الفهرس نهائياً، والعدد بيتسجل في data/status.json.
+// بوابة النشر: مفيش وظيفة تت نشر من غير وصف كامل (٦٠٠ حرف+) ومفيش حاجة أقدم من ٤٥ يوم.
+// اللي بيتشال بيدخل data/pending.json عشان نحاول نجيب وصفه في التشغيل الجاي، ويرجع للفهرس لو بقى كامل.
 import fs from 'node:fs';
-const DATA='data/jobs.json', STATUS='data/status.json';
-const MAX=Number(process.env.MAX_AGE_DAYS||45);
+const DATA='data/jobs.json', PENDING='data/pending.json', STATUS='data/status.json';
+const MAX=Number(process.env.MAX_AGE_DAYS||45), MIN=Number(process.env.MIN_DESC||600);
 const jobs=JSON.parse(fs.readFileSync(DATA,'utf8'));
-const keep=[], dropped={}, bySrc={};
+let pending=[]; try{ pending=JSON.parse(fs.readFileSync(PENDING,'utf8')); }catch{}
+const byId=new Map(pending.map(j=>[j.id,j]));
+const keep=[]; const bySrc={}, thinBy={};
+let droppedOld=0, droppedThin=0;
 for(const j of jobs){
   const d=j.postedDays;
-  if(d!==null&&d!==undefined&&d>MAX){ dropped[j.source]=(dropped[j.source]||0)+1; continue; }
-  keep.push(j);
+  if(d!==null&&d!==undefined&&d>MAX){ droppedOld++; bySrc[j.source]=(bySrc[j.source]||0)+1; byId.delete(j.id); continue; }
+  if(!((j.descLen||0)>=MIN)){ droppedThin++; thinBy[j.source]=(thinBy[j.source]||0)+1; byId.set(j.id,j); continue; }
+  byId.delete(j.id); keep.push(j);
 }
+// الوظايف اللي في الانتظار وبقت قديمة تتشال
+const pend=[...byId.values()].filter(j=>!(j.postedDays>MAX));
 fs.writeFileSync(DATA,JSON.stringify(keep));
-let st={updatedAt:null,events:[],requests:{}};
-try{ st=JSON.parse(fs.readFileSync(STATUS,'utf8')); }catch{}
-st.drops=st.drops||{};
+fs.writeFileSync(PENDING,JSON.stringify(pend.slice(0,8000)));
+let st={updatedAt:null,events:[],requests:{}}; try{ st=JSON.parse(fs.readFileSync(STATUS,'utf8')); }catch{}
 const day=new Date().toISOString().slice(0,10);
-st.drops[day]={maxAgeDays:MAX,age:Object.values(dropped).reduce((a,b)=>a+b,0),bySource:dropped,before:jobs.length,after:keep.length};
+st.gate={date:day,minDesc:MIN,maxAgeDays:MAX,published:keep.length,droppedOld,droppedThin,pending:pend.length,droppedOldBySource:bySrc,droppedThinBySource:thinBy};
 st.updatedAt=new Date().toISOString();
 fs.writeFileSync(STATUS,JSON.stringify(st));
-console.log(JSON.stringify({maxAgeDays:MAX,before:jobs.length,after:keep.length,dropped:st.drops[day].age,bySource:dropped}));
+console.log(JSON.stringify({published:keep.length,droppedOld,droppedThin,pending:pend.length,thinBy}));

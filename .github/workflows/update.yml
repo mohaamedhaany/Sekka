@@ -28,7 +28,11 @@ jobs:
         run: node scripts/refresh-jooble.mjs
       - name: وظايف مصر والخليج من Workable
         run: node scripts/refresh-workable.mjs
-      - name: قطع الوظايف الأقدم من ٤٥ يوم
+      - name: جلب الوصف الكامل للناقص
+        run: DESC_LIMIT=300 node scripts/fetch-desc.mjs
+      - name: تطبيع العملات بسعر موثّق
+        run: node scripts/currency.mjs
+      - name: بوابة النشر (وصف كامل + ٤٥ يوم)
         run: node scripts/prune.mjs
       - name: تقسيم الشاردات وإحصائيات meta
         run: node scripts/gen-list.mjs

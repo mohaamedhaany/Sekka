@@ -5,7 +5,10 @@ const DATA='data/jobs.json', DESC_DIR='data/desc';
 const LIMIT=Number(process.env.DESC_LIMIT||300);
 const UA={'user-agent':'sekka-index/1.0'};
 const GULF=['SA','AE','QA','KW','BH','OM'];
-const jobs=JSON.parse(fs.readFileSync(DATA,'utf8'));
+let jobs=JSON.parse(fs.readFileSync(DATA,'utf8'));
+let pending=[]; try{ pending=JSON.parse(fs.readFileSync('data/pending.json','utf8')); }catch{}
+const inIndex=new Set(jobs.map(j=>j.id));
+jobs=jobs.concat(pending.filter(j=>!inIndex.has(j.id)));
 fs.mkdirSync(DESC_DIR,{recursive:true});
 const shards={};
 const shardOf=id=>{ let h=0; for(let i=0;i<id.length;i++) h=(h*31+id.charCodeAt(i))>>>0; return h%16; };
@@ -24,20 +27,46 @@ const get=async(u)=>{ const r=await fetch(u,{headers:UA}); if(!r.ok) throw new E
 let filled=0; const report={};
 
 // ---- bulk feeds (one request fills many jobs) ----
+const norm=u=>String(u||'').split('?')[0].replace(/\/$/,'').toLowerCase();
+const needSet=src=>new Set((bySrc[src]||[]).map(j=>norm(j.url)));
 async function bulkArbeitnow(){
-  const d=await get('https://www.arbeitnow.com/api/job-board-api');
-  let n=0; for(const x of (d.data||[])){ const id='arbeitnow-'+x.slug; if(bySrc.arbeitnow&&bySrc.arbeitnow.some(j=>j.id===id)) n+=save(id,clean(x.description)); }
+  const mine=needSet('arbeitnow'); let n=0;
+  for(let page=1;page<=10;page++){
+    let d; try{ d=await get(`https://www.arbeitnow.com/api/job-board-api?page=${page}`); }catch{ break; }
+    const arr=d.data||[]; if(!arr.length) break;
+    for(const x of arr){ const u=norm(x.url); const hit=(bySrc.arbeitnow||[]).find(j=>norm(j.url)===u); if(hit) n+=save(hit.id,clean(x.description)); }
+    if(arr.length<100) break;
+  }
   report.arbeitnow=n; filled+=n;
 }
 async function bulkRemoteOK(){
-  const d=await get('https://remoteok.com/api');
-  let n=0; for(const x of d){ if(!x||!x.id) continue; const id='remoteok-'+x.id; if(bySrc.remoteok&&bySrc.remoteok.some(j=>j.id===id)) n+=save(id,clean(x.description)); }
+  let n=0; try{
+    const d=await get('https://remoteok.com/api');
+    for(const x of d){ if(!x||!x.id) continue; const hit=(bySrc.remoteok||[]).find(j=>norm(j.url).includes(String(x.id))); if(hit) n+=save(hit.id,clean(x.description)); }
+  }catch(e){ report.remoteok_err=String(e.message||e); }
   report.remoteok=n; filled+=n;
 }
 async function bulkJobicy(){
-  const d=await get('https://jobicy.com/api/v2/remote-jobs?count=50');
-  let n=0; for(const x of (d.jobs||[])){ const id='jobicy-'+x.id; if(bySrc.jobicy&&bySrc.jobicy.some(j=>j.id===id)) n+=save(id,clean(x.jobDescription)); }
+  let n=0;
+  for(const count of [50,100]){
+    try{
+      const d=await get(`https://jobicy.com/api/v2/remote-jobs?count=${count}`);
+      for(const x of (d.jobs||[])){ const hit=(bySrc.jobicy||[]).find(j=>norm(j.url).includes(String(x.id))); if(hit) n+=save(hit.id,clean(x.jobDescription)); }
+      if(n) break;
+    }catch(e){ report.jobicy_err=String(e.message||e); }
+  }
   report.jobicy=n; filled+=n;
+}
+async function bulkHimalayas(){
+  const mine=new Map((bySrc.himalayas||[]).map(j=>[norm(j.url),j])); let n=0;
+  for(let offset=0;offset<2000;offset+=100){
+    let d; try{ d=await get(`https://himalayas.app/jobs/api?limit=100&offset=${offset}`); }catch(e){ report.himalayas_err=String(e.message||e); break; }
+    const arr=d.jobs||[]; if(!arr.length) break;
+    for(const x of arr){ const hit=mine.get(norm(x.guid))||mine.get(norm(x.applicationLink)); if(hit) n+=save(hit.id,clean(x.description)); }
+    if(!d.nextCursor&&arr.length<100) break;
+    if(offset>=((d.totalCount||2000))) break;
+  }
+  report.himalayas=n; filled+=n;
 }
 // ---- per-job APIs ----
 async function oneSmartRecruiters(j){
@@ -71,7 +100,7 @@ async function oneWorkable(j){
 const HANDLERS={smartrecruiters:oneSmartRecruiters,greenhouse:oneGreenhouse,lever:oneLever,workable:oneWorkable};
 
 let budget=LIMIT;
-for(const [src,fn] of [['arbeitnow',bulkArbeitnow],['remoteok',bulkRemoteOK],['jobicy',bulkJobicy]]){
+for(const [src,fn] of [['arbeitnow',bulkArbeitnow],['remoteok',bulkRemoteOK],['jobicy',bulkJobicy],['himalayas',bulkHimalayas]]){
   if(!bySrc[src]||!bySrc[src].length) continue;
   try{ await fn(); }catch(e){ report[src+'_err']=String(e.message).slice(0,60); }
 }
@@ -87,8 +116,11 @@ for(const n of Object.keys(shards)) fs.writeFileSync(`${DESC_DIR}/${n}.json`,JSO
 // حدّث hasDesc/descLen في jobs.json
 const lens={};
 for(const n of Object.keys(shards)) for(const [id,t] of Object.entries(shards[n])) lens[id]=t.length;
-for(const j of jobs){ const L=lens[j.id]||0; j.hasDesc=L>250; j.descLen=L; }
-fs.writeFileSync(DATA,JSON.stringify(jobs));
+for(const j of jobs){ const L=lens[j.id]||0; j.hasDesc=L>=600; j.descLen=L; }
+const rich=jobs.filter(j=>inIndex.has(j.id)||((j.descLen||0)>=600&&!(j.postedDays>45)));
+const stillPending=jobs.filter(j=>!inIndex.has(j.id)&&!((j.descLen||0)>=600&&!(j.postedDays>45)));
+fs.writeFileSync(DATA,JSON.stringify(rich));
+try{ fs.writeFileSync('data/pending.json',JSON.stringify(stillPending)); }catch{}
 const withDesc=jobs.filter(j=>j.hasDesc).length;
 const missing={}; for(const j of jobs) if(!j.hasDesc) missing[j.source]=(missing[j.source]||0)+1;
 console.log(JSON.stringify({filled,withDesc,total:jobs.length,missing,report}));
