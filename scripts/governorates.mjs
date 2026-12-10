@@ -3,11 +3,11 @@
 import fs from 'node:fs';
 
 const GOV = [
-  ['cairo','القاهرة',['cairo','new cairo','nasr city','maadi','heliopolis','zamalek','downtown','kattameya','one kattameya','fifth settlement','tagamoa','sheraton','mokattam','rehab','shorouk','ain shams','abbasia','shubra','helwan','nozha','cairo governorate','cairo office','cairo. egypt','maadi as sarayat al gharbeyah']],
-  ['giza','الجيزة',['giza','new giza','6th of october','6th of october city','october gardens','sheikh zayed','el sheikh zayed city','sheikh zayed city','haram','faisal','dokki','mohandeseen','smart village','abourawash','imbaba','hadayek al ahram']],
+  ['cairo','القاهرة',['cairo','new cairo','nasr city','maadi','heliopolis','zamalek','downtown','kattameya','one kattameya','fifth settlement','tagamoa','sheraton','mokattam','rehab','shorouk','ain shams','abbasia','shubra','helwan','nozha','cairo governorate','cairo office','cairo. egypt','maadi as sarayat al gharbeyah','new cairo city','new cairo city, cairo governorate, egypt','new cairo 3','misr elgdida','cario','el nozha','el zamalek','zahraa nasr city']],
+  ['giza','الجيزة',['giza','new giza','6th of october','6th of october city','october gardens','sheikh zayed','el sheikh zayed city','sheikh zayed city','haram','faisal','dokki','mohandeseen','smart village','abourawash','imbaba','hadayek al ahram','mohandessin','al dokki','elsheikh zayed','abou rawash']],
   ['alexandria','الإسكندرية',['alexandria','smouha','sidi gaber','borg el arab','amreya','agami','montazah']],
   ['qalyubia','القليوبية',['banha','benha','shubra el kheima','qalyub','obour','al obour city','khanka','qaha','tokh']],
-  ['dakahlia','الدقهلية',['mansoura','el mansoura','mit ghamr','talkha','belqas','dekernes','aga']],
+  ['dakahlia','الدقهلية',['mansoura','el mansoura','mit ghamr','talkha','belqas','dekernes','aga','gamasa']],
   ['sharqia','الشرقية',['zagazig','10th of ramadan','tenth of ramadan','10th of ramadan city','belbeis','minya al qamh','abu kabir','fakuos','hehia']],
   ['gharbia','الغربية',['tanta','mahalla','el mahalla el kubra','kafr el zayat','samannoud','zefta','bassion']],
   ['monufia','المنوفية',['shebin el kom','menouf','ashmoun','quwaysna','sadat city','el sadat city','bagour','tala']],
@@ -23,7 +23,7 @@ const GOV = [
   ['beni-suef','بني سويف',['beni suef','beni sweif','wasta','nasser']],
   ['minya','المنيا',['minya','el minya','mallawi','samalout','beni mazar','maghagha']],
   ['asyut','أسيوط',['asyut','assiut','asuit','abnoub','dairut','manfalut']],
-  ['sohag','سوهاج',['sohag','sahawag','tahta','girga','akhmim']],
+  ['sohag','سوهاج',['sohag','sahawag','tahta','girga','akhmim','sohag al gadida city']],
   ['qena','قنا',['qena','qina','nag hammadi','qift']],
   ['luxor','الأقصر',['luxor','armant','esna']],
   ['aswan','أسوان',['aswan','kom ombo','edfu','abu simbel']],
