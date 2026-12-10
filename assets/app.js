@@ -32,7 +32,7 @@ const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&g
 const fmt=n=>new Intl.NumberFormat('en-US').format(n);
 function ago(d){ if(d===null||d===undefined) return ''; if(d<=0) return 'النهاردة'; if(d===1) return 'منذ يوم'; if(d<7) return `منذ ${d} أيام`; if(d<30) return `منذ ${Math.round(d/7)} أسابيع`; return `منذ ${Math.round(d/30)} شهر`; }
 function header(active){
-  const items=[['index.html','الرئيسية','home'],['jobs.html','الوظايف','jobs'],['fahemni.html','فاهمني','fahemni'],['paths.html','المسارات','paths'],['sources.html','المصادر','sources']];
+  const items=[['index.html','الرئيسية','home'],['jobs.html','الوظايف','jobs'],['fahemni.html','فاهمني','fahemni'],['paths.html','المسارات','paths']];
   return `<header class="site"><div class="wrap nav">
     <a class="brand" href="index.html"><span class="dot"></span>سِكّة</a>
     ${items.map(([h,t,k])=>`<a class="link ${k==='jobs'||k==='sources'?'hide-m':''}" style="${active===k?'color:var(--ink)':''}" href="${h}">${t}</a>`).join('')}
@@ -124,7 +124,7 @@ async function boot(){
   const page=document.body.dataset.page;
   const h=document.getElementById('site-header'); if(h) h.innerHTML=header(page);
   const f=document.getElementById('site-footer'); if(f) f.innerHTML=footer();
-  const paint=()=>{ if(page==='home'){ renderHome(); renderTreasure(); renderChannelStrip(); } else if(page==='jobs') renderJobs(); else if(page==='paths') renderPaths(); else if(page==='path') renderPath(); else if(page==='job') renderJob(); else if(page==='sources') renderSources(); else if(page==='gov') renderGov(); else if(page==='govindex') renderGovIndex(); else if(page==='plans') renderPlans(); };
+  const paint=()=>{ if(page==='home'){ renderHome(); renderTreasure(); renderChannelStrip(); } else if(page==='jobs') renderJobs(); else if(page==='paths') renderPaths(); else if(page==='path') renderPath(); else if(page==='job') renderJob(); else if(page==='gov') renderGov(); else if(page==='govindex') renderGovIndex(); else if(page==='plans') renderPlans(); };
   const shard=async n=>{ try{ const r=await fetch('data/list-'+n+'.json'); return await r.json(); }catch(e){ return null; } };
   if(page==='gov'){
     try{ const pr=await fetch('data/paths.json'); S.paths=await pr.json(); }catch(e){}
@@ -662,33 +662,6 @@ function renderJob(){
       box.innerHTML=`<div class="note">المصدر بعت وصف مختصر للوظيفة دي. التفاصيل والمتطلبات الكاملة على صفحة المصدر — الزرار فوق بيوّدك عليها مباشرة.</div>`;
     }
   });
-}
-
-function renderLimits(){
-  const box=$('#limits-box'); if(!box) return;
-  fetch('data/meta.json',{cache:'no-cache'}).then(r=>r.json()).then(m=>{
-    const L=m.limits&&m.limits.sources; if(!L||!Object.keys(L).length){ box.hidden=true; return; }
-    const name={jooble:'Jooble',workable:'Workable',gemini:'Gemini'};
-    const rows=Object.entries(L).sort((a,b)=>b[1].requests-a[1].requests).map(([k,v])=>{
-      const last=v.lastLimitAt?new Date(v.lastLimitAt).toLocaleString('ar-EG',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit',timeZone:'Africa/Cairo'}):'—';
-      return '<tr><td>'+esc(name[k]||k)+'</td><td>'+fmt(v.requests)+'</td><td>'+fmt(v.limits)+'</td><td>'+esc(last)+'</td></tr>';
-    }).join('');
-    const hit=Object.entries(L).filter(([,v])=>v.limits>0);
-    box.hidden=false;
-    box.innerHTML=(hit.length?'<div class="limitwarn">وصلنا حد '+hit.map(([k])=>esc(name[k]||k)).join(' و ')+' في آخر ٧ أيام — البيانات بتتحدث عادي بس ممكن توصل متأخرة شوية.</div>':'')
-      +'<div class="small muted">طلبات المزوّدين في آخر ٧ أيام (بنعدّها عشان نعرف قبل ما أي حد يقف):</div>'
-      +'<table class="src" style="margin-top:10px"><thead><tr><th>المزوّد</th><th>طلبات</th><th>تجاوز الحد</th><th>آخر مرة</th></tr></thead><tbody>'+rows+'</tbody></table>';
-  }).catch(()=>{ box.hidden=true; });
-}
-
-function renderSources(){
-  const by={}; for(const j of S.jobs){ by[j.source]=by[j.source]||{n:0,eg:0,gulf:0}; by[j.source].n++; j.countryCode==='EG'?by[j.source].eg++:by[j.source].gulf++; }
-  const rows=Object.entries(by).sort((a,b)=>b[1].n-a[1].n).map(([k,v])=>`<tr><td>${esc(SRC[k]||k)}</td><td>${fmt(v.n)}</td><td>${fmt(v.eg)}</td><td>${fmt(v.gulf)}</td></tr>`).join('');
-  $('#src-table').innerHTML=rows;
-  $('#src-total').textContent=fmt(S.jobs.length);
-  renderLimits();
-  const comps=Object.entries(S.jobs.reduce((a,j)=>{a[j.company]=(a[j.company]||0)+1;return a;},{})).sort((a,b)=>b[1]-a[1]);
-  $('#companies').innerHTML=comps.map(([c,n])=>`<span class="chip">${esc(c)} · ${n}</span>`).join('');
 }
 
 /* ---------- next-update countdown ---------- */

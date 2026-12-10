@@ -1,7 +1,7 @@
 // Real directories for extension-less routes so /jobs/ etc. return 200 (no 404 redirect).
 import fs from 'node:fs';
 const routes=[
-  ['jobs.html','jobs','../'],['plans.html','plans','../'],['sources.html','sources','../'],
+  ['jobs.html','jobs','../'],['plans.html','plans','../'],
   ['paths.html','paths','../'],['governorates.html','governorates','../'],['fahemni.html','fahemni','../'],
   ['index.html','home','../']
 ];
