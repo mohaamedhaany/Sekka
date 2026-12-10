@@ -619,7 +619,7 @@ function renderJob(){
        </div>
        <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:22px">
          <a class="btn primary" href="${esc(j.url)}" target="_blank" rel="noopener">قدّم على المصدر الأصلي ↖</a>
-         <a class="btn" href="${esc(j.url)}" target="_blank" rel="noopener">صفحة الوظيفة عند ${esc(j.sourceLabel)}</a>
+         <a class="btn" href="${esc(j.url)}" target="_blank" rel="noopener">صفحة الوظيفة الأصلية</a>
        </div>
        <div class="sumbox" id="job-sum">
          <button class="btn" id="sum-btn" type="button">فهمني الوظيفة</button>
@@ -638,7 +638,6 @@ function renderJob(){
          <div><span class="muted">الخبرة</span><b>${LV[j.level]||'—'}</b></div>
          <div><span class="muted">الراتب</span><b>${salaryText(j)}</b></div>
          <div><span class="muted">تاريخ النشر</span><b>${posted}</b></div>
-         <div><span class="muted">المصدر</span><b>${esc(j.sourceLabel)}</b></div>
        </div>
        ${m?`<div style="margin-top:16px"><div class="score">${m.score}<small>نسبة المطابقة لبروفايلك</small></div></div>`:''}
      </div>
