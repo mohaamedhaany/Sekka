@@ -3,6 +3,10 @@ const LVO={entry:0,mid:1,senior:2,lead:2};
 const SRC={greenhouse:'Greenhouse',lever:'Lever',workable:'Workable',ashby:'Ashby',smartrecruiters:'SmartRecruiters',amazon:'Amazon Jobs',jooble:'Jooble'};
 const S={jobs:[],paths:null,profile:JSON.parse(localStorage.getItem('sekka.profile')||'null')||{track:'',level:'',skills:[],city:'',remote:false}};
 const $=(s,r=document)=>r.querySelector(s), $$=(s,r=document)=>[...r.querySelectorAll(s)];
+function clean(s){ let t=String(s??'');
+  t=t.replace(/&nbsp;/gi,' ').replace(/&amp;/gi,'&').replace(/&lt;/gi,'<').replace(/&gt;/gi,'>').replace(/&quot;/gi,'"').replace(/&#0?39;|&#x27;|&apos;/gi,"'").replace(/&#(\d+);/g,(m,d)=>String.fromCharCode(+d)).replace(/&[a-zA-Z]+;/g,' ');
+  t=t.replace(/<[^>]*>/g,' ');
+  return t.replace(/\s+/g,' ').replace(/^[.\u2026\-\s]+/,'').replace(/[\s.\u2026]+$/,'').trim(); }
 const flagImg=j=>j.countryCode?`<img class="fl" src="https://flagcdn.com/w20/${String(j.countryCode).toLowerCase()}.png" alt="" loading="lazy" width="18" height="13">`:' ';
 const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const fmt=n=>new Intl.NumberFormat('en-US').format(n);
@@ -40,6 +44,7 @@ function jobCard(j,opt={}){
         <span class="src">${esc(SRC[j.source]||j.source)}</span>
       </div>
     </div>
+    ${j.snippet?`<p class="snip" dir="auto">${esc(clean(j.snippet))}</p>`:''}
     <div class="foot">
       <div class="reasons">${(m&&m.reasons||[]).map(r=>`<span class="chip green">${esc(r)}</span>`).join('')}</div>
       <div style="display:flex;gap:16px;align-items:center">
@@ -114,6 +119,9 @@ function renderHome(){
   if($('#stat-gulf')) $('#stat-gulf').textContent=fmt(gulf);
   $('#stat-src').textContent=fmt(srcs);
   const latest=S.jobs.slice().sort((a,b)=>(a.postedDays??999)-(b.postedDays??999)).slice(0,6);
+  const hq=$('#hero-q');
+  if(hq&&!hq.dataset.bound){ hq.dataset.bound='1';
+    hq.addEventListener('keydown',e=>{ if(e.key==='Enter'&&hq.value.trim()) location.href='jobs.html?q='+encodeURIComponent(hq.value.trim()); }); }
   $('#latest').innerHTML=latest.map(j=>jobCard(j)).join('');
   if(S.paths) $('#tracks-preview').innerHTML=S.paths.tracks.slice(0,4).map(t=>trackCard(t)).join('');
   const topSkills=Object.entries(S.jobs.flatMap(j=>j.skills).reduce((a,s)=>{a[s]=(a[s]||0)+1;return a;},{})).sort((a,b)=>b[1]-a[1]).slice(0,14).map(x=>x[0]);
@@ -308,7 +316,7 @@ function renderJob(){
        <h1 class="big" style="font-size:32px;margin-top:14px">${esc(j.title)}</h1>
        <div class="co" style="color:var(--mu);margin-top:8px">${esc(j.company)} · ${esc(j.city)} · ${esc(j.countryLabel||'')}</div>
        <div class="meta" style="display:flex;gap:8px;flex-wrap:wrap;margin-top:16px"><span class="chip flag">${flagImg(j)}${esc(j.countryLabel||'')}</span><span class="chip">${ago(j.postedDays)}</span>${j.remote==='remote'?'<span class="chip blue">عن بعد</span>':''}<span class="chip">${esc(j.sourceLabel)}</span></div>
-       ${j.desc?`<div class="prose">${esc(j.desc)}</div>`:'<div class="note">الوصف الكامل موجود على صفحة الشركة. الوظيفة متجمعة من فيد رسمي، واللينك الأصلي تحت.</div>'}
+       ${j.desc?`<div class="prose" dir="auto">${esc(clean(j.desc))}</div>`:'<div class="note">الوصف الكامل موجود على صفحة الشركة. الوظيفة متجمعة من فيد رسمي، واللينك الأصلي تحت.</div>'}
      </div>
    </div>
    <aside>

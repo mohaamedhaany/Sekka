@@ -168,7 +168,8 @@ section{padding:66px 0}
 .kv{display:grid;gap:12px;font-size:13.5px}
 .kv div{display:flex;justify-content:space-between;gap:12px;border-bottom:1px solid var(--line);padding-bottom:10px}
 .kv b{color:var(--ink);font-weight:500}
-.prose{white-space:pre-wrap;color:var(--tx);font-size:15px;line-height:1.9;margin-top:16px}
+.prose{white-space:pre-wrap;color:var(--tx);font-size:15px;line-height:1.9;margin-top:16px;unicode-bidi:plaintext;text-align:start}
+.snip{color:var(--mu);font-size:13.5px;line-height:1.7;margin:14px 0 0;unicode-bidi:plaintext;text-align:start;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 
 /* sources */
 table.src{width:100%;border-collapse:collapse;font-size:14px}

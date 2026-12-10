@@ -36,6 +36,9 @@ const QUERIES=[]; for(const kw of KEYWORDS) for(const page of ['1','2']) QUERIES
 function cairoParts(d){ const p=new Intl.DateTimeFormat('en-GB',{timeZone:'Africa/Cairo',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',second:'2-digit',hour12:false}).formatToParts(d); const g=t=>+p.find(x=>x.type===t).value; return {y:g('year'),m:g('month'),d:g('day'),h:g('hour'),mi:g('minute'),s:g('second')}; }
 function wallToUtc(w){ const target=Date.UTC(w.y,w.m-1,w.d,w.h,w.mi||0,0); let T=target; for(let i=0;i<3;i++){ const c=cairoParts(new Date(T)); T+=target-Date.UTC(c.y,c.m-1,c.d,c.h,c.mi,c.s); } return T; }
 function nextSlot(now,slots){ const c=cairoParts(new Date(now)); for(let k=0;k<4;k++){ const d=new Date(Date.UTC(c.y,c.m-1,c.d+k)); const dd={y:d.getUTCFullYear(),m:d.getUTCMonth()+1,d:d.getUTCDate()}; for(const [h,mi] of slots){ const T=wallToUtc({...dd,h,mi}); if(T>now+2000) return T; } } return now+3600000; }
+function stripHtml(s){ let t=String(s||'');
+  t=t.replace(/&nbsp;/gi,' ').replace(/&amp;/gi,'&').replace(/&lt;/gi,'<').replace(/&gt;/gi,'>').replace(/&quot;/gi,'"').replace(/&#0?39;|&#x27;|&apos;/gi,"'").replace(/&#(\d+);/g,(m,d)=>String.fromCharCode(+d)).replace(/&[a-zA-Z]+;/g,' ');
+  t=t.replace(/<[^>]*>/g,' '); return t.replace(/\s+/g,' ').trim(); }
 const jobs=JSON.parse(fs.readFileSync(DATA,'utf8'));
 const byId=new Map(jobs.map(j=>[j.id,j]));
 let added=0, updated=0, reqs=0, cursor=0;
@@ -62,7 +65,7 @@ for(let i=0;i<BUDGET;i++){
       status:days===null?'unknown':days<=21?'open':'old', url:x.link, tags:[x.source].filter(Boolean),
       track:trackOf(title+' '+(x.snippet||'')), skills:skillsOf(title+' '+(x.snippet||'')),
       salary:(x.salary&&String(x.salary).trim())?String(x.salary).trim():null,
-      snippet:(x.snippet||'').replace(/\s+/g,' ').slice(0,200), desc:(x.snippet||'').slice(0,2000), sourceSite:x.source||null};
+      snippet:stripHtml(x.snippet||'').slice(0,200), desc:stripHtml(x.snippet||'').slice(0,2000), sourceSite:x.source||null};
     rec.trackLabel=TAR[rec.track]||TAR.other;
     if(byId.has(rec.id)){ byId.set(rec.id,rec); updated++; } else { byId.set(rec.id,rec); added++; }
   }
