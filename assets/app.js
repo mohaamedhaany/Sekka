@@ -56,6 +56,7 @@ function jobCard(j,opt={}){
   return `<article class="job" data-href="job.html?id=${encodeURIComponent(j.id)}">
     <div class="top">
       <div style="min-width:0">
+        ${j.arTitle?`<div class="jobAr">${esc(j.arTitle)}</div>`:''}
         <h3><a href="job.html?id=${encodeURIComponent(j.id)}">${esc(j.title)}</a></h3>
         <div class="co">${esc(j.company)} · ${esc(j.city||'—')} · ${LV[j.level]||'—'}</div>
         <div class="meta">
@@ -607,6 +608,7 @@ function renderJob(){
      <div class="panel">
        <div class="eyebrow">${esc(j.trackLabel)} · ${LV[j.level]||'—'}</div>
        <h1 class="big" style="font-size:30px;margin-top:14px">${esc(j.title)}</h1>
+       ${j.arTitle?`<div class="jobAr" style="font-size:17px;margin-top:6px">${esc(j.arTitle)}</div>`:''}
        <div class="co" style="color:var(--mu);margin-top:10px">${esc(j.company)} · ${esc(j.city||'—')} · ${esc(j.countryLabel||'')}</div>
        ${jobChannelBlock()}
        <div class="meta" style="display:flex;gap:8px;flex-wrap:wrap;margin-top:16px">
