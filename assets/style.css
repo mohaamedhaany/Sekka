@@ -530,3 +530,5 @@ main,footer.site{position:relative;z-index:1}
 .chip.fresh{color:#0f1113;background:var(--acc2);border-color:var(--acc2);font-weight:600}
 .jobAr{font-size:14px;color:var(--mu);margin-bottom:4px;letter-spacing:0}
 .jobAr+.t,.jobAr+h3{margin-top:2px}
+.jobReqs{margin:0;padding-inline-start:18px;display:grid;gap:6px}
+.jobReqs li{color:var(--ink);font-size:15px;line-height:1.7}

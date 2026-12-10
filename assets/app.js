@@ -627,6 +627,7 @@ function renderJob(){
          <button class="btn" id="sum-btn" type="button">فهمني الوظيفة</button>
          <div class="small muted" style="margin-top:9px">ملخص قصير بالعامية المصرية من نص الوظيفة نفسه — من غير أي حاجة مش مكتوبة فيه.</div>
        </div>
+       ${(j.reqs&&j.reqs.length)?`<div class="panel" style="margin-top:18px"><div class="small muted" style="margin-bottom:8px">أهم المتطلبات</div><ul class="jobReqs">${j.reqs.map(r=>`<li>${esc(r)}</li>`).join('')}</ul></div>`:''}
        <div id="job-desc" style="margin-top:24px"><div class="small muted">بنحمّل الوصف الكامل…</div></div>
      </div>
    </div>
