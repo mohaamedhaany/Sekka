@@ -2,9 +2,9 @@
 (function () {
   'use strict';
   var NL = window.SekkaNL;
-  // رابط الـCloudflare Worker بتاع Gemini — سيبه فاضي لحد ما محمد يقرر ينشره.
+  // رابط الـCloudflare Worker بتاع Gemini (منشور على حساب محمد). سيبه فاضي لو الـWorker اتوقف.
   // لما يتحط، الصفحة بتستخدمه بس لما الفهم المحلي يفشل (مش في كل بحث).
-  var AI_URL = '';
+  var AI_URL = 'https://sekka-fahemni.sekka-jobs.workers.dev';
 
   var LV_AR = { entry: 'مبتدئ', mid: 'متوسط', senior: 'خبير', lead: 'خبير' };
   var KIND_AR = { full: 'دوام كامل', part: 'دوام جزئي', contract: 'عقد / مؤقت', intern: 'تدريب', other: 'غير محدد' };

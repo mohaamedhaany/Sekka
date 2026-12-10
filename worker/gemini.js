@@ -6,7 +6,7 @@
 const TRACKS = ['software', 'data', 'design', 'marketing', 'sales', 'finance', 'hr', 'operations', 'engineering', 'support', 'product', 'risk', 'other'];
 const LEVELS = ['entry', 'mid', 'senior'];
 const KINDS = ['full', 'part', 'contract', 'intern'];
-const REMOTES = ['remote', 'hybrid', 'onsite'];
+const REMOTES = ['remote', 'onsite'];
 const COUNTRIES = ['EG', 'SA', 'AE', 'QA', 'KW', 'BH', 'OM', 'JO'];
 const CITIES = ['cairo', 'giza', 'october', 'alex', 'mansoura', 'tanta', 'suez', 'portsaid', 'ismailia', 'asyut', 'minya', 'sohag', 'luxor', 'aswan', 'hurghada', 'sharm', 'northcoast', 'damietta', 'zagazig', 'benisuef', 'fayoum', 'ramadan10', 'sadat', 'riyadh', 'jeddah', 'dammam', 'makkah', 'madinah', 'neom', 'dubai', 'abudhabi', 'sharjah', 'doha', 'kuwait', 'manama', 'muscat', 'amman', 'berlin', 'london', 'amsterdam', 'paris', 'zurich', 'usa'];
 const DAYS = ['1', '7', '30'];
@@ -35,10 +35,12 @@ const PROMPT = `انت بتحوّل جملة بيدور بيها مصري على
 - متخترعش حاجة مش في الجملة. لو الجملة مش فيها مجال أو مكان، سيبهم فاضي.
 - "terms": من 0 لـ6 كلمات إنجليزي مفيدة للبحث (مثال: "call center", "accountant", "frontend developer", "receptionist"). ممنوع جُمل طويلة.
 - "city": مفتاح مدينة من الليستة بس (زي cairo, dubai, riyadh). "country": كود دولة (EG, SA, AE...).
-- "remote" = remote لما يقول من البيت/عن بعد/ريموت. "travel" = true لما يطلب فيزا/سفر/نقل سكن.
-- "level" = entry لو قال من غير خبرة/مبتدئ/فريش، senior لو قال خبير/مدير.
+- "remote" = remote بس لما يقول من البيت/عن بعد/ريموت/أونلاين. "قريبة من البيت" أو "جنبي" أو "قريب" معناها قرب المكان مش شغل عن بعد — متعملهاش remote. "travel" = true لما يطلب فيزا/سفر/نقل سكن.
+- "level" = entry لو قال من غير خبرة/مبتدئ/فريش/خريج جديد/لسه متخرج/طالب، senior لو قال خبير/مدير/قديم.
 - "payMin" = أقل مرتب بالجنيه لو ذكر رقم صريح (مثال "15 الف" = 15000). لو قال "بفلوس كويس" من غير رقم، سيبها فاضية.
-- "understood" = true لو فهمت على الأقل مجال أو مكان أو كلمة بحث. false لو الجملة مفيهاش أي إشارة مفيدة.
+- "understood" = true لو طلّعت أي فلتر مفيد (مجال، مدينة، كلمة بحث، مستوى، نوع دوام، عن بعد، سفر، أو رقم مرتب). false لو مفيش ولا فلتر.
+- ممنوع التخمين: لو الجملة عامة أو فيها كلام مش متعلق بالشغل (مرتب، مواصلات، ظروف، كلام عن النفس) من غير أي فلتر واضح، رجّع understood=false وفلاتر فاضية. الفلتر الغلط أسوأ من مفيش فلتر.
+- القرب من البيت مفيش له فلتر في الموقع، فلو الجملة كلها عن القرب سيب كل حاجة فاضية.
 - ممنوع أي كلام خارج الـJSON.`;
 
 function cors(origin, env) {
@@ -95,18 +97,26 @@ export default {
     const text = String(body && body.text || '').trim();
     if (text.length < 3 || text.length > 280) return json({ ok: false, error: 'length' }, 400, headers);
 
-    const model = env.GEMINI_MODEL || 'gemini-3.5-flash-lite';
-    const url = 'https://generativelanguage.googleapis.com/v1beta/models/' + model + ':generateContent?key=' + env.GEMINI_API_KEY;
+    const models = String(env.GEMINI_MODELS || 'gemini-3.1-flash-lite,gemini-3.5-flash-lite,gemini-3-flash-preview').split(',').map(s => s.trim()).filter(Boolean);
+    let model = models[0];
+    const urlFor = m => 'https://generativelanguage.googleapis.com/v1beta/models/' + m + ':generateContent?key=' + env.GEMINI_API_KEY;
     const payload = {
       contents: [{ role: 'user', parts: [{ text: PROMPT + '\n\nالجملة: ' + text }] }],
       generationConfig: { temperature: 0, maxOutputTokens: 300, responseMimeType: 'application/json', responseSchema: SCHEMA }
     };
-    let r;
-    try {
-      r = await fetch(url, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(payload) });
-    } catch (e) {
-      return json({ ok: false, error: 'upstream' }, 502, headers);
+    let r = null;
+    for (const m of models) {
+      model = m;
+      try {
+        r = await fetch(urlFor(m), { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(payload) });
+      } catch (e) {
+        return json({ ok: false, error: 'upstream' }, 502, headers);
+      }
+      // 429 = كوتا الموديل خلصت، 404 = الموديل اتشال — جرّب اللي بعده
+      if (r.status === 429 || r.status === 404) continue;
+      break;
     }
+    if (!r) return json({ ok: false, error: 'upstream' }, 502, headers);
     if (r.status === 429) return json({ ok: false, error: 'rate' }, 429, headers);
     if (!r.ok) return json({ ok: false, error: 'upstream_' + r.status }, 502, headers);
 
@@ -116,7 +126,8 @@ export default {
     try { parsed = JSON.parse(txt); } catch { return json({ ok: false, error: 'parse' }, 502, headers); }
     if (parsed && parsed.understood === false) return json({ ok: true, filters: null, understood: false, model }, 200, headers);
     const filters = sanitize(parsed);
-    if (!filters || (!filters.terms.length && !filters.city && !filters.track && !filters.country && !filters.remote)) {
+    const hasAny = filters && (filters.terms.length || filters.city || filters.track || filters.country || filters.remote || filters.level || filters.kind || filters.travel || filters.days || filters.payMin);
+    if (!hasAny) {
       return json({ ok: true, filters: null, understood: false, model }, 200, headers);
     }
     return json({ ok: true, filters, understood: true, model }, 200, headers);
