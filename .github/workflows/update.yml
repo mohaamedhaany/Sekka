@@ -26,6 +26,8 @@ jobs:
         env:
           JOOBLE_KEY: ${{ secrets.JOOBLE_KEY }}
         run: node scripts/refresh-jooble.mjs
+      - name: وظايف مصر من Workable board API
+        run: WB_PAGES=120 node scripts/refresh-workable-board.mjs
       - name: وظايف مصر والخليج من Workable
         run: node scripts/refresh-workable.mjs
       - name: جلب الوصف الكامل للناقص
