@@ -257,33 +257,19 @@ function renderSources(){
   $('#companies').innerHTML=comps.map(([c,n])=>`<span class="chip">${esc(c)} · ${n}</span>`).join('');
 }
 
-/* ---------- freshness (honest timer tied to the real rebuild schedule) ---------- */
+/* ---------- freshness ---------- */
 async function freshness(){
   let meta=null;
   try{ const r=await fetch('data/meta.json?t='+Date.now(),{cache:'no-store'}); meta=await r.json(); }catch(e){ return; }
-  if(!meta||!meta.slots) return;
+  if(!meta||!meta.generatedAt) return;
   const bar=document.createElement('div'); bar.id='freshbar'; bar.className='freshbar';
   document.body.prepend(bar);
   const gen=new Date(meta.generatedAt);
-  const T=d=>d.toLocaleString('ar-EG',{hour:'2-digit',minute:'2-digit',day:'numeric',month:'short'});
-  const nextRun=()=>{ const now=new Date();
-    for(let i=0;i<10;i++){ for(const [h,m] of meta.slots){ const c=new Date(now); c.setDate(now.getDate()+i); c.setHours(h,m,0,0); if(c>now) return c; } }
-    return null; };
-  function paint(){
-    const nr=nextRun(); const diff=nr?Math.max(0,nr-Date.now()):0;
-    const N=v=>v.toLocaleString('ar-EG',{useGrouping:false});
-    const hh=N(Math.floor(diff/3600000)), mm=N(Math.floor((diff%3600000)/60000));
-    bar.innerHTML='<span class="fb-i">آخر تحديث للفهرس: <b>'+T(gen)+'</b></span>'
-      +'<span class="fb-d">·</span>'
-      +'<span class="fb-i">التحديث القادم: <b>'+(nr?T(nr):'—')+'</b> بعد '+hh+' ساعة و'+mm+' دقيقة</span>'
-      +'<span class="fb-d">·</span>'
-      +'<span class="fb-n">الفهرس بيتحدّث '+N(meta.slots.length)+' مرات في اليوم (حد Jooble ١٠٠ طلب)، والصفحة بتتأكد لو فيه جديد كل '+N(meta.checkMinutes)+' دقيقة.</span>';
-  }
-  paint(); setInterval(paint,30000);
+  const T=d=>d.toLocaleString('ar-EG',{hour:'2-digit',minute:'2-digit',day:'numeric',month:'long'});
+  bar.innerHTML='<span class="fb-i">آخر تحديث: <b>'+T(gen)+'</b></span>';
   const poll=async()=>{ try{ const r=await fetch('data/meta.json?t='+Date.now(),{cache:'no-store'}); const m=await r.json();
     if(m.generatedAt!==meta.generatedAt){ location.reload(); } }catch(e){} };
-  setInterval(poll,(meta.checkMinutes||10)*60000);
+  setInterval(poll,10*60000);
   document.addEventListener('visibilitychange',()=>{ if(!document.hidden) poll(); });
 }
-
 boot().then(freshness);
