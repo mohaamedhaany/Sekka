@@ -26,6 +26,8 @@ jobs:
         env:
           JOOBLE_KEY: ${{ secrets.JOOBLE_KEY }}
         run: node scripts/refresh-jooble.mjs
+      - name: وظايف مصر من بوردات Teamtailor
+        run: node scripts/refresh-teamtailor.mjs
       - name: وظايف مصر من بوردات Recruitee
         run: node scripts/refresh-recruitee.mjs
       - name: وظايف مصر من Workable board API
