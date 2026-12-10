@@ -123,7 +123,7 @@ async function boot(){
 /* ---------- home ---------- */
 function renderHome(){
   const eg=S.jobs.filter(j=>j.countryCode==='EG').length;
-  const gulf=S.jobs.length-eg;
+  const gulf=S.jobs.filter(j=>['SA','AE','KW','QA','BH','OM'].includes(j.countryCode)).length;
   const srcs=new Set(S.jobs.map(j=>j.source)).size;
   $('#stat-jobs').textContent=fmt(S.jobs.length);
   $('#stat-eg').textContent=fmt(eg);
