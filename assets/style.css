@@ -527,3 +527,4 @@ main,footer.site{position:relative;z-index:1}
 .chanquiet b{color:var(--ink)}
 .job-chan{margin:12px 0 2px}
 #site-footer .chanlink{font-size:12px}
+.chip.fresh{color:#0f1113;background:var(--acc2);border-color:var(--acc2);font-weight:600}

@@ -58,7 +58,7 @@ function jobCard(j,opt={}){
         <div class="co">${esc(j.company)} · ${esc(j.city||'—')} · ${LV[j.level]||'—'}</div>
         <div class="meta">
           <span class="chip flag">${flagImg(j)}${esc(j.countryLabel||'')}</span>
-          ${ago(j.postedDays)?`<span class="chip">${ago(j.postedDays)}</span>`:''}
+          ${badgeNew(j)}${ago(j.postedDays)?`<span class="chip">${ago(j.postedDays)}</span>`:''}
           ${j.relocation?'<span class="chip warm">فرصة سفر</span>':''}
           ${(j.postedDays!=null&&j.postedDays>45)?'<span class="chip rose">ممكن تكون قديمة</span>':''}
           ${j.remote==='remote'?'<span class="chip blue">عن بعد</span>':''}
@@ -610,7 +610,7 @@ function renderJob(){
        ${jobChannelBlock()}
        <div class="meta" style="display:flex;gap:8px;flex-wrap:wrap;margin-top:16px">
          <span class="chip flag">${flagImg(j)}${esc(j.countryLabel||'')}</span>
-         ${ago(j.postedDays)?`<span class="chip">${ago(j.postedDays)}</span>`:''}
+         ${badgeNew(j)}${ago(j.postedDays)?`<span class="chip">${ago(j.postedDays)}</span>`:''}
          <span class="chip">${esc(kindLabel)}</span>
          ${j.remote==='remote'?'<span class="chip blue">عن بعد</span>':'<span class="chip">من المكتب</span>'}
          ${j.relocation?'<span class="chip warm">فرصة سفر</span>':''}

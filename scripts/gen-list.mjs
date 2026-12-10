@@ -26,7 +26,7 @@ const isNoExp=j=>{
   return NOEXP_RE.test((j.title||'')+' '+(j.snippet||'')+' '+((j.tags||[]).join(' ')));
 };
 const slim=j=>{const o={fst:seen[j.id]};for(const k of KEEP){if(j[k]!==undefined&&j[k]!==null&&j[k]!=='')o[k]=k==='snippet'?String(j[k]).slice(0,260):j[k];}if(isNoExp(j))o.noexp=1;return o;};
-const sorted=jobs.slice().sort((a,b)=>rank(a)-rank(b)||((a.postedDays??999)-(b.postedDays??999)));
+const sorted=jobs.slice().sort((a,b)=>((a.postedDays??9999)-(b.postedDays??9999))||rank(a)-rank(b));
 const s0=sorted.slice(0,400).map(slim);
 const s1=sorted.slice(400,3000).map(slim);
 const s2=sorted.slice(3000).map(slim);

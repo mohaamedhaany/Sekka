@@ -28,6 +28,8 @@ jobs:
         run: node scripts/refresh-jooble.mjs
       - name: وظايف مصر والخليج من Workable
         run: node scripts/refresh-workable.mjs
+      - name: قطع الوظايف الأقدم من ٤٥ يوم
+        run: node scripts/prune.mjs
       - name: تقسيم الشاردات وإحصائيات meta
         run: node scripts/gen-list.mjs
       - name: governorate pages
