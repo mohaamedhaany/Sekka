@@ -511,7 +511,19 @@ function skillChips(skills){
   return out.join('')||'<span class="muted small">مفيش مهارات واضحة في نص الوظيفة.</span>';
 }
 
+const SUM_API=''; // رابط الـWorker — يتحط هنا أول ما يبقى جاهز
 const SUMS={loaded:false,data:{}};
+async function sumRemote(j){
+  if(!SUM_API) return '';
+  try{
+    const desc=await descFor(j.id);
+    if(!desc||desc.length<80) return '';
+    const r=await fetch(SUM_API,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({id:j.id,title:j.title,company:j.company,desc})});
+    if(!r.ok) return '';
+    const d=await r.json();
+    return (d&&d.s)||'';
+  }catch(e){ return ''; }
+}
 async function sumFor(id){
   if(!SUMS.loaded){ try{ const r=await fetch('data/sum.json',{cache:'force-cache'}); SUMS.data=await r.json(); }catch(e){ SUMS.data={}; } SUMS.loaded=true; }
   return SUMS.data[id]||'';
@@ -585,7 +597,8 @@ function renderJob(){
   const sbtn=document.getElementById('sum-btn');
   if(sbtn) sbtn.onclick=async()=>{
     sbtn.disabled=true; sbtn.textContent='بجهّز الملخص…';
-    const t=await sumFor(j.id);
+    let t=await sumRemote(j);
+    if(!t) t=await sumFor(j.id);
     const box=document.getElementById('job-sum');
     if(!box) return;
     box.innerHTML=t
