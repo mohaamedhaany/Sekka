@@ -9,3 +9,7 @@ ALLOWED_ORIGIN = "https://mohaamedhaany.github.io"
 
 # السر مش هنا. بيتحط بأمر:
 #   wrangler secret put GEMINI_API_KEY
+
+[[kv_namespaces]]
+binding = "SUMMARY_KV"
+id = "4c2f57e40c254bebb105fc36349b1cf4"

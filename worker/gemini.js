@@ -94,6 +94,8 @@ export default {
 
     let body;
     try { body = await request.json(); } catch { return json({ ok: false, error: 'bad_json' }, 400, headers); }
+
+    if (new URL(request.url).pathname.replace(/\/$/, '').endsWith('/summary')) return summary(body, env, headers);
     const text = String(body && body.text || '').trim();
     if (text.length < 3 || text.length > 280) return json({ ok: false, error: 'length' }, 400, headers);
 
@@ -133,3 +135,44 @@ export default {
     return json({ ok: true, filters, understood: true, model }, 200, headers);
   }
 };
+
+
+/* ---------- /summary: ملخص عربي لوظيفة، عند الطلب، بكاش في KV ---------- */
+const SUM_PROMPT = `انت بتكتب ملخص قصير بالعامية المصرية لوظيفة، لشخص بيدور على شغل.
+اكتب ٣ لأسطر بالكتير، كل سطر يبدأ بشرطة:
+- الشغل إيه بالظبط (مهمة واحدة واضحة)
+- الشرط الأساسي (خبرة/لغة/شهادة) — لو مش مكتوب قول "مش مطلوب خبرة محددة"
+- المرتب لو مذكور، والمكان
+ممنوع تخترع أي معلومة مش في الوصف. ممنوع كلام تسويقي. اكتب بالأرقام اللي في النص زي ما هي.`;
+function sumHash(str){ let h=0; for(let i=0;i<str.length;i++) h=(h*31+str.charCodeAt(i))>>>0; return h.toString(36); }
+async function summary(body, env, headers){
+  const id=String(body&&body.id||'').slice(0,120);
+  const desc=String(body&&body.desc||'').slice(0,6000);
+  const title=String(body&&body.title||'').slice(0,160);
+  const company=String(body&&body.company||'').slice(0,120);
+  if(!id||desc.length<80) return json({ok:false,error:'short'},400,headers);
+  const key='s:'+id+':'+sumHash(desc).slice(0,8);
+  try{
+    if(env.SUMMARY_KV){ const hit=await env.SUMMARY_KV.get(key); if(hit) return json({ok:true,s:hit,cached:true},200,headers); }
+  }catch(e){}
+  if(!env.GEMINI_API_KEY) return json({ok:false,error:'no_key'},500,headers);
+  const models=String(env.GEMINI_MODELS||'gemini-3.1-flash-lite,gemini-3.5-flash-lite').split(',').map(x=>x.trim()).filter(Boolean);
+  const payload={contents:[{role:'user',parts:[{text:SUM_PROMPT+'\n\nالوظيفة: '+title+'\nالشركة: '+company+'\n\nالوصف:\n'+desc}]}],
+    generationConfig:{temperature:0.2,maxOutputTokens:220}};
+  let r=null;
+  for(const m of models){
+    try{ r=await fetch('https://generativelanguage.googleapis.com/v1beta/models/'+m+':generateContent?key='+env.GEMINI_API_KEY,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(payload)}); }
+    catch(e){ return json({ok:false,error:'upstream'},502,headers); }
+    if(r.status===429||r.status===404) continue;
+    break;
+  }
+  if(!r) return json({ok:false,error:'upstream'},502,headers);
+  if(r.status===429) return json({ok:false,error:'rate'},429,headers);
+  if(!r.ok) return json({ok:false,error:'upstream_'+r.status},502,headers);
+  const d=await r.json();
+  let txt=(d?.candidates?.[0]?.content?.parts?.map(p=>p.text||'').join('')||'').trim();
+  if(!txt) return json({ok:false,error:'empty'},502,headers);
+  if(txt.length>900) txt=txt.slice(0,900);
+  try{ if(env.SUMMARY_KV) await env.SUMMARY_KV.put(key,txt,{expirationTtl:60*60*24*90}); }catch(e){}
+  return json({ok:true,s:txt,cached:false},200,headers);
+}

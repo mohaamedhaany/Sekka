@@ -10,7 +10,7 @@ function channelUrl(){
   return 'https://whatsapp.com/channel/'+raw.replace(/^\/+/,'');
 }
 function channelBtn(cls){ const u=channelUrl(); if(!u||FEATURES.whatsappChannel===false) return '';
-  return '<a class="btn primary chan '+(cls||'')+'" target="_blank" rel="noopener" href="'+u+'">تابع قناة وظايف النهاردة</a>'; }
+  return '<a class="chanlink '+(cls||'')+'" target="_blank" rel="noopener" href="'+u+'">تابع قناة سِكّة على واتساب</a>'; }
 const S={jobs:[],paths:null,profile:JSON.parse(localStorage.getItem('sekka.profile')||'null')||{track:'',level:'',skills:[],city:'',remote:false}};
 const $=(s,r=document)=>r.querySelector(s), $$=(s,r=document)=>[...r.querySelectorAll(s)];
 function clean(s){ let t=String(s??'');
@@ -124,7 +124,7 @@ async function boot(){
   const page=document.body.dataset.page;
   const h=document.getElementById('site-header'); if(h) h.innerHTML=header(page);
   const f=document.getElementById('site-footer'); if(f) f.innerHTML=footer();
-  const paint=()=>{ if(page==='home'){ renderHome(); renderTreasure(); renderChannelStrip(); } else if(page==='jobs') renderJobs(); else if(page==='paths') renderPaths(); else if(page==='path') renderPath(); else if(page==='job') renderJob(); else if(page==='gov') renderGov(); else if(page==='govindex') renderGovIndex(); else if(page==='plans') renderPlans(); };
+  const paint=()=>{ if(page==='home'){ renderHome(); renderTreasure(); } else if(page==='jobs') renderJobs(); else if(page==='paths') renderPaths(); else if(page==='path') renderPath(); else if(page==='job') renderJob(); else if(page==='gov') renderGov(); else if(page==='govindex') renderGovIndex(); else if(page==='plans') renderPlans(); };
   const shard=async n=>{ try{ const r=await fetch('data/list-'+n+'.json'); return await r.json(); }catch(e){ return null; } };
   if(page==='gov'){
     try{ const pr=await fetch('data/paths.json'); S.paths=await pr.json(); }catch(e){}
@@ -554,8 +554,16 @@ function skillChips(skills){
   return out.join('')||'<span class="muted small">مفيش مهارات واضحة في نص الوظيفة.</span>';
 }
 
-const SUM_API=''; // رابط الـWorker — يتحط هنا أول ما يبقى جاهز
+const SUM_API=String((typeof CFG!=='undefined'&&CFG.SUMMARY_ENDPOINT)||''); // Worker endpoint للملخصات عند الطلب
 const SUMS={loaded:false,data:{}};
+function sumLocalGet(id){ try{ return localStorage.getItem('sekka.sum.'+id)||''; }catch(e){ return ''; } }
+function sumLocalSet(id,t){ try{ localStorage.setItem('sekka.sum.'+id,t); }catch(e){} }
+function sumPaint(t){
+  const box=document.getElementById('job-sum'); if(!box) return;
+  box.innerHTML=t
+    ? '<div class="sumhead">فهمني الوظيفة</div><div class="sumtext">'+esc(t).replace(/\n/g,'<br>')+'</div>'
+    : '<div class="sumhead">فهمني الوظيفة</div><div class="note">الملخص مش جاهز دلوقتي — جرّب تاني بعد شوية. الوصف الكامل تحت زي ما المصدر كتبه.</div>';
+}
 async function sumRemote(j){
   if(!SUM_API) return '';
   try{
@@ -583,7 +591,7 @@ function salaryText(j){
 }
 function jobChannelBlock(){
   const btn=channelBtn(); if(!btn) return '';
-  return '<div class="chanline job-chan"><div><b>زي دي بينزل على القناة كل يوم — تابع</b><span>٥–٧ وظايف مختارة كل يوم، من غير ما تفتح الموقع.</span></div><div class="chanwrap">'+btn+'</div></div>';
+  return '<div class="chanquiet job-chan">زي دي بينزل على القناة كل يوم — '+btn+'</div>';
 }
 function renderJob(){
   const id=new URLSearchParams(location.search).get('id');
@@ -653,6 +661,14 @@ function renderJob(){
       ? `<div class="sumhead">فهمني الوظيفة</div><div class="sumtext">${esc(t).replace(/\n/g,'<br>')}</div>`
       : `<div class="sumhead">فهمني الوظيفة</div><div class="note">الملخص لسه مش جاهز للوظيفة دي — بنولّده على دفعات وأولوية لمصر والخليج. الوصف الكامل تحت زي ما المصدر كتبه بالظبط.</div>`;
   };
+  (async()=>{
+    const cached=sumLocalGet(j.id)||await sumFor(j.id);
+    if(cached){ sumPaint(cached); return; }
+    if(!SUM_API) return;
+    sumPaint('');
+    const t=await sumRemote(j);
+    if(t){ sumLocalSet(j.id,t); sumPaint(t); }
+  })();
   descFor(j.id).then(txt=>{
     const box=document.getElementById('job-desc'); if(!box) return;
     const t=(txt||'').trim();
@@ -708,14 +724,6 @@ function countUp(){
 }
 document.addEventListener('stats:ready',()=>setTimeout(countUp,60));
 
-/* ---------- whatsapp channel strip ---------- */
-function renderChannelStrip(){
-  const box=$('#chan-home'); if(!box) return;
-  const btn=channelBtn(); if(!btn){ box.hidden=true; return; }
-  box.hidden=false;
-  box.innerHTML='<div class="chanline"><div><b>قناة وظايف النهاردة</b><span>٥–٧ وظايف مختارة كل يوم على واتساب، من غير ما تفتح الموقع.</span></div><div class="chanwrap">'+btn+'</div></div>';
-}
-
 /* ---------- treasure ---------- */
 function renderTreasure(){
   const sect=$('#treasure-sect'), box=$('#treasure'); if(!sect||!box) return;
@@ -752,7 +760,7 @@ async function renderGov(){
   const alert=$('#gov-alert');
   const btn=channelBtn();
   if(alert && btn && count>0){
-    alert.innerHTML='<div class="alertbox"><span>لقيتلك <b>'+fmt(count)+'</b> وظيفة في '+name+' النهاردة — والجديد بينزل على القناة</span><div class="chanwrap">'+btn+'<span class="chansub">٥–٧ وظايف مختارة كل يوم، من غير ما تفتح الموقع</span></div></div>';
+    alert.innerHTML='<div class="chanquiet">لقيتلك <b>'+fmt(count)+'</b> وظيفة في '+name+' النهاردة — والجديد بينزل على القناة · '+btn+'</div>';
   }
 }
 async function renderGovIndex(){

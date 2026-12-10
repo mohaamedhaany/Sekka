@@ -34,10 +34,7 @@ jobs:
         run: node scripts/governorates.mjs
       - name: route pages
         run: node scripts/routes.mjs
-      - name: ملخصات «فهمني الوظيفة»
-        env:
-          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
-        run: node scripts/summarize.mjs
+      # الملخصات بقت عند الطلب من الـWorker (worker/gemini.js → /summary) — مفيش توليد بالدفعات هنا
       - name: ختم نسخة الأصول (كسر الكاش)
         run: node scripts/stamp.mjs
       - name: كوميت التحديث

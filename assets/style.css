@@ -519,3 +519,11 @@ main,footer.site{position:relative;z-index:1}
 
 .e-noexp{--eAcc:#c6b0d8;--eGlow:rgba(198,176,216,.22);border-color:rgba(198,176,216,.22)}
 @media (max-width:1000px){ .entries{grid-template-columns:repeat(2,1fr)} }
+
+/* ---- channel: quiet inline link only ---- */
+.chanlink{color:var(--mu);text-decoration:underline;text-decoration-color:rgba(201,178,140,.35);text-underline-offset:3px;font-size:inherit}
+.chanlink:hover{color:var(--acc2);text-decoration-color:var(--acc2)}
+.chanquiet{margin-top:14px;color:var(--mu);font-size:12.5px;line-height:1.9}
+.chanquiet b{color:var(--ink)}
+.job-chan{margin:12px 0 2px}
+#site-footer .chanlink{font-size:12px}
