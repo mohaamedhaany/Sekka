@@ -237,6 +237,10 @@ document.addEventListener('click',e=>{
   if(!card||e.target.closest('a,button')) return;
   location.href=card.dataset.href;
 });
+
+const CITY_AR={cairo:'القاهرة','new cairo':'القاهرة الجديدة','new cairo city':'القاهرة الجديدة',giza:'الجيزة',maadi:'المعادي','nasr city':'مدينة نصر',heliopolis:'مصر الجديدة',dokki:'الدقي','6th of october':'٦ أكتوبر','6th of october city':'مدينة ٦ أكتوبر','sheikh zayed':'الشيخ زايد',alexandria:'الإسكندرية',hurghada:'الغردقة','port said':'بورسعيد',suez:'السويس',tanta:'طنطا',mansoura:'المنصورة',asyut:'أسيوط',ismailia:'الإسماعيلية',luxor:'الأقصر',aswan:'أسوان','sharm el sheikh':'شرم الشيخ','el gouna':'الجونة','smart village':'القرية الذكية',riyadh:'الرياض',jeddah:'جدة',makkah:'مكة',mecca:'مكة',madinah:'المدينة المنورة',medina:'المدينة المنورة','al khobar':'الخبر',khobar:'الخبر',dammam:'الدمام',dhahran:'الظهران','al ain':'العين','ras al-khaimah':'رأس الخيمة',fujairah:'الفجيرة','qiddiya city':'القدية',jubail:'الجبيل',yanbu:'ينبع',abha:'أبها',taif:'الطائف',neom:'نيوم',askar:'عسكر',riffa:'الرفاع',lusail:'لوسيل',doha:'الدوحة',dubai:'دبي','abu dhabi':'أبوظبي',sharjah:'الشارقة',ajman:'عجمان','umm al quwain':'أم القيوين',manama:'المنامة',muscat:'مسقط','kuwait city':'مدينة الكويت',amman:'عمّان',irbid:'إربد',zarqa:'الزرقاء',aqaba:'العقبة',london:'لندن',berlin:'برلين',munich:'ميونخ',hamburg:'هامبورج',paris:'باريس',amsterdam:'أمستردام',utrecht:'أوترخت',zurich:'زيورخ','zürich':'زيورخ',lausanne:'لوزان',madrid:'مدريد',barcelona:'برشلونة',lisbon:'لشبونة',rome:'روما',milan:'ميلانو',vienna:'فيينا',brussels:'بروكسل',dublin:'دبلن',stockholm:'ستوكهولم',oslo:'أوسلو',copenhagen:'كوبنهاجن',helsinki:'هلسنكي',warsaw:'وارسو',prague:'براغ',budapest:'بودابست',bucharest:'بوخارست',athens:'أثينا',istanbul:'إسطنبول',kyiv:'كييف',moscow:'موسكو','new york':'نيويورك','san francisco':'سان فرانسيسكو',seattle:'سياتل',austin:'أوستن',boston:'بوسطن',chicago:'شيكاغو','los angeles':'لوس أنجلوس',toronto:'تورونتو',vancouver:'فانكوفر','tel aviv':'تل أبيب',singapore:'سنغافورة',tokyo:'طوكيو',sydney:'سيدني',bangalore:'بنجالور',hyderabad:'حيدر آباد',pune:'بونا',mumbai:'مومباي',delhi:'دلهي',karachi:'كراتشي',lahore:'لاهور',islamabad:'إسلام آباد',nairobi:'نيروبي',lagos:'لاجوس',accra:'أكرا','cape town':'كيب تاون',johannesburg:'جوهانسبرج',casablanca:'الدار البيضاء',tunis:'تونس',algiers:'الجزائر',rabat:'الرباط'};
+const NOT_CITY=new Set(['egypt','germany','jordan','united states','usa','us only','worldwide','remote','remote job','homeoffice','work from home','south africa','bahrain','oman','qatar','saudi arabia','united arab emirates','uae','united kingdom','uk','albania','afghanistan','europe','emea','mena','gcc','india','pakistan','netherlands','france','spain','poland','turkey','morocco','tunisia','algeria','libya','sudan','iraq','lebanon','syria','yemen','kuwait','canada','belgium','italy','portugal','sweden','norway','denmark','finland','ireland','switzerland','austria','czech republic','romania','greece','hungary','bulgaria','serbia','croatia','slovakia','slovenia','estonia','latvia','lithuania','ukraine','russia','china','japan','south korea','korea','singapore','malaysia','indonesia','philippines','vietnam','thailand','australia','new zealand','brazil','mexico','argentina','chile','colombia','peru','nigeria','kenya','ghana','ethiopia','tanzania','uganda','rwanda','hong kong','taiwan','israel','palestine','armenia','georgia','azerbaijan','kazakhstan','uzbekistan','anywhere','global','global remote','multiple locations','n/a','-']);
+const cityAr=c=>CITY_AR[String(c||'').trim().toLowerCase()]||c;
 function renderJobs(){
   const params=new URLSearchParams(location.search);
   const F={q:params.get('q')||''};
@@ -248,11 +252,16 @@ function renderJobs(){
   const srcLabelOf=new Map(S.jobs.map(j=>[j.source,j.sourceLabel]));
   const countryOf=new Map();
   for(const j of S.jobs){ if(!j.countryCode||j.countryCode==='WW') continue; const e=countryOf.get(j.countryCode)||{n:0,label:j.countryLabel||j.countryCode}; e.n++; countryOf.set(j.countryCode,e); }
-  const cityN=new Map(); for(const j of S.jobs){ if(!j.city) continue; cityN.set(j.city,(cityN.get(j.city)||0)+1); }
+  const countryNames=new Set();
+  for(const j of S.jobs){ if(j.countryLabel) countryNames.add(String(j.countryLabel).trim().toLowerCase()); }
+  const cityN=new Map();
+  for(const j of S.jobs){ if(!j.city) continue; const c=String(j.city).trim(); const l2=c.toLowerCase();
+    if(!c||NOT_CITY.has(l2)||countryNames.has(l2)) continue;
+    cityN.set(c,(cityN.get(c)||0)+1); }
   const coN=new Map(); for(const j of S.jobs){ if(!j.company) continue; coN.set(j.company,(coN.get(j.company)||0)+1); }
   const OPT={
     country:[...countryOf].sort((a,b)=>b[1].n-a[1].n).map(([k,v])=>[k,v.label]),
-    city:[...cityN].sort((a,b)=>b[1]-a[1]).map(([k])=>[k,k]),
+    city:[...cityN].sort((a,b)=>b[1]-a[1]).map(([k])=>[k,cityAr(k)]),
     track:[...trackLabelOf].map(([k,v])=>[k,v]),
     level:[['entry',LV.entry],['mid',LV.mid],['senior',LV.senior],['lead',LV.lead]],
     kind:[['full',KIND_LABEL.full],['contract',KIND_LABEL.contract],['intern',KIND_LABEL.intern],['part',KIND_LABEL.part],['other',KIND_LABEL.other]],
@@ -302,7 +311,7 @@ function renderJobs(){
     let opts=OPT[k].map(([v,l])=>({v,l,c:c[v]||0})).filter(o=>o.c>0||sel.has(o.v));
     opts.sort((a,b)=>((sel.has(b.v)?1:0)-(sel.has(a.v)?1:0))||(b.c-a.c));
     const shown=OPEN.has(k)?opts:opts.slice(0,8);
-    const rows=shown.map(o=>`<label class="fopt"><input type="checkbox" data-f="${k}" value="${esc(o.v)}" ${sel.has(o.v)?'checked':''}><span class="fl-t">${k==='country'?flagImg({countryCode:o.v}):''}${esc(o.l)}</span><span class="c">${fmt(o.c)}</span></label>`).join('')
+    const rows=shown.map(o=>`<label class="fopt"><input type="checkbox" data-f="${k}" value="${esc(o.v)}" ${sel.has(o.v)?'checked':''}><span class="fl-t" data-en="${esc(o.v)}">${k==='country'?flagImg({countryCode:o.v}):''}${esc(o.l)}</span><span class="c">${fmt(o.c)}</span></label>`).join('')
       ||'<div class="small muted" style="padding:4px 0">مفيش خيارات في النتايج الحالية.</div>';
     const more=opts.length>8?`<button type="button" class="more" data-f="${k}">${OPEN.has(k)?'أقل':'عرض الكل'} (${opts.length})</button>`:'';
     return `<details class="facet" data-f="${k}" ${(sel.size||OPEN.has(k))?'open':''}>
@@ -313,7 +322,7 @@ function renderJobs(){
   function applyFacetSearch(){
     $$('#facets details.facet').forEach(d=>{
       const k=d.dataset.f, q=lc(SQ[k]||'').trim(); if(!q) return;
-      $$('.fopt',d).forEach(l=>{ const t=lc(l.querySelector('.fl-t').textContent); l.style.display=t.includes(q)?'':'none'; });
+      $$('.fopt',d).forEach(l=>{ const el=l.querySelector('.fl-t'); const t=lc(el.textContent+' '+(el.dataset.en||'')); l.style.display=t.includes(q)?'':'none'; });
     });
   }
   const GULFCC=['SA','AE','QA','KW','BH','OM'];
@@ -369,7 +378,10 @@ function renderJobs(){
   });
   $('#facets').addEventListener('click',e=>{
     const more=e.target.closest('.more'); if(!more) return;
-    const k=more.dataset.f; OPEN.has(k)?OPEN.delete(k):OPEN.add(k); draw();
+    e.preventDefault(); e.stopPropagation();
+    const k=more.dataset.f; OPEN.has(k)?OPEN.delete(k):OPEN.add(k);
+    draw();
+    const d=document.querySelector('details.facet[data-f="'+k+'"]'); if(d) d.open=true;
   });
   $('#facets').addEventListener('input',e=>{
     const i=e.target.closest('.fin'); if(!i) return;
@@ -377,10 +389,7 @@ function renderJobs(){
     const ni=document.querySelector('.fin[data-f="'+k+'"]');
     if(ni){ ni.focus(); try{ ni.setSelectionRange(val.length,val.length); }catch(err){} }
   });
-  $('#facets').addEventListener('toggle',e=>{
-    const d=e.target.closest('details.facet'); if(!d) return;
-    if(d.open) OPEN.add(d.dataset.f); else if(!F[d.dataset.f].size) OPEN.delete(d.dataset.f);
-  },true);
+
   const clearAll=()=>{ for(const k of FK) F[k].clear(); page=1; sync(); draw(); };
   const clearOne=(k,v)=>{ F[k].delete(v); page=1; sync(); draw(); };
   $('#understood').addEventListener('click',e=>{
