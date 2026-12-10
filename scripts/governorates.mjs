@@ -49,12 +49,12 @@ fs.mkdirSync('data/gov',{recursive:true});
 const index=[];
 const byCount=GOV.map(g=>[g[0],buckets.get(g[0]).length]).sort((a,b)=>b[1]-a[1]);
 for(const [slug,name] of GOV){
-  const list=buckets.get(slug).sort((a,b)=>((a.postedDays??999)-(b.postedDays??999)));
+  const list=buckets.get(slug).sort((a,b)=>((a.postedDays??999)-(b.postedDays??999))||((b.descLen||0)-(a.descLen||0)));
   let out=list;
   if(list.length<3){
     const extra=[];
     for(const [s,c] of byCount){ if(s===slug||c===0) continue; extra.push(...buckets.get(s)); if(extra.length>=20) break; }
-    out=list.concat(extra.sort((a,b)=>((a.postedDays??999)-(b.postedDays??999)))).slice(0,20);
+    out=list.concat(extra.sort((a,b)=>((a.postedDays??999)-(b.postedDays??999))||((b.descLen||0)-(a.descLen||0)))).slice(0,20);
   }
   fs.writeFileSync(`data/gov/${slug}.json`,JSON.stringify(out.slice(0,80).map(slim)));
   index.push({slug,name,count:list.length});

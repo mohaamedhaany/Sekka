@@ -12,6 +12,7 @@ function channelUrl(){
 function channelBtn(cls){ const u=channelUrl(); if(!u||FEATURES.whatsappChannel===false) return '';
   return '<a class="chanlink '+(cls||'')+'" target="_blank" rel="noopener" href="'+u+'">تابع قناة سِكّة على واتساب</a>'; }
 const S={jobs:[],paths:null,profile:JSON.parse(localStorage.getItem('sekka.profile')||'null')||{track:'',level:'',skills:[],city:'',remote:false}};
+function byNewest(a,b){ const A=a.j||a, B=b.j||b; return ((A.postedDays??9999)-(B.postedDays??9999))||((B.descLen||0)-(A.descLen||0)); }
 const $=(s,r=document)=>r.querySelector(s), $$=(s,r=document)=>[...r.querySelectorAll(s)];
 function clean(s){ let t=String(s??'');
   t=t.replace(/&nbsp;/gi,' ').replace(/&amp;/gi,'&').replace(/&lt;/gi,'<').replace(/&gt;/gi,'>').replace(/&quot;/gi,'"').replace(/&#0?39;|&#x27;|&apos;/gi,"'").replace(/&#(\d+);/g,(m,d)=>String.fromCharCode(+d)).replace(/&[a-zA-Z]+;/g,' ');
@@ -49,6 +50,7 @@ function footer(){return `<footer class="site"><div class="wrap cols">
   ${channelBtn()?'<div class="chanwrap footer-chan">'+channelBtn()+'</div>':''}
 </div></footer>`;}
 
+function badgeNew(j){ return (j.postedDays!==null&&j.postedDays!==undefined&&j.postedDays<=7)?'<span class="chip fresh">جديد</span>':''; }
 function jobCard(j,opt={}){
   const m=opt.match;
   return `<article class="job" data-href="job.html?id=${encodeURIComponent(j.id)}">
@@ -66,7 +68,6 @@ function jobCard(j,opt={}){
       </div>
       <div class="side">
         ${m?`<div class="score">${m.score}<small>مطابقة</small></div>`:''}
-        <span class="src">${esc(SRC[j.source]||j.source)}</span>
       </div>
     </div>
     ${excerpt(j)?`<p class="snip" dir="auto">${esc(excerpt(j))}</p>`:''}
@@ -189,7 +190,7 @@ function renderHome(){
 }
 function save(){ localStorage.setItem('sekka.profile',JSON.stringify(S.profile)); }
 function renderMatch(){
-  const list=S.jobs.map(j=>({j,m:profileMatch(j)})).sort((a,b)=>b.m.score-a.m.score).slice(0,5);
+  const list=S.jobs.map(j=>({j,m:profileMatch(j)})).sort((a,b)=>byNewest(a,b)).slice(0,5);
   const el=$('#match-results'); if(!el) return;
   el.innerHTML = hasProfile()? list.map(x=>jobCard(x.j,{match:x.m})).join('') :
     '<div class="empty">اكتب مسارك ومستواك واختار شوية مهارات، وهنرتب الوظايف على أساسهم. مفيش تسجيل ولا حساب.</div>';
@@ -211,7 +212,7 @@ const SAL_LABEL={u:'غير معلن',a:'أقل من 10 آلاف',b:'10–30 أل
 const TRAVEL_LABEL={yes:'فيه فرصة سفر',no:'من غير سفر'};
 const LABEL={noexp:'الخبرة',country:'البلد',city:'المدينة',track:'المسار',level:'المستوى',kind:'نوع العقد',remote:'مكان الشغل',days:'تاريخ النشر',salary:'نطاق الراتب',travel:'فرصة سفر',source:'المصدر',company:'الشركة'};
 const FK=['noexp','country','city','track','level','kind','remote','days','salary','travel','source','company'];
-function salaryBucket(j){ const n=j.salaryNum||0; if(!n) return 'u'; if(n<10000) return 'a'; if(n<30000) return 'b'; if(n<70000) return 'c'; return 'd'; }
+function salaryBucket(j){ const n=(j.salaryEGPHi||0)||(j.salaryCur==='EGP'?(j.salaryNum||0):0); if(!n) return 'u'; if(n<10000) return 'a'; if(n<30000) return 'b'; if(n<70000) return 'c'; return 'd'; }
 function dayBucket(j){ const d=j.postedDays; if(d===null||d===undefined||d>3650) return 'x'; if(d<=1) return '1'; if(d<=7) return '7'; if(d<=30) return '30'; return 'old'; }
 function valsOf(j,k){
   switch(k){
@@ -377,7 +378,7 @@ function renderJobs(){
     const list=S.jobs.filter(j=>pass(j,null));
     const useMatch=hasProfile();
     const arr=list.map(j=>({j,m:useMatch?profileMatch(j):null}));
-    arr.sort((a,b)=> useMatch? (b.m.score-a.m.score)||(rankOf(a.j)-rankOf(b.j))||((a.j.postedDays??999)-(b.j.postedDays??999)) : ((relevance(b.j,F.q)-relevance(a.j,F.q))||(rankOf(a.j)-rankOf(b.j))||((a.j.postedDays??999)-(b.j.postedDays??999))));
+    arr.sort(byNewest);
     const total=arr.length, pages=Math.max(1,Math.ceil(total/PAGE_SIZE));
     if(page>pages) page=pages;
     const from=total?((page-1)*PAGE_SIZE)+1:0, to=Math.min(total,page*PAGE_SIZE);
@@ -615,7 +616,6 @@ function renderJob(){
          ${j.remote==='remote'?'<span class="chip blue">عن بعد</span>':'<span class="chip">من المكتب</span>'}
          ${j.relocation?'<span class="chip warm">فرصة سفر</span>':''}
          ${(j.postedDays!=null&&j.postedDays>45)?`<span class="chip rose">معلنة من ${j.postedDays} يوم — ممكن تكون اتقفلت</span>`:''}
-         <span class="chip">${esc(j.sourceLabel)}</span>
        </div>
        <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:22px">
          <a class="btn primary" href="${esc(j.url)}" target="_blank" rel="noopener">قدّم على المصدر الأصلي ↖</a>
