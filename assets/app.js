@@ -114,7 +114,7 @@ async function boot(){
   const paint=()=>{ if(page==='home') renderHome(); else if(page==='jobs') renderJobs(); else if(page==='paths') renderPaths(); else if(page==='path') renderPath(); else if(page==='job') renderJob(); else if(page==='sources') renderSources(); };
   const shard=async n=>{ try{ const r=await fetch('data/list-'+n+'.json'); return await r.json(); }catch(e){ return null; } };
   if(page==='home'){
-    try{ const hr=await fetch('data/home.json'); S.home=await hr.json(); }catch(e){ S.home={latest:[],travel:[]}; }
+    try{ const hr=await fetch('data/home.json?v='+Date.now(),{cache:'no-cache'}); S.home=await hr.json(); }catch(e){ S.home={latest:[],travel:[]}; }
     try{ const pr=await fetch('data/paths.json'); S.paths=await pr.json(); }catch(e){}
     paint(); return;
   }
@@ -671,13 +671,28 @@ function startCountdown(meta){
   tick(); if(!window.__cdTimer) window.__cdTimer=setInterval(tick,1000);
 }
 
+/* ---------- count-up (once, calm) ---------- */
+function countUp(){
+  if(!window.matchMedia||window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  const els=[...document.querySelectorAll('.statline b, .entry em')];
+  const targets=els.map(el=>{ const n=parseInt(String(el.textContent).replace(/[^\d]/g,''),10); return {el,n,final:el.textContent}; }).filter(t=>t.n>0);
+  if(!targets.length) return;
+  const t0=performance.now(), D=850;
+  const step=now=>{ const p=Math.min(1,(now-t0)/D), e=1-Math.pow(1-p,3);
+    for(const t of targets) t.el.textContent=new Intl.NumberFormat('en-US').format(Math.round(t.n*e));
+    if(p<1) requestAnimationFrame(step); else for(const t of targets) t.el.textContent=t.final; };
+  requestAnimationFrame(step);
+}
+document.addEventListener('stats:ready',()=>setTimeout(countUp,60));
+
 /* ---------- freshness ---------- */
 async function freshness(){
   let meta=null;
   try{ const r=await fetch('data/meta.json?t='+Date.now(),{cache:'no-store'}); meta=await r.json(); }catch(e){ startCountdown(null); return; }
   if(!meta||!meta.generatedAt){ startCountdown(null); return; }
-  const bar=document.createElement('div'); bar.id='freshbar'; bar.className='freshbar';
-  document.body.prepend(bar);
+  let bar=document.getElementById('freshbar');
+  if(!bar){ bar=document.createElement('div'); bar.id='freshbar'; bar.className='freshbar'; document.body.prepend(bar); }
+  bar.removeAttribute('aria-hidden');
   const gen=new Date(meta.generatedAt);
   const Td=d=>new Intl.DateTimeFormat('ar-EG',{day:'numeric',month:'long',timeZone:'Africa/Cairo'}).format(d);
   const Tt=d=>new Intl.DateTimeFormat('ar-EG',{hour:'2-digit',minute:'2-digit',timeZone:'Africa/Cairo'}).format(d);

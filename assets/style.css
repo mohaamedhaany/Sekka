@@ -359,3 +359,24 @@ main,footer.site{position:relative;z-index:1}
 /* home: two calm columns so short cards don't leave dead space */
 @media (min-width:900px){ .home .jobs{grid-template-columns:repeat(2,1fr);gap:14px} }
 @media (max-width:899px){ .home .jobs{grid-template-columns:1fr} }
+
+/* ---- delight, still calm ---- */
+.freshbar{min-height:34px}
+.hero.calm{position:relative;overflow:hidden}
+.hero.calm::before{content:'';position:absolute;inset:-30% -12% auto;height:560px;background:radial-gradient(58% 58% at 50% 0%,rgba(201,178,140,.17),rgba(201,178,140,.05) 46%,transparent 72%);pointer-events:none}
+.hero.calm::after{content:'';position:absolute;width:520px;height:520px;border-radius:50%;top:-230px;left:50%;transform:translateX(-50%);background:radial-gradient(circle,rgba(228,215,189,.13),transparent 62%);filter:blur(8px);animation:orb 26s ease-in-out infinite alternate;pointer-events:none}
+@keyframes orb{from{transform:translateX(-58%) translateY(0) scale(1)}to{transform:translateX(-42%) translateY(28px) scale(1.08)}}
+.hero.calm > *{position:relative;z-index:1}
+.statline b,.entry em{display:inline-block;min-width:3.4ch;text-align:start;font-variant-numeric:tabular-nums}
+.btn.primary{position:relative;overflow:hidden}
+.btn.primary::after{content:'';position:absolute;inset:0;background:linear-gradient(115deg,transparent 32%,rgba(255,255,255,.32) 50%,transparent 68%);transform:translateX(-130%);transition:transform .7s ease}
+.btn.primary:hover::after{transform:translateX(130%)}
+.entry{transition:border-color .2s ease,transform .2s ease,box-shadow .2s ease}
+.entry:hover{box-shadow:0 10px 30px rgba(0,0,0,.34)}
+.job:hover{box-shadow:0 10px 28px rgba(0,0,0,.32)}
+@media (prefers-reduced-motion: reduce){
+  .hero.calm::after{animation:none}
+  .btn.primary::after{display:none}
+  .entry,.job{transition:none}
+  .entry:hover,.job:hover{transform:none;box-shadow:none}
+}

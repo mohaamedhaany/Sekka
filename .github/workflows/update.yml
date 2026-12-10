@@ -34,6 +34,8 @@ jobs:
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
         run: node scripts/summarize.mjs
+      - name: ختم نسخة الأصول (كسر الكاش)
+        run: node scripts/stamp.mjs
       - name: كوميت التحديث
         run: |
           git config user.name "Mohamed Hany"
