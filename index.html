@@ -56,7 +56,8 @@
     set('e-eg',m.egypt); set('e-gulf',m.gulf); set('e-travel',m.travel);
     if(m.generatedAt){
       var d=new Date(m.generatedAt);
-      set('stat-upd', new Intl.DateTimeFormat('ar-EG',{hour:'numeric',minute:'2-digit',timeZone:'Africa/Cairo'}).format(d));
+      var tm=new Intl.DateTimeFormat('ar-EG',{hour:'numeric',minute:'2-digit',timeZone:'Africa/Cairo'}).format(d);
+      var u=document.getElementById('stat-upd'); if(u) u.innerHTML='<bdi>'+tm+'</bdi>';
     } else hide('stat-upd');
   }).catch(function(){ var s=document.getElementById('statline'); if(s) s.style.display='none'; });
 })();

@@ -348,3 +348,14 @@ main,footer.site{position:relative;z-index:1}
   .statline .upd{margin-inline-start:0;width:100%}
   .sect{margin-top:34px}
 }
+
+/* bidi safety for times and numbers */
+.freshbar bdi,.statline bdi,#fb-next bdi,.statline b{unicode-bidi:isolate;white-space:nowrap}
+/* cards hug their content instead of stretching in a row */
+.jobs{align-items:start}
+.job{padding:20px 22px}
+.job .foot{margin-top:14px}
+
+/* home: two calm columns so short cards don't leave dead space */
+@media (min-width:900px){ .home .jobs{grid-template-columns:repeat(2,1fr);gap:14px} }
+@media (max-width:899px){ .home .jobs{grid-template-columns:1fr} }

@@ -56,11 +56,11 @@ function jobCard(j,opt={}){
         <span class="src">${esc(SRC[j.source]||j.source)}</span>
       </div>
     </div>
-    ${excerpt(j)?`<p class="snip" dir="auto">${esc(excerpt(j))}</p>`:`<p class="snip none">الوصف الكامل عند المصدر — اضغط التفاصيل.</p>`}
+    ${excerpt(j)?`<p class="snip" dir="auto">${esc(excerpt(j))}</p>`:''}
     <div class="foot">
       <div class="reasons">${(m&&m.reasons||[]).map(r=>`<span class="chip green">${esc(r)}</span>`).join('')}</div>
       <div style="display:flex;gap:16px;align-items:center">
-        <a class="open" href="${esc(j.url)}" target="_blank" rel="noopener">افتح الوظيفة في المصدر ↗</a>
+        <a class="open" href="${esc(j.url)}" target="_blank" rel="noopener">افتح الوظيفة في المصدر ↖</a>
         <a class="open" href="job.html?id=${encodeURIComponent(j.id)}">التفاصيل</a>
       </div>
     </div>
@@ -578,7 +578,7 @@ function renderJob(){
          <span class="chip">${esc(j.sourceLabel)}</span>
        </div>
        <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:22px">
-         <a class="btn primary" href="${esc(j.url)}" target="_blank" rel="noopener">قدّم على المصدر الأصلي ↗</a>
+         <a class="btn primary" href="${esc(j.url)}" target="_blank" rel="noopener">قدّم على المصدر الأصلي ↖</a>
          <a class="btn" href="${esc(j.url)}" target="_blank" rel="noopener">صفحة الوظيفة عند ${esc(j.sourceLabel)}</a>
        </div>
        <div class="sumbox" id="job-sum">
@@ -666,7 +666,7 @@ function startCountdown(meta){
   const tick=()=>{ const now=Date.now(); if(now>=CD.target) CD.target=nextSlot(now,CD.slots);
     const el=document.getElementById('stat-next'); if(el) el.textContent=fmtLeft(CD.target-now);
     const fb=document.getElementById('fb-next');
-    if(fb) fb.textContent=new Date(CD.target).toLocaleString('ar-EG',{timeZone:'Africa/Cairo',hour:'2-digit',minute:'2-digit'});
+    if(fb){ const t=new Intl.DateTimeFormat('ar-EG',{timeZone:'Africa/Cairo',hour:'2-digit',minute:'2-digit'}).format(new Date(CD.target)); fb.innerHTML='<bdi>'+t+'</bdi>'; }
   };
   tick(); if(!window.__cdTimer) window.__cdTimer=setInterval(tick,1000);
 }
@@ -679,8 +679,9 @@ async function freshness(){
   const bar=document.createElement('div'); bar.id='freshbar'; bar.className='freshbar';
   document.body.prepend(bar);
   const gen=new Date(meta.generatedAt);
-  const T=d=>d.toLocaleString('ar-EG',{hour:'2-digit',minute:'2-digit',day:'numeric',month:'long'});
-  bar.innerHTML='<span class="fb-i">آخر تحديث: <b>'+T(gen)+'</b></span><span class="fb-d">·</span><span class="fb-i">التحديث الجاي <b id="fb-next">—</b></span>';
+  const Td=d=>new Intl.DateTimeFormat('ar-EG',{day:'numeric',month:'long',timeZone:'Africa/Cairo'}).format(d);
+  const Tt=d=>new Intl.DateTimeFormat('ar-EG',{hour:'2-digit',minute:'2-digit',timeZone:'Africa/Cairo'}).format(d);
+  bar.innerHTML='<span class="fb-i">آخر تحديث <b><bdi>'+Td(gen)+'</bdi> · <bdi>'+Tt(gen)+'</bdi></b></span><span class="fb-d">·</span><span class="fb-i">التحديث الجاي <b id="fb-next"><bdi>—</bdi></b></span>';
   startCountdown(meta);
   const poll=async()=>{ try{ const r=await fetch('data/meta.json?t='+Date.now(),{cache:'no-store'}); const m=await r.json();
     if(m.generatedAt!==meta.generatedAt){ location.reload(); } }catch(e){} };
