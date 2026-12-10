@@ -22,7 +22,7 @@ const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&g
 const fmt=n=>new Intl.NumberFormat('en-US').format(n);
 function ago(d){ if(d===null||d===undefined) return ''; if(d<=0) return 'النهاردة'; if(d===1) return 'منذ يوم'; if(d<7) return `منذ ${d} أيام`; if(d<30) return `منذ ${Math.round(d/7)} أسابيع`; return `منذ ${Math.round(d/30)} شهر`; }
 function header(active){
-  const items=[['index.html','الرئيسية','home'],['jobs.html','الوظايف','jobs'],['paths.html','المسارات','paths'],['sources.html','المصادر','sources']];
+  const items=[['index.html','الرئيسية','home'],['jobs.html','الوظايف','jobs'],['fahemni.html','فاهمني','fahemni'],['paths.html','المسارات','paths'],['sources.html','المصادر','sources']];
   return `<header class="site"><div class="wrap nav">
     <a class="brand" href="index.html"><span class="dot"></span>سِكّة</a>
     ${items.map(([h,t,k])=>`<a class="link ${k==='jobs'||k==='sources'?'hide-m':''}" style="${active===k?'color:var(--ink)':''}" href="${h}">${t}</a>`).join('')}
@@ -709,4 +709,5 @@ async function freshness(){
 function markVisit(){ try{ localStorage.setItem('sekka.lastVisit',String(Date.now())); }catch(e){} }
 document.addEventListener('visibilitychange',()=>{ if(document.visibilityState==='hidden') markVisit(); });
 window.addEventListener('pagehide', markVisit);
+window.SEKKA={S:S,jobCard:jobCard,header:header,footer:footer,LV:LV,ago:ago,esc:esc,fmt:fmt,flagImg:flagImg};
 boot().then(freshness);
