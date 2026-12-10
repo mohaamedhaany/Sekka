@@ -5,7 +5,8 @@ import fs from 'node:fs';
 const DATA='data/jobs.json', AI_DIR='data/ai', STATUS='data/status.json';
 const LIMIT=Number(process.env.AI_LIMIT||120), BATCH=Number(process.env.AI_BATCH||15);
 const KEY=process.env.GEMINI_API_KEY||'';
-const MODEL=process.env.GEMINI_MODEL||'gemini-2.0-flash';
+const MODELS=(process.env.GEMINI_MODEL?[process.env.GEMINI_MODEL]:['gemini-3.1-flash-lite','gemini-3.5-flash-lite','gemini-3-flash-preview']);
+let MODEL=MODELS[0];
 if(!KEY){ console.log(JSON.stringify({skipped:'no GEMINI_API_KEY'})); process.exit(0); }
 fs.mkdirSync(AI_DIR,{recursive:true});
 const shardOf=id=>{ let h=0; for(let i=0;i<id.length;i++) h=(h*31+id.charCodeAt(i))>>>0; return h%16; };
@@ -23,16 +24,24 @@ const prompt=batch=>`أنت تصنّف وظائف لموقع توظيف مصري
 - reqs: من ٣ لـ ٦ نقاط قصيرة بالعربي لأهم المتطلبات، من غير أي كلام من عندك.
 الوظائف:
 `+batch.map((j,i)=>`[${i}] ${j.title} — ${j.company}\n${(j.descText||'').slice(0,1200)}`).join('\n---\n');
+let goodModel=null;
 async function callGemini(text){
-  const r=await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${MODEL}:generateContent?key=${KEY}`,{
-    method:'POST',headers:{'content-type':'application/json'},
-    body:JSON.stringify({contents:[{parts:[{text}]}],generationConfig:{temperature:0.2,responseMimeType:'application/json'}})});
-  if(r.status===429) throw new Error('quota');
-  if(!r.ok) throw new Error('http '+r.status);
-  const d=await r.json();
-  const txt=d.candidates?.[0]?.content?.parts?.map(p=>p.text).join('')||'';
-  return JSON.parse(txt);
+  const body=JSON.stringify({contents:[{parts:[{text}]}],generationConfig:{temperature:0.2,responseMimeType:'application/json'}});
+  const order=goodModel?[goodModel]:MODELS;
+  let last='no model';
+  for(const m of order){
+    const r=await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${m}:generateContent?key=${KEY}`,{
+      method:'POST',headers:{'content-type':'application/json'},body});
+    if(r.status===429) throw new Error('quota');
+    if(!r.ok){ last='http '+r.status+' '+m; continue; }
+    const d=await r.json();
+    const txt=d.candidates?.[0]?.content?.parts?.map(p=>p.text).join('')||'';
+    goodModel=m; MODEL=m;
+    return JSON.parse(txt);
+  }
+  throw new Error(last);
 }
+
 let used=0, filled=0, stop=null;
 for(let i=0;i<take.length;i+=BATCH){
   const batch=take.slice(i,i+BATCH);

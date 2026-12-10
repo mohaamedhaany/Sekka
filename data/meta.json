@@ -27,6 +27,7 @@
  "travel": 205,
  "sources": 10,
  "shards": 3,
+<<<<<<< HEAD
  "qcursor": 10,
  "postedToday": 310,
  "noexpEG": 19,
@@ -34,6 +35,15 @@
  "limits": {
   "windowDays": 7,
   "updatedAt": "2026-12-10T21:13:07.810Z",
+=======
+ "qcursor": 9,
+ "postedToday": 318,
+ "noexpEG": 42,
+ "noexpAll": 150,
+ "limits": {
+  "windowDays": 7,
+  "updatedAt": "2026-12-10T21:16:01.232Z",
+>>>>>>> f94fb9d (feat: تصنيف جيميني شغال (3.1-flash-lite) — أول ١٣٥ وظيفة بعنوان عربي ومستوى ومتطلبات)
   "sources": {
    "jooble": {
     "requests": 2,
