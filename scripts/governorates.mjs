@@ -47,9 +47,16 @@ for(const j of eg){
 }
 fs.mkdirSync('data/gov',{recursive:true});
 const index=[];
+const byCount=GOV.map(g=>[g[0],buckets.get(g[0]).length]).sort((a,b)=>b[1]-a[1]);
 for(const [slug,name] of GOV){
   const list=buckets.get(slug).sort((a,b)=>((a.postedDays??999)-(b.postedDays??999)));
-  fs.writeFileSync(`data/gov/${slug}.json`,JSON.stringify(list.slice(0,80).map(slim)));
+  let out=list;
+  if(list.length<3){
+    const extra=[];
+    for(const [s,c] of byCount){ if(s===slug||c===0) continue; extra.push(...buckets.get(s)); if(extra.length>=20) break; }
+    out=list.concat(extra.sort((a,b)=>((a.postedDays??999)-(b.postedDays??999)))).slice(0,20);
+  }
+  fs.writeFileSync(`data/gov/${slug}.json`,JSON.stringify(out.slice(0,80).map(slim)));
   index.push({slug,name,count:list.length});
 }
 fs.writeFileSync('data/gov.json',JSON.stringify({index,unmatched:unmatched.length,total:eg.length}));
@@ -57,7 +64,7 @@ fs.writeFileSync('data/gov.json',JSON.stringify({index,unmatched:unmatched.lengt
 // one HTML page per governorate
 const near=(slug)=>{ const me=index.find(x=>x.slug===slug); const others=index.filter(x=>x.slug!==slug).sort((a,b)=>b.count-a.count); return others.slice(0,3); };
 for(const {slug,name,count} of index){
-  const neighbours=near(slug).map(g=>`<a href="${g.slug}.html">${g.name} (${g.count})</a>`).join(' · ');
+  const neighbours=near(slug).map(g=>`<a href="${g.slug}/">${g.name} (${g.count})</a>`).join(' · ');
   const html=`<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8">
 <meta http-equiv="Cache-Control" content="no-cache, must-revalidate">
 <meta name="viewport" content="width=device-width,initial-scale=1">
@@ -83,6 +90,8 @@ for(const {slug,name,count} of index){
 <script src="assets/app.js"></script></body></html>`;
   fs.mkdirSync('governorates',{recursive:true});
   fs.writeFileSync(`governorates/${slug}.html`,html);
+  fs.mkdirSync(`governorates/${slug}`,{recursive:true});
+  fs.writeFileSync(`governorates/${slug}/index.html`,html.replace('<base href="../">','<base href="../../">'));
 }
 const thin=index.filter(g=>g.count<3).length;
 console.log(JSON.stringify({governorates:index.length,withJobs:index.filter(g=>g.count>0).length,thin,unmatched:unmatched.length,total:eg.length,top:index.slice().sort((a,b)=>b.count-a.count).slice(0,5)}));

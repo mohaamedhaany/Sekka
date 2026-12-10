@@ -37,7 +37,7 @@ function footer(){return `<footer class="site"><div class="wrap cols">
   <div><div class="brand" style="font-size:19px"><span class="dot"></span>سِكّة</div>
   <div class="small" style="margin-top:8px;max-width:46ch">وظايف مصر والخليج من أنظمة التوظيف الرسمية للشركات. كل وظيفة معاها اسمها ومصدرها ولينكها وحالتها.</div></div>
   <div class="small">الوظايف مفتوحة ومجانية للباحث عن شغل. من غير تسجيل.
-  <div class="govlinks">وظايف بالمحافظة: <a href="governorates/cairo.html">القاهرة</a> · <a href="governorates/giza.html">الجيزة</a> · <a href="governorates/alexandria.html">الإسكندرية</a> · <a href="governorates.html">كل المحافظات</a></div>
+  <div class="govlinks">وظايف بالمحافظة: <a href="governorates/cairo/">القاهرة</a> · <a href="governorates/giza/">الجيزة</a> · <a href="governorates/alexandria/">الإسكندرية</a> · <a href="governorates/">كل المحافظات</a></div>
   <div class="govlinks"><a href="plans.html">الخطط</a></div></div>
 </div></footer>`;}
 
@@ -116,7 +116,7 @@ async function boot(){
   const page=document.body.dataset.page;
   const h=document.getElementById('site-header'); if(h) h.innerHTML=header(page);
   const f=document.getElementById('site-footer'); if(f) f.innerHTML=footer();
-  const paint=()=>{ if(page==='home') renderHome(); else if(page==='jobs') renderJobs(); else if(page==='paths') renderPaths(); else if(page==='path') renderPath(); else if(page==='job') renderJob(); else if(page==='sources') renderSources(); else if(page==='home') renderTreasure(); else if(page==='gov') renderGov(); else if(page==='govindex') renderGovIndex(); else if(page==='plans') renderPlans(); };
+  const paint=()=>{ if(page==='home'){ renderHome(); renderTreasure(); } else if(page==='jobs') renderJobs(); else if(page==='paths') renderPaths(); else if(page==='path') renderPath(); else if(page==='job') renderJob(); else if(page==='sources') renderSources(); else if(page==='gov') renderGov(); else if(page==='govindex') renderGovIndex(); else if(page==='plans') renderPlans(); };
   const shard=async n=>{ try{ const r=await fetch('data/list-'+n+'.json'); return await r.json(); }catch(e){ return null; } };
   if(page==='gov'){
     try{ const pr=await fetch('data/paths.json'); S.paths=await pr.json(); }catch(e){}
@@ -744,7 +744,7 @@ async function renderGovIndex(){
   let data={index:[]};
   try{ const r=await fetch('data/gov.json?v='+Date.now(),{cache:'no-cache'}); data=await r.json(); }catch(e){}
   const rows=(data.index||[]).slice().sort((a,b)=>b.count-a.count);
-  box.innerHTML=rows.map(g=>'<a class="govcard'+(g.count<3?' thin':'')+'" href="governorates/'+g.slug+'.html"><b>'+esc(g.name)+'</b><span>'+(g.count>=3?fmt(g.count)+' وظيفة':'لسه قليل — شوف الأقرب')+'</span></a>').join('');
+  box.innerHTML=rows.map(g=>'<a class="govcard'+(g.count<3?' thin':'')+'" href="governorates/'+g.slug+'/"><b>'+esc(g.name)+'</b><span>'+(g.count>=3?fmt(g.count)+' وظيفة':'لسه قليل — شوف الأقرب')+'</span></a>').join('');
 }
 
 /* ---------- freshness ---------- */

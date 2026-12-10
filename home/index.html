@@ -1,0 +1,79 @@
+<!doctype html><html lang="ar" dir="rtl"><head>
+<base href="../"><meta charset="utf-8">
+<meta http-equiv="Cache-Control" content="no-cache, must-revalidate">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>سِكّة — وظايف مصر والخليج في صفحة واحدة</title>
+<meta name="description" content="وظايف حقيقية متجمعة من أنظمة التوظيف الرسمية للشركات، بفلتر شغال وقسم تناسبك. من غير تسجيل.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%2317130e'/%3E%3Ccircle cx='16' cy='16' r='5' fill='%23d9a35f'/%3E%3C/svg%3E">
+<link rel="preload" href="data/meta.json" as="fetch" crossorigin>
+<link rel="preload" href="data/list-0.json" as="fetch" crossorigin>
+<link rel="stylesheet" href="assets/style.css?v=202612101956"></head>
+<body data-page="home"><div id="freshbar" class="freshbar" aria-hidden="true"></div><div class="amb" aria-hidden="true"><i class="b1"></i><i class="b2"></i><i class="b3"></i><span class="grain"></span></div><div id="site-header"></div>
+<main class="wrap home">
+  <section class="hero calm">
+    <span class="eyebrow">وظايف من أنظمة التوظيف الرسمية · محدّثة النهاردة</span>
+    <h1 class="big">كل وظايف <em>مصر والخليج</em> اللي تنفعك، في صفحة واحدة.</h1>
+    <div class="pill" id="todaypill" hidden>النهاردة <b id="today-n">0</b> وظيفة جديدة</div>
+    <p class="lede">دوّر براحتك — كل وظيفة بمصدرها ولينكها الأصلي، ومن غير تسجيل ولا حساب.</p>
+    <div class="searchbar">
+      <input id="hero-q" type="text" placeholder="اكتب وظيفة أو شركة أو مهارة…">
+      <a class="btn primary" href="jobs.html">دوّر</a>
+    </div>
+    <p class="small muted" style="margin:16px auto 0">أو اكتب طلبك بعامية («عايز شغل كول سنتر بفلوس كويس وبدون خبرة») وإحنا نفهمه: <a href="fahemni.html" style="color:var(--acc)">فاهمني ←</a></p>
+  </section>
+
+  <section class="entries">
+    <a class="entry e-eg" href="jobs.html?country=EG"><span class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 22.5 20.5H1.5L12 3Z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><path d="M12 3v17.5" stroke="currentColor" stroke-width="1.2" opacity=".55"/></svg></span><b>مصر</b><span class="cap">وظايف جوّه مصر</span><em id="e-eg">—</em></a>
+    <a class="entry e-gulf" href="jobs.html?country=SA,AE,QA,KW,BH,OM"><span class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="10" width="4" height="10" rx="1" fill="none" stroke="currentColor" stroke-width="1.6"/><rect x="10" y="4.5" width="4" height="15.5" rx="1" fill="none" stroke="currentColor" stroke-width="1.6"/><rect x="16.5" y="12.5" width="4" height="7.5" rx="1" fill="none" stroke="currentColor" stroke-width="1.6"/></svg></span><b>الخليج</b><span class="cap">السعودية والإمارات والخليج</span><em id="e-gulf">—</em></a>
+    <a class="entry e-travel" href="jobs.html?travel=yes"><span class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.5 4.5 3.8 11.2l5.4 2.1 2.1 5.4L20.5 4.5Z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><path d="M9.2 13.3 20.5 4.5" stroke="currentColor" stroke-width="1.2" opacity=".55"/></svg></span><b>فرص سفر</b><span class="cap">بره مصر بتوفّر فيزا أو نقل</span><em id="e-travel">—</em></a>
+  </section>
+
+  <div class="statline" id="statline">
+    <span><b id="stat-jobs">—</b> وظيفة</span>
+    <span><b id="stat-eg">—</b> في مصر</span>
+    <span><b id="stat-gulf">—</b> في الخليج</span>
+    <span><b id="stat-travel">—</b> فرصة سفر</span>
+    <span><b id="stat-src">—</b> مصدر</span>
+    <span class="upd">آخر تحديث <b class="fb-t" id="stat-upd">—</b></span>
+  </div>
+
+  <section class="sect" id="treasure-sect" hidden>
+    <div class="sechead"><div><h2><span class="dot"></span>كنز النهاردة</h2><div class="sub">وظيفة واحدة تستاهل تشوفها — مرتب مكتوب وخبرة قليلة.</div></div>
+      <span class="pill" id="treasure-day">—</span></div>
+    <div class="jobs" id="treasure"></div>
+  </section>
+
+  <section class="sect">
+    <div class="sechead"><div><h2>أحدث الوظايف</h2><div class="sub">مرتبة بالأحدث من فيدات الشركات.</div></div>
+      <a class="more" href="jobs.html">شوف الكل ←</a></div>
+    <div class="jobs" id="latest"></div>
+  </section>
+
+  <section class="sect">
+    <div class="sechead"><div><h2>فرص السفر بالخارج</h2><div class="sub">وظايف بره مصر بتوفّر فيزا أو نقل سكن.</div></div>
+      <a class="more" href="jobs.html?travel=yes">شوف كل فرص السفر ←</a></div>
+    <div class="jobs" id="travel"></div>
+  </section>
+</main>
+<div id="site-footer"></div>
+<script>
+(function(){
+  function f(n){ return new Intl.NumberFormat('en-US').format(n||0); }
+  function set(id,v){ var e=document.getElementById(id); if(!e) return; if(typeof v==='number'){ e.textContent=f(v); } else { e.textContent=v; } }
+  function hide(id){ var e=document.getElementById(id); if(e) e.style.display='none'; }
+  fetch('data/meta.json',{cache:'no-cache'}).then(function(r){ return r.json(); }).then(function(m){
+    set('stat-jobs',m.jobs); set('stat-eg',m.egypt); set('stat-gulf',m.gulf); set('stat-travel',m.travel); set('stat-src',m.sources);
+    set('e-eg',m.egypt); set('e-gulf',m.gulf); set('e-travel',m.travel);
+    if(m.generatedAt){
+      var d=new Date(m.generatedAt);
+      var tm=new Intl.DateTimeFormat('ar-EG',{hour:'numeric',minute:'2-digit',timeZone:'Africa/Cairo'}).format(d);
+      var u=document.getElementById('stat-upd'); if(u) u.innerHTML='<bdi>'+tm+'</bdi>';
+    } else hide('stat-upd');
+    if(typeof m.postedToday==='number' && m.postedToday>0){
+      var pl=document.getElementById('todaypill'); if(pl){ var tn=document.getElementById('today-n'); if(tn) tn.textContent=f(m.postedToday); pl.hidden=false; }
+    }
+    document.dispatchEvent(new Event('stats:ready'));
+  }).catch(function(){ var s=document.getElementById('statline'); if(s) s.style.display='none'; });
+})();
+</script>
+<script src="assets/app.js?v=202612101956"></script></body></html>
