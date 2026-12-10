@@ -2,8 +2,8 @@ name: تحديث الفهرس
 
 on:
   schedule:
-    # ٨ص، ١م، ٦م، ١١م بتوقيت القاهرة (UTC+2)
-    - cron: '0 6,12,18 * * *'
+    # ٨ص، ٢م، ٨م، ١١م بتوقيت القاهرة (UTC+2)
+    - cron: '0 6,12,18,21 * * *'
   workflow_dispatch:
 
 permissions:
