@@ -20,7 +20,14 @@ fs.writeFileSync(DATA,JSON.stringify(keep));
 fs.writeFileSync(PENDING,JSON.stringify(pend.slice(0,8000)));
 let st={updatedAt:null,events:[],requests:{}}; try{ st=JSON.parse(fs.readFileSync(STATUS,'utf8')); }catch{}
 const day=new Date().toISOString().slice(0,10);
-st.gate={date:day,minDesc:MIN,maxAgeDays:MAX,published:keep.length,droppedOld,droppedThin,pending:pend.length,droppedOldBySource:bySrc,droppedThinBySource:thinBy};
+const prev=(st.gate&&st.gate.date===day)?st.gate:null;
+const addMaps=(a,b)=>{ const o={...(a||{})}; for(const [k,v] of Object.entries(b||{})) o[k]=(o[k]||0)+v; return o; };
+st.gate={date:day,minDesc:MIN,maxAgeDays:MAX,published:keep.length,
+  droppedOld:(prev?prev.droppedOld:0)+droppedOld,
+  droppedThin:(prev?prev.droppedThin:0)+droppedThin,
+  pending:pend.length,
+  droppedOldBySource:addMaps(prev&&prev.droppedOldBySource,bySrc),
+  droppedThinBySource:addMaps(prev&&prev.droppedThinBySource,thinBy)};
 st.updatedAt=new Date().toISOString();
 fs.writeFileSync(STATUS,JSON.stringify(st));
 console.log(JSON.stringify({published:keep.length,droppedOld,droppedThin,pending:pend.length,thinBy}));
