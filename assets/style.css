@@ -307,3 +307,9 @@ main,footer.site{position:relative;z-index:1}
   .amb i,.sparks i{animation:none}
   .sparks i{opacity:.35}
 }
+
+.snip.none{color:#6f747c;font-size:12.5px}
+.sumbox{margin-top:26px;padding:18px 18px 16px;border:1px solid var(--accLine);border-radius:14px;background:linear-gradient(180deg,rgba(201,178,140,.055),rgba(201,178,140,.015))}
+.sumhead{font-family:var(--disp);font-size:15px;color:var(--acc2);margin-bottom:10px}
+.sumtext{font-size:14.5px;line-height:1.95;color:var(--tx)}
+.sumbox .note{margin-top:2px}

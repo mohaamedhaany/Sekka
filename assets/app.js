@@ -55,7 +55,7 @@ function jobCard(j,opt={}){
         <span class="src">${esc(SRC[j.source]||j.source)}</span>
       </div>
     </div>
-    ${excerpt(j)?`<p class="snip" dir="auto">${esc(excerpt(j))}</p>`:''}
+    ${excerpt(j)?`<p class="snip" dir="auto">${esc(excerpt(j))}</p>`:`<p class="snip none">الوصف الكامل عند المصدر — اضغط التفاصيل.</p>`}
     <div class="foot">
       <div class="reasons">${(m&&m.reasons||[]).map(r=>`<span class="chip green">${esc(r)}</span>`).join('')}</div>
       <div style="display:flex;gap:16px;align-items:center">
@@ -246,7 +246,7 @@ function renderJobs(){
   const trackLabelOf=new Map(S.jobs.map(j=>[j.track,j.trackLabel]));
   const srcLabelOf=new Map(S.jobs.map(j=>[j.source,j.sourceLabel]));
   const countryOf=new Map();
-  for(const j of S.jobs){ if(!j.countryCode) continue; const lbl=j.countryCode==='WW'?'عن بعد (أي مكان)':(j.countryLabel||j.countryCode); const e=countryOf.get(j.countryCode)||{n:0,label:lbl}; e.n++; countryOf.set(j.countryCode,e); }
+  for(const j of S.jobs){ if(!j.countryCode||j.countryCode==='WW') continue; const e=countryOf.get(j.countryCode)||{n:0,label:j.countryLabel||j.countryCode}; e.n++; countryOf.set(j.countryCode,e); }
   const cityN=new Map(); for(const j of S.jobs){ if(!j.city) continue; cityN.set(j.city,(cityN.get(j.city)||0)+1); }
   const coN=new Map(); for(const j of S.jobs){ if(!j.company) continue; coN.set(j.company,(coN.get(j.company)||0)+1); }
   const OPT={
@@ -315,11 +315,13 @@ function renderJobs(){
       $$('.fopt',d).forEach(l=>{ const t=lc(l.querySelector('.fl-t').textContent); l.style.display=t.includes(q)?'':'none'; });
     });
   }
+  const GULFCC=['SA','AE','QA','KW','BH','OM'];
+  const rankOf=j=> j.countryCode==='EG'?0:(GULFCC.includes(j.countryCode)?1:(j.relocation?2:(j.remote==='remote'?3:4)));
   function draw(){
     const list=S.jobs.filter(j=>pass(j,null));
     const useMatch=hasProfile();
     const arr=list.map(j=>({j,m:useMatch?profileMatch(j):null}));
-    arr.sort((a,b)=> useMatch? (b.m.score-a.m.score)||((a.j.postedDays??999)-(b.j.postedDays??999)) : ((relevance(b.j,F.q)-relevance(a.j,F.q))||((a.j.postedDays??999)-(b.j.postedDays??999))));
+    arr.sort((a,b)=> useMatch? (b.m.score-a.m.score)||(rankOf(a.j)-rankOf(b.j))||((a.j.postedDays??999)-(b.j.postedDays??999)) : ((relevance(b.j,F.q)-relevance(a.j,F.q))||(rankOf(a.j)-rankOf(b.j))||((a.j.postedDays??999)-(b.j.postedDays??999))));
     const total=arr.length, pages=Math.max(1,Math.ceil(total/PAGE_SIZE));
     if(page>pages) page=pages;
     const from=total?((page-1)*PAGE_SIZE)+1:0, to=Math.min(total,page*PAGE_SIZE);
@@ -477,6 +479,11 @@ function skillChips(skills){
   return out.join('')||'<span class="muted small">مفيش مهارات واضحة في نص الوظيفة.</span>';
 }
 
+const SUMS={loaded:false,data:{}};
+async function sumFor(id){
+  if(!SUMS.loaded){ try{ const r=await fetch('data/sum.json',{cache:'force-cache'}); SUMS.data=await r.json(); }catch(e){ SUMS.data={}; } SUMS.loaded=true; }
+  return SUMS.data[id]||'';
+}
 function renderJob(){
   const id=new URLSearchParams(location.search).get('id');
   const j=S.jobs.find(x=>x.id===id);
@@ -503,6 +510,10 @@ function renderJob(){
          <a class="btn primary" href="${esc(j.url)}" target="_blank" rel="noopener">قدّم على المصدر الأصلي ↗</a>
          <a class="btn" href="${esc(j.url)}" target="_blank" rel="noopener">صفحة الوظيفة عند ${esc(j.sourceLabel)}</a>
        </div>
+       <div class="sumbox" id="job-sum">
+         <button class="btn" id="sum-btn" type="button">فهمني الوظيفة</button>
+         <div class="small muted" style="margin-top:9px">ملخص قصير بالعامية المصرية من نص الوظيفة نفسه — من غير أي حاجة مش مكتوبة فيه.</div>
+       </div>
        <div id="job-desc" style="margin-top:24px"><div class="small muted">بنحمّل الوصف الكامل…</div></div>
      </div>
    </div>
@@ -528,6 +539,16 @@ function renderJob(){
   const rest=$('#job-body').innerHTML;
   const idx=rest.indexOf('</aside>');
   if(idx>0) $('#job-body').innerHTML=rest;
+  const sbtn=document.getElementById('sum-btn');
+  if(sbtn) sbtn.onclick=async()=>{
+    sbtn.disabled=true; sbtn.textContent='بجهّز الملخص…';
+    const t=await sumFor(j.id);
+    const box=document.getElementById('job-sum');
+    if(!box) return;
+    box.innerHTML=t
+      ? `<div class="sumhead">فهمني الوظيفة</div><div class="sumtext">${esc(t).replace(/\n/g,'<br>')}</div>`
+      : `<div class="sumhead">فهمني الوظيفة</div><div class="note">الملخص لسه مش جاهز للوظيفة دي — بنولّده على دفعات وأولوية لمصر والخليج. الوصف الكامل تحت زي ما المصدر كتبه بالظبط.</div>`;
+  };
   descFor(j.id).then(txt=>{
     const box=document.getElementById('job-desc'); if(!box) return;
     const t=(txt||'').trim();
