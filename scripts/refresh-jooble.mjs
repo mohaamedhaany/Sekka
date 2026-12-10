@@ -1,0 +1,57 @@
+// Refreshes the Egypt slice of the index from the Jooble REST API.
+// Runs in GitHub Actions; the key comes from the JOOBLE_KEY repository secret.
+import fs from 'node:fs';
+const KEY=process.env.JOOBLE_KEY;
+if(!KEY){ console.error('JOOBLE_KEY missing'); process.exit(1); }
+const NOW=new Date();
+const DATA='data/jobs.json', META='data/meta.json';
+const SKILLS=[['React',/\breact(\.js|js)?\b/i],['Next.js',/next\.?js/i],['TypeScript',/typescript/i],['JavaScript',/javascript|\bjs\b/i],['Node.js',/node\.?js/i],['Vue',/\bvue\b/i],['Angular',/angular/i],['.NET',/\.net\b|asp\.net/i],['C#',/c#/i],['Java',/\bjava\b/i],['Spring',/spring/i],['Python',/\bpython\b/i],['Django',/django/i],['FastAPI',/fastapi/i],['PHP',/\bphp\b/i],['Laravel',/laravel/i],['Golang',/\bgolang\b/i],['Kotlin',/kotlin/i],['Swift',/\bswift\b/i],['Flutter',/flutter/i],['React Native',/react native/i],['Android',/android/i],['iOS',/\bios\b/i],['SQL',/\bsql\b/i],['PostgreSQL',/postgres/i],['MongoDB',/mongo/i],['Redis',/redis/i],['Docker',/docker/i],['Kubernetes',/kubernetes|k8s/i],['AWS',/\baws\b|amazon web services/i],['Azure',/\bazure\b/i],['GCP',/\bgcp\b|google cloud/i],['CI/CD',/ci\/cd|jenkins|github actions|gitlab ci/i],['Git',/\bgit\b/i],['Linux',/linux/i],['Terraform',/terraform/i],['REST APIs',/rest(ful)? api|\brest\b/i],['GraphQL',/graphql/i],['Microservices',/microservice/i],['Kafka',/kafka/i],['HTML/CSS',/html|css/i],['Tailwind',/tailwind/i],['Figma',/figma/i],['UI/UX',/ui\/ux|\bux\b|user experience/i],['Design Systems',/design system/i],['Prototyping',/prototyp/i],['Motion Graphics',/motion|animation/i],['SEO',/\bseo\b/i],['Google Ads',/google ads|adwords|google analytics/i],['Meta Ads',/meta ads|facebook ads/i],['Content Marketing',/content marketing|copywrit|content creation/i],['Social Media',/social media/i],['Brand Strategy',/brand/i],['CRM',/\bcrm\b|salesforce|hubspot/i],['Excel',/excel/i],['Power BI',/power bi/i],['Tableau',/tableau/i],['Data Analysis',/data analy|analytics/i],['Data Visualization',/data visuali|dashboard/i],['Machine Learning',/machine learning|\bml\b/i],['TensorFlow',/tensorflow/i],['PyTorch',/pytorch/i],['Pandas',/pandas/i],['Airflow',/airflow/i],['Spark',/spark/i],['ETL',/\betl\b|data pipeline/i],['NLP',/\bnlp\b|natural language/i],['Jira',/jira/i],['Agile/Scrum',/agile|scrum/i],['Testing',/unit test|automation|selenium|cypress|jest|\bqa\b|quality assurance/i],['Security',/security|penetration|infosec/i],['Accounting',/accounting|bookkeep|reconcil|payable|receivable/i],['Tax/VAT',/\bvat\b|\btax\b/i],['Audit',/audit/i],['Financial Reporting',/financial report|financial statement/i],['Odoo',/odoo/i],['SAP',/\bsap\b/i],['Recruitment',/recruit|talent acquisition/i],['HR Operations',/human resources|\bhr\b|people ops/i],['Payroll',/payroll/i],['Sales',/\bsales\b|business development|account manager/i],['Negotiation',/negotiat/i],['Customer Service',/customer service|customer support|call center/i],['English C1+',/\bc1\b|\bc2\b|fluent english/i],['Operations',/operations|logistics|supply chain|warehouse|procurement/i],['Project Management',/project manage|\bpmp\b/i],['AutoCAD',/autocad/i],['Civil/Structural',/civil|structural/i],['Mechanical',/mechanical/i],['Electrical',/electrical/i],['Payments',/payments?\b|fintech|checkout/i],['Fintech',/fintech|banking/i]];
+const TW={software:/developer|software|engineer|programmer|frontend|front-end|backend|back-end|full ?stack|devops|\bsre\b|mobile|android|\bios\b|flutter|\bqa\b|tester|\.net|java\b|php|python|react|node|golang|wordpress|integration|api|cloud|platform|infrastructure|security/i,data:/data analyst|data scien|business intelligence|\bbi\b|analytics|machine learning|artificial intelligence|\bai\b|database administrator|\bdba\b/i,design:/designer|design\b|ui\/ux|\bui\b|\bux\b|graphic|motion|art director|visual|brand design/i,marketing:/marketing|seo|social media|content|media buyer|digital|brand|communications|copywriter|growth/i,sales:/sales|business development|account manager|telesales|key account|partnerships|retail/i,support:/customer service|customer support|call center|contact center|customer care|technical support|help ?desk|customer success/i,finance:/accountant|finance|financial|audit|\btax\b|treasury|bookkeep|payroll|fp&a/i,hr:/human resources|\bhr\b|recruit|talent|personnel|people/i,operations:/operations|logistics|supply chain|warehouse|procurement|production|planner|inventory|shipping|fulfillment/i,engineering:/civil|mechanical|electrical|structural|architect|site engineer|hvac|maintenance|quantity survey/i};
+const TAR={software:'هندسة البرمجيات',data:'البيانات والذكاء الاصطناعي',design:'التصميم',marketing:'التسويق',sales:'المبيعات',support:'دعم العملاء',finance:'المالية والمحاسبة',hr:'الموارد البشرية',operations:'التشغيل واللوجستيات',engineering:'الهندسة',other:'وظائف أخرى'};
+const TRACK_ORDER=['software','data','design','marketing','sales','support','operations','finance','hr','engineering','other'];
+function trackOf(t){ let best='other',bs=0; for(const k of Object.keys(TW)){ if(TW[k].test(t)){ const s=(t.match(new RegExp(TW[k].source,'gi'))||[]).length; if(s>bs){bs=s;best=k;} } } return best; }
+function skillsOf(t){ const o=[]; for(const [n,re] of SKILLS) if(re.test(t)) o.push(n); return o; }
+function levelOf(title,extra=''){ const t=(title+' '+extra).toLowerCase();
+  if(/\b(principal|head of|director|vp|chief|cto|lead|staff)\b/.test(t)) return 'lead';
+  if(/\b(senior|sr\.?)\b/.test(t)) return 'senior';
+  if(/\b(junior|jr\.?|intern|trainee|fresh|graduate|entry)\b/.test(t)) return 'entry';
+  return 'mid'; }
+const EGYPT=/egypt|cairo|giza|alexandria|maadi|new cairo|nasr city|6th of october|sheikh zayed|smart village|zagazig|suez|tanta|mansoura|aswan|luxor|port said|ismailia/i;
+const BOARD_SRC=/joinrs|jobsbylevel|manatal|myworkdayjobs|smartrecruiters|zoho|teamtailor|breezy|energyjobsearch|borderlessdevs|talent\.com|indeed|wuzzuf|bayt|forasna|tanqeeb|jooble|gulftalent|laimoon|drjobs|jobzella|akhtaboot|oracle\.com|icims|recruitee|personio|bamboohr|jobvite|taleo|successfactors|workday|jazzhr|workable|greenhouse|lever|ashby/i;
+function brandFromDomain(s){ if(!s) return null; const d=String(s).toLowerCase(); if(BOARD_SRC.test(d)) return null; const parts=d.split('.').filter(Boolean); const lab=parts.length>1?parts[parts.length-2]:parts[0]; if(!lab||lab.length<3) return null; return lab.charAt(0).toUpperCase()+lab.slice(1); }
+const KEYWORDS=["software engineer","developer","frontend","backend","data analyst","data engineer","devops","machine learning","designer","ui ux","marketing","digital marketing","sales","accountant","finance","human resources","customer service","operations","logistics","civil engineer","mechanical engineer","electrical engineer","product manager","quality assurance","call center","pharmacist","nurse","teacher"];
+const jobs=JSON.parse(fs.readFileSync(DATA,'utf8'));
+const byId=new Map(jobs.map(j=>[j.id,j]));
+let added=0, updated=0, reqs=0;
+for(const kw of KEYWORDS){
+  if(reqs>=60) break;
+  const r=await fetch(`https://eg.jooble.org/api/${KEY}`,{method:'POST',headers:{'content-type':'application/json','user-agent':'sekka-index/1.0'},body:JSON.stringify({keywords:kw,location:'Egypt',page:'1',companysearch:'false'})});
+  reqs++;
+  if(r.status===429){ console.error('daily limit reached'); break; }
+  if(!r.ok){ console.error('http',r.status,kw); continue; }
+  const j=await r.json();
+  for(const x of (j.jobs||[])){
+    const loc=x.location||''; if(!EGYPT.test(loc)) continue;
+    const company=(x.company||'').trim()||brandFromDomain(x.source);
+    if(!company||/confidential|^n\/?a$/i.test(company)) continue;
+    const title=(x.title||'').trim(); if(!title) continue;
+    const days=x.updated? Math.max(0,Math.round((NOW-new Date(x.updated))/86400000)):null;
+    const rec={id:'jooble-'+x.id, source:'jooble', sourceLabel:'Jooble', company, title,
+      city:(loc.split(/[,(]/)[0]||'').trim(), country:'EG', remote:/remote|anywhere/i.test(loc)?'remote':'onsite', employment:x.type||'',
+      level:levelOf(title), postedAt:x.updated?new Date(x.updated).toISOString().slice(0,10):null, postedDays:days,
+      status:days===null?'unknown':days<=21?'open':'old', url:x.link, tags:[x.source].filter(Boolean),
+      track:trackOf(title+' '+(x.snippet||'')), skills:skillsOf(title+' '+(x.snippet||'')),
+      salary:(x.salary&&String(x.salary).trim())?String(x.salary).trim():null,
+      snippet:(x.snippet||'').replace(/\s+/g,' ').slice(0,200), desc:(x.snippet||'').slice(0,2000), sourceSite:x.source||null};
+    rec.trackLabel=TAR[rec.track]||TAR.other;
+    if(byId.has(rec.id)){ byId.set(rec.id,rec); updated++; } else { byId.set(rec.id,rec); added++; }
+  }
+}
+let dropped=0;
+for(const [id,j] of byId){ if(j.source==='jooble' && j.postedDays!==null && j.postedDays>60){ byId.delete(id); dropped++; } }
+const out=[...byId.values()];
+fs.writeFileSync(DATA,JSON.stringify(out));
+const meta=JSON.parse(fs.readFileSync(META,'utf8'));
+meta.generatedAt=NOW.toISOString(); meta.jobs=out.length; meta.egypt=out.filter(x=>x.country==='EG').length;
+fs.writeFileSync(META,JSON.stringify(meta,null,1));
+console.log(JSON.stringify({requests:reqs,added,updated,dropped,total:out.length,egypt:meta.egypt}));
