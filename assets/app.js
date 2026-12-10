@@ -245,6 +245,10 @@ function renderJobs(){
   const params=new URLSearchParams(location.search);
   const F={q:params.get('q')||''};
   for(const k of FK) F[k]=new Set(String(params.get(k)||'').split(',').map(s=>s.trim()).filter(Boolean));
+  const LVK='sekka.lastVisit';
+  const prevVisit=Number(localStorage.getItem(LVK)||0);
+  const daysSince=prevVisit?Math.max(1,Math.ceil((Date.now()-prevVisit)/86400000)):0;
+  F.fresh=params.get('fresh')==='1';
   const OPEN=new Set(), SQ={};
   let page=1;
   const lc=s=>String(s||'').toLowerCase();
@@ -282,6 +286,7 @@ function renderJobs(){
       for(const x of v){ if(sel.has(x)){ ok=true; break; } }
       if(!ok) return false;
     }
+    if(F.fresh && daysSince && !(j.postedDays!=null && j.postedDays<=daysSince)) return false;
     if(F.q){
       const words=lc(F.q).split(/\s+/).filter(w=>w.length>1);
       const hay=lc([j.title,j.company,j.city,j.countryLabel,j.trackLabel,(j.skills||[]).join(' '),j.snippet].join(' '));
@@ -293,6 +298,7 @@ function renderJobs(){
   function sync(){
     const p=new URLSearchParams();
     if(F.q) p.set('q',F.q);
+    if(F.fresh) p.set('fresh','1');
     for(const k of FK) if(F[k].size) p.set(k,[...F[k]].join(','));
     const s=p.toString();
     history.replaceState(null,'',s?location.pathname+'?'+s:location.pathname);
@@ -354,6 +360,21 @@ function renderJobs(){
     $('#facets').innerHTML=FK.map(k=>facetHTML(k,counts[k])).join('');
     applyFacetSearch();
     chips();
+    const nb=$('#newbar');
+    if(nb){
+      if(F.fresh){
+        nb.style.display='flex';
+        nb.innerHTML=`<span>بتراجع الجديد بس — ${daysSince?('آخر '+daysSince+' يوم'):'النهاردة'} · ${fmt(total)} وظيفة</span><button type="button" class="linkbtn" id="nb-clear">شوف الكل</button>`;
+        const c=$('#nb-clear'); if(c) c.onclick=()=>{ F.fresh=false; page=1; sync(); draw(); };
+      } else if(daysSince){
+        const freshN=S.jobs.filter(j=>j.postedDays!=null&&j.postedDays<=daysSince).length;
+        if(freshN){
+          nb.style.display='flex';
+          nb.innerHTML=`<span>${fmt(freshN)} وظيفة جديدة من آخر زيارة لك</span><button type="button" class="linkbtn" id="nb-go">ورّيني الجديد</button>`;
+          const g=$('#nb-go'); if(g) g.onclick=()=>{ F.fresh=true; page=1; sync(); draw(); };
+        } else nb.style.display='none';
+      } else nb.style.display='none';
+    }
   }
   function applyNL(raw){
     const nl=parseNL(raw);
@@ -390,7 +411,7 @@ function renderJobs(){
     if(ni){ ni.focus(); try{ ni.setSelectionRange(val.length,val.length); }catch(err){} }
   });
 
-  const clearAll=()=>{ for(const k of FK) F[k].clear(); page=1; sync(); draw(); };
+  const clearAll=()=>{ for(const k of FK) F[k].clear(); F.fresh=false; page=1; sync(); draw(); };
   const clearOne=(k,v)=>{ F[k].delete(v); page=1; sync(); draw(); };
   $('#understood').addEventListener('click',e=>{
     const rm=e.target.closest('.u.rm');
@@ -410,6 +431,7 @@ function renderJobs(){
   if($('#fclose')) $('#fclose').onclick=()=>setSheet(false);
   if($('#fback')) $('#fback').onclick=()=>setSheet(false);
   draw();
+  try{ localStorage.setItem(LVK,String(Date.now())); }catch(e){}
 }
 
 /* ---------- paths ---------- */

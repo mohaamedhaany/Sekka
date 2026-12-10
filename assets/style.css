@@ -313,3 +313,5 @@ main,footer.site{position:relative;z-index:1}
 .sumhead{font-family:var(--disp);font-size:15px;color:var(--acc2);margin-bottom:10px}
 .sumtext{font-size:14.5px;line-height:1.95;color:var(--tx)}
 .sumbox .note{margin-top:2px}
+
+.newbar{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 0 14px;padding:10px 14px;border:1px solid var(--accLine);border-radius:12px;background:var(--accSoft);color:var(--acc2);font-size:13px}
