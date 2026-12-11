@@ -37,8 +37,11 @@ async function callGemini(text){
     if(!r.ok){ last='http '+r.status+' '+m; if(goodModel===m) goodModel=null; if(r.status>=500) await new Promise(x=>setTimeout(x,1500)); continue; }
     const d=await r.json();
     const txt=d.candidates?.[0]?.content?.parts?.map(p=>p.text).join('')||'';
+    // رد الموديل ممكن ييجي JSON مقطوع أو مش سليم — منقفلش الشغل كله عشانه، بنجرّب اللي بعده
+    let parsed=null;
+    try{ parsed=JSON.parse(txt); }catch(e){ last='bad json '+m; if(goodModel===m) goodModel=null; continue; }
     goodModel=m; MODEL=m;
-    return JSON.parse(txt);
+    return parsed;
   }
   throw new Error(last);
 }
