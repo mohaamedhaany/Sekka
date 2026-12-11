@@ -1,0 +1,12 @@
+# مجدول احتياطي منفصل عن worker فاهمني. الخطوات في docs/cron-fallback.md
+name = "sekka-cron"
+main = "cron.js"
+compatibility_date = "2026-11-01"
+
+# ٥ دقايق بعد مواعيد مجدول GitHub (٦، ١٢، ١٨، ٢١ UTC) — لو GitHub اشتغل في :00
+# البوابة في الـworkflow بتتخطى النداء الاحتياطي، ولو ساكت النداء ده بيشغّل التحديث.
+[triggers]
+crons = ["5 6,12,18,21 * * *"]
+
+# السر بيتحط بأمر ومش بيتكتب هنا:
+#   npx wrangler secret put GITHUB_TOKEN --config worker/wrangler.cron.toml

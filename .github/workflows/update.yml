@@ -5,16 +5,59 @@ on:
     # ٨ص، ٢م، ٨م، ١١م بتوقيت القاهرة (UTC+2)
     - cron: '0 6,12,18,21 * * *'
   workflow_dispatch:
+    inputs:
+      force:
+        description: 'شغّل حتى لو فيه تحديث قريب'
+        type: boolean
+        default: false
 
 permissions:
   contents: write
+  actions: read
 
 concurrency:
   group: refresh-index
   cancel-in-progress: false
 
 jobs:
+  # بوابة التكرار: مهما اتنادى الـworkflow من كذا مصدر (مجدول GitHub، Cloudflare، إيد)،
+  # مش بيشتغل أكتر من مرة كل ٤ ساعات. عشان لو المصدرين اشتغلوا مع بعض مفيش سحب مكرر ولا كوميت مكرر.
+  guard:
+    runs-on: ubuntu-latest
+    outputs:
+      run: ${{ steps.check.outputs.run }}
+    steps:
+      - id: check
+        env:
+          GH_TOKEN: ${{ github.token }}
+          FORCE: ${{ inputs.force }}
+        run: |
+          if [ "$FORCE" = "true" ]; then
+            echo "run=true" >> "$GITHUB_OUTPUT"
+            echo "forced run"
+            exit 0
+          fi
+          since=$(date -u -d '4 hours ago' +%Y-%m-%dT%H:%M:%SZ)
+          curl -s -H "Authorization: Bearer $GH_TOKEN" \
+            "https://api.github.com/repos/${GITHUB_REPOSITORY}/actions/workflows/update.yml/runs?per_page=15" \
+            -o /tmp/runs.json
+          recent=$(jq -r --arg self "$GITHUB_RUN_ID" --arg since "$since" '
+            [.workflow_runs[]
+             | select((.id|tostring) != $self)
+             | select(.created_at >= $since)
+             | select(.status == "in_progress" or .status == "queued" or .conclusion == "success")]
+            | length' /tmp/runs.json)
+          echo "runs in last 4h: $recent (since $since)"
+          if [ "${recent:-0}" -gt 0 ]; then
+            echo "run=false" >> "$GITHUB_OUTPUT"
+            echo "skipped: a recent run already exists"
+          else
+            echo "run=true" >> "$GITHUB_OUTPUT"
+          fi
+
   refresh:
+    needs: guard
+    if: needs.guard.outputs.run == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
