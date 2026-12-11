@@ -79,6 +79,9 @@ const meta={...old,
   noexpAll:jobs.filter(isNoExp).length,
   shards:3};
 // مواعيد التحديث من نفس الـcron اللي بيشغّل الـworkflow، والعدّاد في الصفحة بيقراها من هنا.
+// ختم وقت بناء الفهرس هنا، مش عند سحب مصدر واحد: لو مصدر اتوقف أو خد rate limit
+// الشريط ما يفضلش يقول وقت قديم والفهرس متحدّث.
+meta.generatedAt=new Date().toISOString();
 const slotsUtc=slotsFromCron(cronFromWorkflow());
 meta.slotsUtc=slotsUtc;
 meta.nextRunAt=nextSlotUtc(new Date(meta.generatedAt||Date.now()),slotsUtc).toISOString();
