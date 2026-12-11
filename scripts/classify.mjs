@@ -27,13 +27,14 @@ const prompt=batch=>`أنت تصنّف وظائف لموقع توظيف مصري
 let goodModel=null;
 async function callGemini(text){
   const body=JSON.stringify({contents:[{parts:[{text}]}],generationConfig:{temperature:0.2,responseMimeType:'application/json'}});
-  const order=goodModel?[goodModel]:MODELS;
+  // لو الموديل اللي اشتغل قبل كده وقع (503 مثلاً) نجرّب باقي السلسلة بدل ما نقفل الشغل كله
+  const order=goodModel?[goodModel,...MODELS.filter(m=>m!==goodModel)]:MODELS;
   let last='no model';
   for(const m of order){
     const r=await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${m}:generateContent?key=${KEY}`,{
       method:'POST',headers:{'content-type':'application/json'},body});
     if(r.status===429) throw new Error('quota');
-    if(!r.ok){ last='http '+r.status+' '+m; continue; }
+    if(!r.ok){ last='http '+r.status+' '+m; if(goodModel===m) goodModel=null; if(r.status>=500) await new Promise(x=>setTimeout(x,1500)); continue; }
     const d=await r.json();
     const txt=d.candidates?.[0]?.content?.parts?.map(p=>p.text).join('')||'';
     goodModel=m; MODEL=m;
