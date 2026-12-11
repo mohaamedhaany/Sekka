@@ -57,6 +57,10 @@ async function bulkJobicy(){
   }
   report.jobicy=n; filled+=n;
 }
+// ⛔ Himalayas مقفول بقرار محمد (١١ ديسمبر ٢٠٢٦): صفحات الوظايف بترجع 403 لأي طلب مش من متصفح،
+// والـAPI مابيدعّمش فلترة (أي باراميتر بيرجع نفس الـfeed: ١٢٠ ألف وظيفة، ٢٠ في الصفحة)،
+// فمفيش طريقة نوصّل الوصف لوظيفة محددة. اللي كان بيعدّي كان صدفة من أول كل صفحة.
+// يرجع إمتى: لو Himalayas فتحت قراءة الصفحات أو ضافت بحث/فلترة في الـAPI.
 async function bulkHimalayas(){
   const mine=new Map((bySrc.himalayas||[]).map(j=>[norm(j.url),j])); let n=0;
   for(let offset=0;offset<2000;offset+=100){

@@ -4,6 +4,8 @@ import { applyGate } from './gate.mjs';
 const DATA='data/jobs.json', PENDING='data/pending.json', STATUS='data/status.json', PULLS='data/pulls.json';
 const MAX=Number(process.env.MAX_AGE_DAYS||45), MIN=Number(process.env.MIN_DESC||600);
 const BLOCKED=(process.env.BLOCKED_SOURCES||'smartrecruiters').split(',').filter(Boolean);
+// مصادر مقفولة في الباك لوج بس: المنشور منها بيفضل لحد ما يخلص عمره، والمعلّق بيتشال.
+const PEND_BLOCKED=(process.env.PENDING_BLOCKED_SOURCES||'').split(',').filter(Boolean);
 const jobs=JSON.parse(fs.readFileSync(DATA,'utf8'));
 let pending=[]; try{ pending=JSON.parse(fs.readFileSync(PENDING,'utf8')); }catch{}
 let pulls={}; try{ pulls=JSON.parse(fs.readFileSync(PULLS,'utf8')); }catch{}
@@ -15,7 +17,7 @@ for(const j of keep) byId.delete(j.id);
 for(const j of dropped.old) byId.delete(j.id);
 for(const j of dropped.gone) byId.delete(j.id);
 for(const j of dropped.blocked) byId.delete(j.id);
-const pend=[...byId.values()].filter(j=>!BLOCKED.includes(j.source)&&(j.postedDays??0)<=MAX);
+const pend=[...byId.values()].filter(j=>!BLOCKED.includes(j.source)&&!PEND_BLOCKED.includes(j.source)&&(j.postedDays??0)<=MAX);
 fs.writeFileSync(DATA,JSON.stringify(keep));
 fs.writeFileSync(PENDING,JSON.stringify(pend.slice(0,8000)));
 const cnt=list=>list.reduce((a,j)=>(a[j.source]=(a[j.source]||0)+1,a),{});

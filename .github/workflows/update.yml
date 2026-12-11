@@ -21,7 +21,7 @@ concurrency:
 
 jobs:
   # بوابة التكرار: مهما اتنادى الـworkflow من كذا مصدر (مجدول GitHub، Cloudflare، إيد)،
-  # مش بيشتغل أكتر من مرة كل ساعتين ونص. عشان لو المصدرين اشتغلوا مع بعض مفيش سحب مكرر ولا كوميت مكرر.
+  # مش بيشتغل أكتر من مرة كل ٢٠ دقيقة (بين المجدولين ٥ دقايق بس). عشان لو المصدرين اشتغلوا مع بعض مفيش سحب مكرر ولا كوميت مكرر.
   guard:
     runs-on: ubuntu-latest
     outputs:
@@ -37,9 +37,10 @@ jobs:
             echo "forced run"
             exit 0
           fi
-          # ٢.٥ ساعة: أقل من أقرب فاصل بين نوبتين (٣ ساعات)، عشان نوبة ٢٣:٠٠ ما تتشالش
-          # لما نوبة ٢٠:٠٠ تنجح. الاختبار scripts/test-schedule.mjs بيحرس الشرط ده.
-          since=$(date -u -d '150 minutes ago' +%Y-%m-%dT%H:%M:%SZ)
+          # ٢٠ دقيقة: البوابة وظيفتها تمنع السحب المكرر لما مجدول GitHub والمجدول الاحتياطي
+          # على Cloudflare يشتغلوا في نفس الوقت (بينهم ٥ دقايق). أي نافذة أوسع بتشيل نوبات
+          # كاملة، وده اللي كان بيحصل مع ٤ ساعات. الاختبار scripts/test-schedule.mjs بيحرس الشرط.
+          since=$(date -u -d '20 minutes ago' +%Y-%m-%dT%H:%M:%SZ)
           curl -s -H "Authorization: Bearer $GH_TOKEN" \
             "https://api.github.com/repos/${GITHUB_REPOSITORY}/actions/workflows/update.yml/runs?per_page=15" \
             -o /tmp/runs.json
@@ -91,8 +92,10 @@ jobs:
         run: node scripts/test-gate.mjs
       - name: بوابة النشر (وصف كامل + ٤٥ يوم)
         env:
-          # jooble مقفول — وظايفه المعلقة مش هتقدر تعدّي البوابة، فبتتشال بدل ما تفضل معلقة للأبد
+          # jooble وhimalayas مقفولين — وظايفهم المعلقة مش هتقدر تعدّي البوابة، فبتتشال بدل ما تفضل معلقة للأبد
           BLOCKED_SOURCES: smartrecruiters,jooble
+          # himalayas مقفول في الباك لوج بس: المنشور منه بيفضل لحد ما يخلص عمره
+          PENDING_BLOCKED_SOURCES: himalayas
         run: node scripts/prune.mjs
       - name: تقسيم الشاردات وإحصائيات meta
         run: node scripts/gen-list.mjs
