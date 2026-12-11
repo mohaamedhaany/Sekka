@@ -4,7 +4,7 @@ import { applyGate, ageInDays } from './gate.mjs';
 
 const now = new Date('2026-12-10T21:00:00Z');
 const daysAgo = n => new Date(now.getTime() - n * 86400000).toISOString().slice(0, 10);
-const job = (o) => ({ id: o.id, source: o.source || 'workable', postedAt: o.postedAt === null ? null : (o.postedAt ?? daysAgo(o.days ?? 1)), descLen: o.descLen ?? 900, postedDays: o.postedDays ?? null, lastSeenAt: o.lastSeenAt ?? now.toISOString() });
+const job = (o) => ({ id: o.id, source: o.source || 'workable', title: o.title ?? 'مطور برمجيات', postedAt: o.postedAt === null ? null : (o.postedAt ?? daysAgo(o.days ?? 1)), descLen: o.descLen ?? 900, postedDays: o.postedDays ?? null, lastSeenAt: o.lastSeenAt ?? now.toISOString() });
 
 const results = [];
 const t = (name, fn) => { try { fn(); results.push([name, 'PASS']); } catch (e) { results.push([name, 'FAIL: ' + e.message]); } };
@@ -34,7 +34,7 @@ t('partial or 429 pull keeps everything and records the incomplete pull', () => 
 });
 
 t('undated job is kept and bucketed separately, never age-compared', () => {
-  const j = { id: 'nodate', source: 'jooble', postedAt: null, postedDays: 999, descLen: 900 };
+  const j = { id: 'nodate', source: 'jooble', title: 'محاسب', postedAt: null, postedDays: 999, descLen: 900 };
   const r = applyGate([j], { now, pulls: {} });
   assert.equal(r.keep.length, 1);
   assert.equal(r.undated.length, 1);
@@ -53,6 +53,23 @@ t('thin description goes to pending, not published', () => {
   const r = applyGate([j], { now, pulls: {} });
   assert.equal(r.keep.length, 0);
   assert.equal(r.dropped.thin.length, 1);
+});
+
+t('job with a numeric-only title is not published', () => {
+  const j = job({ id: 'numeric-title', days: 3, descLen: 1800 });
+  j.title = 10735;
+  const r = applyGate([j], { now, pulls: {} });
+  assert.equal(r.keep.length, 0, 'a bare number is not a title');
+  assert.equal(r.dropped.title.length, 1, 'should land in the title bucket');
+});
+
+t('one-letter and symbol titles are rejected, real short titles are kept', () => {
+  const one = job({ id: 'one', days: 3, descLen: 1800 }); one.title = 'A';
+  const sym = job({ id: 'sym', days: 3, descLen: 1800 }); sym.title = '★ ★';
+  const ok = job({ id: 'ok', days: 3, descLen: 1800 }); ok.title = 'مطور';
+  const r = applyGate([one, sym, ok], { now, pulls: {} });
+  assert.equal(r.keep.length, 1, 'only the real title survives');
+  assert.equal(r.dropped.title.length, 2);
 });
 
 for (const [n, s] of results) console.log(s.padEnd(6), n);

@@ -49,7 +49,7 @@ for(let i=0;i<boards.length;i+=2){
     const desc=clean(o.description);
     const pub=o.published_at?new Date(o.published_at):null;
     const rec={id:'recruitee-'+slug+'-'+(o.id||o.guid||o.sharing_title), source:'recruitee', sourceLabel:'Recruitee',
-      company:o.company_name||slug, title:o.position||o.title||'', city, country:'Egypt', countryCode:'EG', countryLabel:'مصر',
+      company:o.company_name||slug, title:(()=>{const c=[o.title,o.position,o.sharing_title,o.name].map(v=>String(v==null?'':v).trim()).filter(Boolean);return c.find(v=>/[A-Za-z\u0600-\u06FF]/.test(v))||'';})(), city, country:'Egypt', countryCode:'EG', countryLabel:'مصر',
       remote:o.remote?'remote':(o.hybrid?'hybrid':(o.on_site?'on_site':'')), employment:o.employment_type_code||'', level:null,
       postedAt:pub?pub.toISOString().slice(0,10):null, postedDays:pub?Math.max(0,Math.floor((now-pub.getTime())/86400000)):null,
       status:'open', url:o.careers_url||`https://${slug}.recruitee.com/o/${o.slug||''}`, tags:o.department?[o.department]:[],

@@ -10,6 +10,7 @@ let pulls={}; try{ pulls=JSON.parse(fs.readFileSync(PULLS,'utf8')); }catch{}
 const {keep,undated,dropped}=applyGate(jobs,{maxAge:MAX,minDesc:MIN,blocked:BLOCKED,pulls});
 const byId=new Map(pending.map(j=>[j.id,j]));
 for(const j of dropped.thin) byId.set(j.id,j);
+for(const j of dropped.title||[]) byId.set(j.id,j);
 for(const j of keep) byId.delete(j.id);
 for(const j of dropped.old) byId.delete(j.id);
 for(const j of dropped.gone) byId.delete(j.id);
@@ -28,11 +29,13 @@ st.gate={date:day,minDesc:MIN,maxAgeDays:MAX,published:keep.length,
   droppedThin:(prev?prev.droppedThin:0)+dropped.thin.length,
   droppedGone:(prev?prev.droppedGone:0)+dropped.gone.length,
   droppedBlocked:(prev?prev.droppedBlocked:0)+dropped.blocked.length,
+  droppedTitle:(prev?prev.droppedTitle:0)+(dropped.title||[]).length,
   pending:pend.length, undated:undated.length,
   droppedOldBySource:addMaps(prev&&prev.droppedOldBySource,cnt(dropped.old)),
   droppedThinBySource:addMaps(prev&&prev.droppedThinBySource,cnt(dropped.thin)),
   droppedGoneBySource:addMaps(prev&&prev.droppedGoneBySource,cnt(dropped.gone)),
   droppedBlockedBySource:addMaps(prev&&prev.droppedBlockedBySource,cnt(dropped.blocked)),
+  droppedTitleBySource:addMaps(prev&&prev.droppedTitleBySource,cnt(dropped.title||[])),
   incompletePulls:incomplete};
 st.updatedAt=new Date().toISOString();
 fs.writeFileSync(STATUS,JSON.stringify(st));

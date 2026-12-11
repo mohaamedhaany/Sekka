@@ -12,6 +12,16 @@ export function ageInDays(postedAt, now = new Date()) {
   return Math.max(0, Math.floor((today - d.getTime()) / 86400000));
 }
 
+// عنوان مالوش كلمات حقيقية (أرقام بس، حرف واحد، رموز) مش وظيفة — بيتشال زي الوصف الناقص.
+// الشرط: ٣ حروف على الأقل، وفيه حرف لاتيني أو عربي واحد على الأقل.
+export function titleOk(t) {
+  const s = String(t == null ? '' : t).trim();
+  if (!s) return false;
+  const letters = s.replace(/[^0-9A-Za-z\u0600-\u06FF]/g, '');
+  if (letters.length < 3) return false;
+  return /[A-Za-z\u0600-\u06FF]/.test(s);
+}
+
 export function applyGate(jobs, opts = {}) {
   const now = opts.now || new Date();
   const maxAge = opts.maxAge ?? 45;
@@ -19,7 +29,7 @@ export function applyGate(jobs, opts = {}) {
   const blocked = new Set(opts.blocked || []);
   const pulls = opts.pulls || {};
   const keep = [], pending = [], undated = [];
-  const dropped = { old: [], thin: [], blocked: [], gone: [] };
+  const dropped = { old: [], thin: [], title: [], blocked: [], gone: [] };
   for (const j of jobs) {
     if (blocked.has(j.source)) { dropped.blocked.push(j); continue; }
     const days = ageInDays(j.postedAt, now);
@@ -31,6 +41,7 @@ export function applyGate(jobs, opts = {}) {
       dropped.gone.push(j); continue;          // اختفت من مصدر اتسحب كامل
     }
     if (!((j.descLen || 0) >= minDesc)) { dropped.thin.push(j); continue; }
+    if (!titleOk(j.title)) { dropped.title.push(j); continue; }
     keep.push(j);
   }
   return { keep, pending, undated, dropped };
