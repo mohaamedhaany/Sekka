@@ -30,10 +30,10 @@
  "qcursor": 59,
  "postedToday": 23,
  "noexpEG": 132,
- "noexpAll": 278,
+ "noexpAll": 357,
  "limits": {
   "windowDays": 7,
-  "updatedAt": "2026-12-11T10:51:14.841Z",
+  "updatedAt": "2026-12-11T12:38:36.531Z",
   "sources": {
    "jooble": {
     "requests": 51,
