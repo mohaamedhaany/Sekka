@@ -137,7 +137,8 @@ async function boot(){
   const h=document.getElementById('site-header'); if(h) h.innerHTML=header(page);
   const f=document.getElementById('site-footer'); if(f) f.innerHTML=footer();
   const paint=()=>{ if(page==='home'){ renderHome(); renderTreasure(); } else if(page==='jobs') renderJobs(); else if(page==='paths') renderPaths(); else if(page==='path') renderPath(); else if(page==='job') renderJob(); else if(page==='gov') renderGov(); else if(page==='govindex') renderGovIndex(); else if(page==='plans') renderPlans(); };
-  const shard=async n=>{ try{ const r=await fetch('data/list-'+n+'.json'); return await r.json(); }catch(e){ return null; } };
+  // نفس كسر الكاش بتاع jobs.json: من غير كده المتصفح/الشبكة بيخدموا شارد قديم بعد كل تحديث
+  const shard=async n=>{ try{ const r=await fetch('data/list-'+n+'.json?v='+Date.now(),{cache:'no-cache'}); return await r.json(); }catch(e){ return null; } };
   if(page==='gov'){
     try{ const pr=await fetch('data/paths.json'); S.paths=await pr.json(); }catch(e){}
     paint(); return;
