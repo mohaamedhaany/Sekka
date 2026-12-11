@@ -73,6 +73,8 @@ for(const n of Object.keys(cache)) fs.writeFileSync(`${AI_DIR}/${n}.json`,JSON.s
 let lv={}; for(const j of jobs){ const r=shard(shardOf(j.id))[j.id]; if(r){ if(r.level){ j.level=r.level; j.levelSrc='ai'; } if(r.ar) j.arTitle=r.ar; if(r.reqs&&r.reqs.length) j.reqs=r.reqs; } else if(j.level){ j.levelSrc=j.levelSrc||'heuristic'; } }
 fs.writeFileSync(DATA,JSON.stringify(jobs));
 let st={}; try{ st=JSON.parse(fs.readFileSync(STATUS,'utf8')); }catch{}
-st.ai={date:new Date().toISOString().slice(0,10),model:MODEL,requests:used,jobsFilled:filled,remaining:todo.length-filled,stopped:stop};
+// الباقي بيتحسب من الملف اللي في إيدنا دلوقتي، مش من todo اللي اتقرا قبل الفلترة.
+const stillTodo=jobs.filter(j=>(j.descLen||0)>=600&&!shard(shardOf(j.id))[j.id]).length;
+st.ai={date:new Date().toISOString().slice(0,10),model:MODEL,requests:used,jobsFilled:filled,remaining:stillTodo,stopped:stop};
 fs.writeFileSync(STATUS,JSON.stringify(st));
 console.log(JSON.stringify({requests:used,jobsFilled:filled,remaining:todo.length-filled,stopped:stop}));

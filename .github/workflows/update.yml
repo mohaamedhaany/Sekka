@@ -67,10 +67,9 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '20'
-      - name: وظايف مصر من Jooble
-        env:
-          JOOBLE_KEY: ${{ secrets.JOOBLE_KEY }}
-        run: node scripts/refresh-jooble.mjs
+      # Jooble متوقف بقرار محمد (١١ ديسمبر ٢٠٢٦): الـAPI بيرجع snippet قصير بس، وصفحاته بترجع 403
+      # لأي طلب مش من متصفح، فمفيش وظيفة منه تعدّي بوابة الـ٦٠٠ حرف. كان بياخد ٧٥ طلب في اليوم
+      # وبينشر صفر وظيفة. يرجع لو Jooble فتح وصف كامل في الـAPI أو سمح بقراءة صفحاته.
       - name: وظايف مصر من بوردات Teamtailor
         run: node scripts/refresh-teamtailor.mjs
       - name: وظايف مصر من بوردات Recruitee
@@ -91,6 +90,9 @@ jobs:
       - name: اختبارات بوابة النشر
         run: node scripts/test-gate.mjs
       - name: بوابة النشر (وصف كامل + ٤٥ يوم)
+        env:
+          # jooble مقفول — وظايفه المعلقة مش هتقدر تعدّي البوابة، فبتتشال بدل ما تفضل معلقة للأبد
+          BLOCKED_SOURCES: smartrecruiters,jooble
         run: node scripts/prune.mjs
       - name: تقسيم الشاردات وإحصائيات meta
         run: node scripts/gen-list.mjs

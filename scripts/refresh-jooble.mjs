@@ -1,3 +1,8 @@
+// ⛔ متوقف بقرار محمد (١١ ديسمبر ٢٠٢٦) — الـworkflow مش بينده الملف ده.
+// السبب: Jooble بيرجع snippet قصير بس، وصفحاته (eg.jooble.org) بترجع 403 لأي طلب مش من متصفح،
+// فمفيش وظيفة منه تعدّي بوابة الـ٦٠٠ حرف. النتيجة كانت ٧٥ طلب في اليوم وصفر وظيفة منشورة.
+// يرجع إمتى: لو Jooble ضاف الوصف الكامل في الـAPI، أو سمح بقراءة صفحات الوظايف،
+// أو لو محمد قرر ينشر وظايفه بوصف مختصر معلَّم (ده بيكسر قاعدة الـ٦٠٠ حرف).
 // Refreshes the Egypt slice of the index from the Jooble REST API.
 // Runs in GitHub Actions; the key comes from the JOOBLE_KEY repository secret.
 import fs from 'node:fs';

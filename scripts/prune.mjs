@@ -15,7 +15,7 @@ for(const j of keep) byId.delete(j.id);
 for(const j of dropped.old) byId.delete(j.id);
 for(const j of dropped.gone) byId.delete(j.id);
 for(const j of dropped.blocked) byId.delete(j.id);
-const pend=[...byId.values()].filter(j=>(j.postedDays??0)<=MAX);
+const pend=[...byId.values()].filter(j=>!BLOCKED.includes(j.source)&&(j.postedDays??0)<=MAX);
 fs.writeFileSync(DATA,JSON.stringify(keep));
 fs.writeFileSync(PENDING,JSON.stringify(pend.slice(0,8000)));
 const cnt=list=>list.reduce((a,j)=>(a[j.source]=(a[j.source]||0)+1,a),{});
