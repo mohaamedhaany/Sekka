@@ -522,13 +522,17 @@
       if (s.pay && s.pay.min && (j.salaryNum || 0) >= s.pay.min) sc += 3;
       return { sc: sc, hits: hits };
     }
+    // الترتيب: البلد اللي المستخدم سمّاه الأول. لو مسمّاش بلد، مصر الأول.
+    // وبعدين الشغل عن بعد، وبعدين الباقي. الأحدث/الأنسب بيفصلوا جوه نفس المجموعة.
+    var countryNamed = !!(s.country && s.country.length);
     function rankOf(j) {
-      var G = ['SA', 'AE', 'QA', 'KW', 'BH', 'OM'];
+      if (countryNamed) {
+        if (s.country.indexOf(j.countryCode || '') !== -1) return 0;
+        return j.remote === 'remote' ? 1 : 2;
+      }
       if (j.countryCode === 'EG') return 0;
-      if (G.indexOf(j.countryCode) !== -1) return 1;
-      if (j.relocation) return 2;
-      if (j.remote === 'remote') return 3;
-      return 4;
+      if (j.remote === 'remote') return 1;
+      return 2;
     }
     function run(st, useGate) {
       var base = [];
@@ -662,7 +666,7 @@
       if (seen[key]) continue;
       seen[key] = 1; uniq.push(jj);
     }
-    return { items: uniq, total: uniq.length, mode: mode, dropped: dropped, useless: useless, payRelaxed: payRelaxed, thin: thin, beforeCount: beforeCount, kindRelaxed: kindRelaxed, gateDropped: dropped.indexOf('terms') !== -1 };
+    return { items: uniq, total: uniq.length, mode: mode, dropped: dropped, useless: useless, payRelaxed: payRelaxed, thin: thin, beforeCount: beforeCount, kindRelaxed: kindRelaxed, countryNamed: countryNamed, gateDropped: dropped.indexOf('terms') !== -1 };
   }
 
   return {

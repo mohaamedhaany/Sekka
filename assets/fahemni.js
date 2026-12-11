@@ -154,16 +154,25 @@
     } else if (RES.dropped.length) {
       notes.push({ t: 'مفيش نتايج بكل الفلاتر — شلت «' + (dropLabel[RES.dropped[0]] || RES.dropped[0]) + '» مؤقتاً عشان تلاقي حاجة.', cls: 'warn', restore: RES.dropped[0] });
     }
-    if (ST.pay && !(RES.thin && RES.dropped[0] === 'pay')) notes.push({ t: 'المرتب معلن في ' + fmt(SAL_N()) + ' وظيفة بس من ' + fmt(jobs().length) + ' — بنوريك اللي مرتبه معلوم.', cls: '' });
-    if (ST.pay && ST.pay.min) notes.push({ t: 'بندوّر على مرتب ' + fmt(ST.pay.min) + ' ' + curLabel(ST.pay.cur) + ' أو أكتر جوه نفس العملة — مش بنحوّل بين العملات.', cls: '' });
-    if (RES.payRelaxed && ST.pay && ST.pay.min) notes.push({ t: 'مفيش وظيفة مرتبها المعلن ' + fmt(ST.pay.min) + ' ' + curLabel(ST.pay.cur) + ' أو أكتر — دي الوظايف اللي مرتبها معلن، بعملاتها زي ما هي.', cls: 'warn' });
-    if (ST.pay && ST.pay.min && RES.total && RES.total < 5) {
-      var altC = otherCurrency(ST.pay.cur, ST.pay.min);
-      notes.push({
-        t: 'مرتب معلن بال' + curLabel(ST.pay.cur) + ': ' + fmt(RES.total) + ' وظيفة بس.' + (altC ? ' عندنا ' + fmt(altC.n) + ' وظيفة كمان مرتبها معلن بال' + curLabel(altC.cur) + '.' : ''),
-        cls: 'warn',
-        swap: altC ? { cur: altC.cur, label: 'شوفهم بال' + curLabel(altC.cur) } : null
-      });
+    // ملاحظات المرتب: مبنعرضش تنبيهين متناقضين مع بعض.
+    // لو الفلتر اتشال أصلاً، أو اتوسّع (رقم مفيش له نتايج) — سطر واحد بس.
+    var payDropped = (RES.dropped || []).indexOf('pay') !== -1;
+    var payActive = !!ST.pay && !payDropped;
+    if (payActive && RES.payRelaxed && ST.pay.min) {
+      notes.push({ t: 'مفيش وظيفة مرتبها المعلن ' + fmt(ST.pay.min) + ' ' + curLabel(ST.pay.cur) + ' — بنوريك الوظايف اللي مرتبها معلن (' + fmt(RES.total) + ') بعملاتها زي ما هي.', cls: 'warn', unset: 'pay', unsetLabel: 'شيل «المرتب»' });
+    } else if (payActive) {
+      notes.push({ t: 'المرتب معلن في ' + fmt(SAL_N()) + ' وظيفة بس من ' + fmt(jobs().length) + ' — بنوريك اللي مرتبه معلوم.', cls: '' });
+      if (ST.pay.min) {
+        notes.push({ t: 'بندوّر على مرتب ' + fmt(ST.pay.min) + ' ' + curLabel(ST.pay.cur) + ' أو أكتر جوه نفس العملة — مش بنحوّل بين العملات.', cls: '' });
+        if (RES.total && RES.total < 5) {
+          var altC = otherCurrency(ST.pay.cur, ST.pay.min);
+          notes.push({
+            t: 'مرتب معلن بال' + curLabel(ST.pay.cur) + ': ' + fmt(RES.total) + ' وظيفة بس.' + (altC ? ' عندنا ' + fmt(altC.n) + ' وظيفة كمان مرتبها معلن بال' + curLabel(altC.cur) + '.' : ''),
+            cls: 'warn',
+            swap: altC ? { cur: altC.cur, label: 'شوفهم بال' + curLabel(altC.cur) } : null
+          });
+        }
+      }
     }
     if (RES.kindRelaxed) notes.push({ t: 'مفيش وظايف مسجّلة بنوع الدوام ده، فبنوريك الوظايف اللي مكتوب في وصفها نفس الكلمة.', cls: 'warn' });
     if (RES.useless && RES.useless.length) notes.push({ t: 'شلت «' + (dropLabel[RES.useless[0]] || RES.useless[0]) + '» لأن لوحده بيشيل أقل من ١٠٪ من الوظايف — يعني مش بيفلتر.', cls: 'warn', restore: RES.useless[0] });
@@ -172,12 +181,15 @@
     $('#fh-note').innerHTML = notes.map(function (n) {
       return '<div class="fh-note ' + n.cls + '"><span>' + esc(n.t) + '</span>' +
         (n.restore && n.restore !== 'terms' ? '<button type="button" class="linkbtn" data-restore="' + n.restore + '">رجّع «' + (dropLabel[n.restore] || 'الفلتر') + '»</button>' : '') +
-        (n.swap ? '<button type="button" class="linkbtn" data-swap="' + n.swap.cur + '">' + esc(n.swap.label) + '</button>' : '') + '</div>';
+        (n.swap ? '<button type="button" class="linkbtn" data-swap="' + n.swap.cur + '">' + esc(n.swap.label) + '</button>' : '') +
+        (n.unset ? '<button type="button" class="linkbtn" data-unset="' + n.unset + '">' + esc(n.unsetLabel || 'شيل') + '</button>' : '') + '</div>';
     }).join('');
     var rs = document.querySelector('[data-restore]');
     if (rs) rs.onclick = function () { restore(rs.dataset.restore); };
     var sw = document.querySelector('[data-swap]');
     if (sw) sw.onclick = function () { ST.pay = { min: ST.pay.min, cur: sw.dataset.swap }; PAGE = 1; render(); };
+    var un = document.querySelector('[data-unset]');
+    if (un) un.onclick = function () { if (un.dataset.unset === 'pay') ST.pay = null; PAGE = 1; render(); };
 
     // نتايج
     if (!RES.total) {
@@ -191,6 +203,18 @@
     var from = (PAGE - 1) * PAGE_SIZE, to = Math.min(RES.total, from + PAGE_SIZE);
     $('#fh-resbar').hidden = false;
     $('#fh-count').textContent = fmt(RES.total) + ' وظيفة';
+    var orderEl = document.querySelector('#fh-resbar .small');
+    if (orderEl) {
+      var fullOrder = RES.countryNamed
+        ? 'الترتيب: البلد اللي اخترته الأول، وبعدين الشغل عن بعد، وبعدين الأنسب لكلامك، وبعدين الأحدث'
+        : 'الترتيب: مصر الأول، وبعدين الشغل عن بعد، وبعدين الأنسب لكلامك، وبعدين الأحدث';
+      var shortOrder = RES.countryNamed ? 'البلد الأول' : 'مصر الأول';
+      orderEl.textContent = shortOrder;
+      orderEl.title = fullOrder;
+      orderEl.setAttribute('role', 'button');
+      orderEl.setAttribute('tabindex', '0');
+      orderEl.onclick = function () { orderEl.textContent = orderEl.textContent === shortOrder ? fullOrder : shortOrder; };
+    }
     $('#fh-list').innerHTML = RES.items.slice(from, to).map(card).join('');
     var pager = function (id) {
       var el = $(id);

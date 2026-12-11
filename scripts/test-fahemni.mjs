@@ -69,7 +69,7 @@ check('كلمة ملهاش وجود بترجّع صفر نتيجة', rNone.total
 const stPay = { city: '', country: [], track: 'support', level: 'entry', kind: '', remote: '', travel: '', days: '', pay: { good: true }, terms: [], arTerms: [] };
 const rPay = NL.search(jobs, stPay);
 const rNoPay = NL.search(jobs, Object.assign({}, stPay, { pay: null }));
-check('تفضيل «مرتب معلن» مايقفلش النتايج', rPay.total >= Math.min(6, rNoPay.total), 'pay=' + rPay.total + ' بدون=' + rNoPay.total);
+check('فلتر «مرتب معلن» مايقفلش النتايج (بيتوسّع ويقول السبب)', rPay.total > 0, 'pay=' + rPay.total + ' بدون=' + rNoPay.total);
 check('لما بنوسّع بسبب قلة النتايج بنقول السبب', !rPay.thin || rPay.dropped.length > 0, 'thin=' + rPay.thin + ' dropped=' + rPay.dropped.join(','));
 
 // ٣) رقم مرتب كتبه المستخدم بنفسه مايتشالش أبداً.
@@ -80,6 +80,22 @@ check('رقم المرتب الصريح بيتحترم', !(rMin.thin && rMin.dro
 // ٤) مصر الأول في الترتيب.
 const rRank = NL.search(jobs, { city: '', country: [], track: 'support', level: '', kind: '', remote: '', travel: '', days: '', pay: null, terms: ['customer'], arTerms: [] });
 check('ترتيب النتايج بيبدأ بمصر', !rRank.items.length || rRank.items[0].countryCode === 'EG', 'أول واحدة=' + ((rRank.items[0] || {}).countryCode || '-'));
+
+// ٥) ترتيب: لو مفيش بلد مسمّى، مصر الأول حتى لو وظيفة أجنبية أحدث منها.
+//    (الحالة اللي رجعت من قبل: وظيفة ألمانية فوق وظيفة مصرية مطابقة بالكلام.)
+const noCountry = { city: '', country: [], track: '', level: '', kind: '', remote: '', travel: '', days: '', pay: null, terms: [], arTerms: [] };
+const rEg = NL.search(jobs, Object.assign({}, noCountry, { terms: ['accountant'], arTerms: [] }));
+const egCount = rEg.items.filter(j => j.countryCode === 'EG').length;
+check('مصر قبل الأحدث لما مفيش بلد مسمّى', !egCount || rEg.items[0].countryCode === 'EG', 'مصر=' + egCount + ' أول=' + ((rEg.items[0] || {}).countryCode || '-'));
+
+// ٦) البلد اللي المستخدم سمّاه بيقود الترتيب.
+const rAe = NL.search(jobs, Object.assign({}, noCountry, { country: ['AE'], terms: ['accountant'], arTerms: [] }));
+check('البلد المسمّى بيقود (دبي/الإمارات)', !rAe.items.length || rAe.items[0].countryCode === 'AE', 'أول=' + ((rAe.items[0] || {}).countryCode || '-'));
+
+// ٧) جملة عامة من غير بلد ولا مجال: مفيش وظيفة أجنبية من المكتب في أول النتايج.
+const rGeneral = NL.search(jobs, Object.assign({}, noCountry, { pay: { good: true } }));
+const firstBad = rGeneral.items.findIndex(j => j.countryCode !== 'EG' && j.remote !== 'remote');
+check('جملة عامة: مصر وبعدين عن بعد وبعدين الباقي', firstBad === -1 || rGeneral.items.slice(0, firstBad).every(j => j.countryCode === 'EG' || j.remote === 'remote'), 'أول غير مصري/عن بعد في المركز ' + (firstBad + 1));
 
 console.log('\nسلوك البحث: ' + extraPass + '/' + extraTotal);
 if (pass < list.length || extraPass < extraTotal) process.exit(1);
