@@ -98,7 +98,7 @@ async function oneWorkable(j){
     // روابط قصيرة apply.workable.com/j/XXXX ملهاش اسم حساب — الـredirect بيقول اسمه
     const sh=/apply\.workable\.com\/j\/([A-Z0-9]+)/.exec(j.url||''); if(!sh) return 0;
     code=sh[1];
-    try{ const r=await fetch('https://apply.workable.com/j/'+code,{headers:UA,redirect:'manual'}); const loc=r.headers.get('location')||''; const mm=/apply\.workable\.com\/([^/]+)\/j\//.exec(loc); acct=mm&&mm[1]; }catch(e){ return 0; }
+    try{ const r=await fetch('https://apply.workable.com/j/'+code,{headers:UA,redirect:'manual'}); const loc=r.headers.get('location')||''; const mm=/(?:https:\/\/apply\.workable\.com)?\/([^/]+)\/j\//.exec(loc); acct=mm&&mm[1]; }catch(e){ return 0; }
     if(!acct) return 0;
   }
   const d=await get(`https://apply.workable.com/api/v1/accounts/${acct}/jobs/${code}`);

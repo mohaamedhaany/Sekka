@@ -89,4 +89,14 @@ delete meta.slots;
 fs.writeFileSync(`${OUT}/meta.json`,JSON.stringify(meta,null,1));
 const kb=p=>Math.round(fs.statSync(`${OUT}/${p}`).size/1024);
 console.log(JSON.stringify({brandNew,meta,sizes:{s0:kb('list-0.json'),s1:kb('list-1.json'),s2:kb('list-2.json'),jobs:kb('jobs.json')}}));
+// «الباقي» في التصنيف بيتحسب على اللي اتنشر فعلاً بعد الفلترة، مش على jobs.json اللي قبل prune.
+try{
+  const aiShard=id=>{ let h=0; for(let i=0;i<id.length;i++) h=(h*31+id.charCodeAt(i))>>>0; return h%16; };
+  const aCache={};
+  const aRead=n=>{ if(!aCache[n]){ try{ aCache[n]=JSON.parse(fs.readFileSync(`${OUT}/ai/${n}.json`,'utf8')); }catch{ aCache[n]={}; } } return aCache[n]; };
+  const remaining=jobs.filter(j=>(j.descLen||0)>=600&&!aRead(aiShard(j.id))[j.id]).length;
+  const st=JSON.parse(fs.readFileSync(`${OUT}/status.json`,'utf8'));
+  st.ai={...(st.ai||{}),remaining,computedAt:new Date().toISOString()};
+  fs.writeFileSync(`${OUT}/status.json`,JSON.stringify(st));
+}catch(e){}
 rebuildLimits();
