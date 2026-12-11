@@ -1,0 +1,18 @@
+# مسبار مؤقت: بيختبر إذا كان مجدول GitHub بيشتغل على الريبو ده أصلاً.
+# مش بيعمل أي حاجة غير إنه يسجّل إنه اشتغل. بيتمسح بعد ما نعرف الإجابة.
+name: cron probe
+
+on:
+  schedule:
+    - cron: '*/15 * * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    steps:
+      - name: say hello
+        run: echo "probe fired at $(date -u +%Y-%m-%dT%H:%M:%SZ)"
