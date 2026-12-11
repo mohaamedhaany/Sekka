@@ -51,3 +51,35 @@ for (const r of rows) {
   console.log('      => ' + r.total + ' نتيجة · ' + r.mode + (r.dropped ? ' · شال: ' + r.dropped : '') + (r.top ? ' · أول واحدة: ' + r.top : ''));
 }
 console.log('\nالنتيجة: ' + pass + '/' + list.length + ' اتفهمت وطلعت نتايج من غير أي API');
+
+/* ---------- اختبارات سلوك البحث نفسها (مش الفهم) ---------- */
+let extraPass = 0, extraTotal = 0;
+const check = (name, ok, detail) => {
+  extraTotal++;
+  if (ok) extraPass++;
+  console.log((ok ? 'PASS' : 'FAIL') + '  ' + name + (detail ? '  (' + detail + ')' : ''));
+};
+
+// ١) كلمة مش موجودة في أي وظيفة لازم ترجّع صفر — قبل كده كان البحث بيتجاهل الكلمات الجديدة
+//    اللي بتتضاف في مراحل التوسيع ويرجّع الفهرس كله.
+const rNone = NL.search(jobs, { city: '', country: [], track: '', level: '', kind: '', remote: '', travel: '', days: '', pay: null, terms: ['zzzznotaword'], arTerms: [] });
+check('كلمة ملهاش وجود بترجّع صفر نتيجة', rNone.total === 0, 'total=' + rNone.total);
+
+// ٢) «مرتب معلن» تفضيل مش فلتر: لو نزّل النتايج لأقل من ٦، بنوسّع ونقول للمستخدم.
+const stPay = { city: '', country: [], track: 'support', level: 'entry', kind: '', remote: '', travel: '', days: '', pay: { good: true }, terms: [], arTerms: [] };
+const rPay = NL.search(jobs, stPay);
+const rNoPay = NL.search(jobs, Object.assign({}, stPay, { pay: null }));
+check('تفضيل «مرتب معلن» مايقفلش النتايج', rPay.total >= Math.min(6, rNoPay.total), 'pay=' + rPay.total + ' بدون=' + rNoPay.total);
+check('لما بنوسّع بسبب قلة النتايج بنقول السبب', !rPay.thin || rPay.dropped.length > 0, 'thin=' + rPay.thin + ' dropped=' + rPay.dropped.join(','));
+
+// ٣) رقم مرتب كتبه المستخدم بنفسه مايتشالش أبداً.
+const stMin = { city: '', country: [], track: 'sales', level: '', kind: '', remote: '', travel: '', days: '', pay: { min: 15000, cur: 'EGP' }, terms: [], arTerms: [] };
+const rMin = NL.search(jobs, stMin);
+check('رقم المرتب الصريح بيتحترم', !(rMin.thin && rMin.dropped.indexOf('pay') !== -1), 'thin=' + rMin.thin + ' dropped=' + rMin.dropped.join(','));
+
+// ٤) مصر الأول في الترتيب.
+const rRank = NL.search(jobs, { city: '', country: [], track: 'support', level: '', kind: '', remote: '', travel: '', days: '', pay: null, terms: ['customer'], arTerms: [] });
+check('ترتيب النتايج بيبدأ بمصر', !rRank.items.length || rRank.items[0].countryCode === 'EG', 'أول واحدة=' + ((rRank.items[0] || {}).countryCode || '-'));
+
+console.log('\nسلوك البحث: ' + extraPass + '/' + extraTotal);
+if (pass < list.length || extraPass < extraTotal) process.exit(1);

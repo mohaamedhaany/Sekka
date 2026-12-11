@@ -146,13 +146,15 @@
 
     // ملاحظات
     var notes = [];
-    var dropLabel = { days: 'التاريخ', kind: 'نوع الدوام', level: 'المستوى', travel: 'فرصة السفر', city: 'المدينة', track: 'المجال', terms: 'كلامك' };
+    var dropLabel = { days: 'التاريخ', kind: 'نوع الدوام', level: 'المستوى', travel: 'فرصة السفر', city: 'المدينة', track: 'المجال', pay: 'المرتب المعلن', country: 'البلد', remote: 'مكان الشغل', terms: 'كلامك' };
     if (RES.mode === 'weak') {
       notes.push({ t: 'مفيش وظايف مطابقة لكلامك دلوقتي. دي أقرب حاجة حسب اللي فهمته — جرّب تشيل شريحة أو تغيّرها.', cls: 'warn' });
+    } else if (RES.thin && RES.dropped.length) {
+      notes.push({ t: 'كان فيه ' + fmt(RES.beforeCount) + ' وظيفة بس بالفلتر ده، فوسّعنا وشيلنا «' + (dropLabel[RES.dropped[0]] || RES.dropped[0]) + '» — تقدر ترجّعه.', cls: 'warn', restore: RES.dropped[0] });
     } else if (RES.dropped.length) {
       notes.push({ t: 'مفيش نتايج بكل الفلاتر — شلت «' + (dropLabel[RES.dropped[0]] || RES.dropped[0]) + '» مؤقتاً عشان تلاقي حاجة.', cls: 'warn', restore: RES.dropped[0] });
     }
-    if (ST.pay) notes.push({ t: 'المرتب معلن في ' + fmt(SAL_N()) + ' وظيفة بس من ' + fmt(jobs().length) + ' — بنوريك اللي مرتبه معلوم.', cls: '' });
+    if (ST.pay && !(RES.thin && RES.dropped[0] === 'pay')) notes.push({ t: 'المرتب معلن في ' + fmt(SAL_N()) + ' وظيفة بس من ' + fmt(jobs().length) + ' — بنوريك اللي مرتبه معلوم.', cls: '' });
     if (ST.pay && ST.pay.min) notes.push({ t: 'بندوّر على مرتب ' + fmt(ST.pay.min) + ' ' + curLabel(ST.pay.cur) + ' أو أكتر جوه نفس العملة — مش بنحوّل بين العملات.', cls: '' });
     if (RES.payRelaxed && ST.pay && ST.pay.min) notes.push({ t: 'مفيش وظيفة مرتبها المعلن ' + fmt(ST.pay.min) + ' ' + curLabel(ST.pay.cur) + ' أو أكتر — دي الوظايف اللي مرتبها معلن، بعملاتها زي ما هي.', cls: 'warn' });
     if (ST.pay && ST.pay.min && RES.total && RES.total < 5) {
@@ -163,8 +165,9 @@
         swap: altC ? { cur: altC.cur, label: 'شوفهم بال' + curLabel(altC.cur) } : null
       });
     }
+    if (RES.kindRelaxed) notes.push({ t: 'مفيش وظايف مسجّلة بنوع الدوام ده، فبنوريك الوظايف اللي مكتوب في وصفها نفس الكلمة.', cls: 'warn' });
     if (RES.useless && RES.useless.length) notes.push({ t: 'شلت «' + (dropLabel[RES.useless[0]] || RES.useless[0]) + '» لأن لوحده بيشيل أقل من ١٠٪ من الوظايف — يعني مش بيفلتر.', cls: 'warn', restore: RES.useless[0] });
-    if (RES.total && RES.total < 4) notes.push({ t: 'النتايج قليلة — جرّب تشيل شريحة (المدينة أو المستوى) عشان توسّع.', cls: '' });
+    if (RES.total && RES.total < 4 && !RES.kindRelaxed) notes.push({ t: 'النتايج قليلة — جرّب تشيل شريحة (المدينة أو المستوى) عشان توسّع.', cls: '' });
     if (AI_NOTE) notes.push({ t: AI_NOTE, cls: 'ai' });
     $('#fh-note').innerHTML = notes.map(function (n) {
       return '<div class="fh-note ' + n.cls + '"><span>' + esc(n.t) + '</span>' +

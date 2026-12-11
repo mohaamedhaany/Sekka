@@ -162,7 +162,7 @@
     { slot: 'term', q: ['data entry'], words: ['ادخال بيانات', 'داتا انترى', 'data entry'] },
 
     /* --- المستوى --- */
-    { slot: 'level', v: 'entry', words: ['بدون خبره', 'من غير خبره', 'مفيش خبره', 'لا خبره', 'لسه مبتدئ', 'مبتدئ', 'مبتدئه', 'جونيور', 'junior', 'fresh', 'فريش', 'fresh grad', 'حديث التخرج', 'خريج جديد', 'لسه متخرج', 'اول شغل', 'entry level', 'no experience', 'zero experience', 'trainee'] },
+    { slot: 'level', v: 'entry', words: ['بدون خبره', 'من غير خبره', 'مفيش خبره', 'لا خبره', 'لسه مبتدئ', 'مبتدئ', 'مبتدئه', 'جونيور', 'junior', 'fresh', 'فريش', 'fresh grad', 'حديث التخرج', 'خريج جديد', 'لسه متخرج', 'اول شغل', 'entry level', 'no experience', 'zero experience', 'trainee', 'للطلبه', 'طلبه', 'طالب', 'طالبه', 'طالب شغل', 'لسه طالب', 'student', 'students', 'part time student'] },
     { slot: 'level', v: 'mid', words: ['متوسط', 'متوسط الخبره', 'mid level', 'mid', 'خبره سنتين', 'خبره 2 سنين', 'خبره 3 سنين', 'خبره 4 سنين'] },
     { slot: 'level', v: 'senior', words: ['خبير', 'سينيور', 'senior', 'ليدر', 'lead', 'رئيس فريق', 'تيم ليدر', 'مدير', 'manager', 'head of', 'principal', 'خبره كبيره', 'خبره عاليه'] },
     /* --- نوع الدوام --- */
@@ -498,11 +498,15 @@
       }
       return true;
     }
-    function matchesTerms(j) {
-      if (!terms.length && !arTerms.length) return true;
+    // لازم تقرا الكلمات من الحالة اللي بتتجرّب، مش من الحالة الأصلية:
+    // مراحل التوسيع بتغيّر الكلمات، وكانت بتتجاهلها فكانت بترجّع الفهرس كله.
+    function matchesTerms(j, st) {
+      var tm = (st && st.terms) ? st.terms : terms;
+      var am = (st && st.arTerms) ? st.arTerms : arTerms;
+      if (!tm.length && !am.length) return true;
       var h = hayGate(j);
-      for (var i = 0; i < terms.length; i++) if (h.indexOf(terms[i]) !== -1) return true;
-      for (var a = 0; a < arTerms.length; a++) if (h.indexOf(arTerms[a]) !== -1) return true;
+      for (var i = 0; i < tm.length; i++) if (h.indexOf(String(tm[i]).toLowerCase()) !== -1) return true;
+      for (var a = 0; a < am.length; a++) if (h.indexOf(am[a]) !== -1) return true;
       return false;
     }
     function score(j) {
@@ -530,7 +534,7 @@
       var base = [];
       for (var i = 0; i < jobs.length; i++) if (pass(jobs[i], st)) base.push(jobs[i]);
       if (!useGate) return base;
-      return base.filter(matchesTerms);
+      return base.filter(function (j) { return matchesTerms(j, st); });
     }
     function sortOut(list) {
       var arr = list.slice();
@@ -542,12 +546,31 @@
       return arr;
     }
 
+    var THIN_MIN = 6;
+    var KIND_TERMS = {
+      part: ['part time', 'part-time', 'parttime', 'بارت تايم', 'دوام جزئي', 'نصف دوام'],
+      intern: ['intern', 'internship', 'trainee', 'تدريب', 'انترنشيب'],
+      contract: ['contract', 'freelance', 'مؤقت', 'بالعقد']
+    };
+
+    var hadPayMin = !!(s.pay && s.pay.min); // المستخدم كتب رقم مرتب بنفسه؟
     var mode = 'ok', dropped = [], payRelaxed = false, useless = [], list = run(s, true);
     // مرتب برقم: لو مفيش حاجة بالرقم ده، نعرض اللي مرتبه معلن برضه (بدون حد أدنى)
     if (!list.length && s.pay && s.pay.min) {
       var stPay = cloneState(s); stPay.pay = { good: true };
       var tPay = run(stPay, true);
       if (tPay.length) { s = stPay; list = tPay; payRelaxed = true; }
+    }
+
+    // مرحلة أ٠: نوع الدوام المسجّل نادر (بارت تايم ١٢ وظيفة في الفهرس كله) — لو مفيش نتايج،
+    // ندور على الكلمة نفسها في نص الوظيفة بدل ما نرمي الفلتر ونجيب أي حاجة.
+    var kindRelaxed = false;
+    if (!list.length && s.kind && KIND_TERMS[s.kind]) {
+      var stK = cloneState(s);
+      stK.kind = '';
+      stK.terms = (stK.terms || []).concat(KIND_TERMS[s.kind]);
+      var tK = run(stK, true);
+      if (tK.length) { s = stK; list = tK; kindRelaxed = true; }
     }
 
     // مرحلة أ: نفس الفلاتر بس بندوس على الأقل فلتر واحد لحد ما نلاقي نتايج مطابقة للكلام
@@ -561,13 +584,15 @@
         if (t.length) { list = t; dropped.push(k); break; }
       }
     }
+    // لو المستخدم كتب كلام بس من غير أي فلتر، مفيش معنى إننا نعرض الفهرس كله كـ«أقرب حاجة»
+    var hasSlots = !!(s.city || (s.country && s.country.length) || s.track || s.level || s.kind || s.remote || s.travel || s.days || s.pay);
     // مرحلة ب: مفيش حاجة مطابقة للكلام — نجيب أقرب حاجة بالفلاتر بس (من غير مطابقة الكلام)
-    if (!list.length) {
+    if (!list.length && hasSlots) {
       list = run(s, false);
       if (list.length) { mode = 'weak'; dropped = ['terms']; }
     }
     // مرحلة ج: ولا بالفلاتر — نوسّع الفلاتر نفسها
-    if (!list.length) {
+    if (!list.length && hasSlots) {
       var st2 = cloneState(s);
       for (var r2 = 0; r2 < RELAX.length; r2++) {
         var k2 = RELAX[r2];
@@ -576,6 +601,30 @@
         var t2 = run(st2, false);
         if (t2.length) { list = t2; mode = 'weak'; dropped = ['terms', k2]; break; }
       }
+    }
+    // مرحلة د: النتايج قليلة أوي — نوسّع بأقل خسارة ممكنة (مرتب ثم تاريخ النشر ثم فرصة سفر).
+    // الفلاتر اللي المستخدم قالها بلفظه (مجال/مدينة/مستوى/كلمات) عمرها ما بتتشال هنا.
+    var thin = false, beforeCount = list.length;
+    if (list.length && list.length < THIN_MIN) {
+      var SOFT = ['pay', 'days', 'travel'];
+      for (var s3 = 0; s3 < SOFT.length; s3++) {
+        var ks = SOFT[s3];
+        if (!s[ks]) continue;
+        // رقم مرتب صريح المستخدم كتبه بنفسه مايتشالش — ده طلب واضح، بنحترمه ونقول النتايج قليلة
+        if (ks === 'pay' && hadPayMin) continue;
+        var st3 = cloneState(s);
+        st3[ks] = (ks === 'pay') ? null : '';
+        var t3 = run(st3, true);
+        if (t3.length >= THIN_MIN) { s = st3; list = t3; dropped = [ks]; thin = true; break; }
+      }
+    }
+    // مرحلة هـ: لو لسه النتايج قليلة، ندور على كلمة نوع الدوام في الوصف
+    if (list.length < THIN_MIN && s.kind && KIND_TERMS[s.kind]) {
+      var st4 = cloneState(s);
+      st4.kind = '';
+      st4.terms = (st4.terms || []).concat(KIND_TERMS[s.kind]);
+      var t4 = run(st4, true);
+      if (t4.length > list.length && t4.length >= THIN_MIN) { s = st4; list = t4; kindRelaxed = true; }
     }
     // فلتر مش بيفلتر: أي فلتر لوحده بيرجّع ٩٠٪+ من الفهرس بيتشال
     if (list.length) {
@@ -596,14 +645,24 @@
       }
       if (useless.length) { var relist = run(s, true); if (relist.length) list = relist; }
     }
-    if (!list.length) return { items: [], total: 0, mode: 'none', dropped: [], useless: [], payRelaxed: false, gateDropped: false };
-    var out = sortOut(list), seen = {}, uniq = [];
+    if (!list.length) return { items: [], total: 0, mode: 'none', dropped: [], useless: [], payRelaxed: false, thin: false, beforeCount: 0, kindRelaxed: false, gateDropped: false };
+    // ترتيب النتايج: مصر الأول، وبعدين الأقرب لكلام المستخدم، وبعدين الأحدث.
+    // (قبل كده كان الأحدث بس، فكانت وظيفة ألمانية تطلع فوق وظيفة مصرية مطابقة.)
+    var ranked = list.map(function (j) { var sc = score(j); return { j: j, sc: sc.sc, r: rankOf(j) }; });
+    ranked.sort(function (a, b) {
+      if (a.r !== b.r) return a.r - b.r;
+      if (b.sc !== a.sc) return b.sc - a.sc;
+      var pa = a.j.postedAt || '', pb = b.j.postedAt || '';
+      if (pa !== pb) return pa < pb ? 1 : -1;
+      return (b.j.descLen || 0) - (a.j.descLen || 0);
+    });
+    var out = ranked.map(function (x) { return x.j; }), seen = {}, uniq = [];
     for (var u = 0; u < out.length; u++) {
       var jj = out[u], key = (jj.title + '|' + jj.company + '|' + jj.city).toLowerCase();
       if (seen[key]) continue;
       seen[key] = 1; uniq.push(jj);
     }
-    return { items: uniq, total: uniq.length, mode: mode, dropped: dropped, useless: useless, payRelaxed: payRelaxed, gateDropped: dropped.indexOf('terms') !== -1 };
+    return { items: uniq, total: uniq.length, mode: mode, dropped: dropped, useless: useless, payRelaxed: payRelaxed, thin: thin, beforeCount: beforeCount, kindRelaxed: kindRelaxed, gateDropped: dropped.indexOf('terms') !== -1 };
   }
 
   return {
