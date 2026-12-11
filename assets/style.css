@@ -102,7 +102,7 @@ section{padding:var(--s-9) 0}
 .job .co{display:flex;flex-wrap:wrap;align-items:center;gap:var(--s-1) var(--s-2);color:var(--mu);font-size:var(--t-sm);margin-top:var(--s-2)}
 .job .co i{font-style:normal;opacity:.45}
 .job .meta{display:flex;flex-wrap:wrap;gap:var(--s-2);margin-top:var(--s-4)}
-.chip{font-size:var(--t-xs);line-height:1.5;color:var(--tx);border:1px solid var(--line);border-radius:var(--r-xs);padding:var(--s-1) var(--s-2);background:rgba(255,255,255,.015);white-space:nowrap}
+.chip{font-size:var(--t-sm);line-height:1.5;color:var(--ink);border:1px solid var(--line);border-radius:var(--r-xs);padding:var(--s-1) var(--s-2);background:rgba(255,255,255,.015);white-space:nowrap}
 .chip.warm{color:var(--acc2);border-color:var(--accLine);background:var(--accSoft)}
 .chip.flag{color:var(--ink);border-color:var(--line2);display:inline-flex;align-items:center;gap:var(--s-2)}
 .fl{width:17px;height:12px;border-radius:2px;object-fit:cover;display:block;box-shadow:0 0 0 1px rgba(255,255,255,.10)}
