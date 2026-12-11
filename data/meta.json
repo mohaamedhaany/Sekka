@@ -1,5 +1,5 @@
 {
- "generatedAt": "2026-12-11T21:18:56.525Z",
+ "generatedAt": "2026-12-11T23:05:33.068Z",
  "jobs": 3918,
  "egypt": 925,
  "checkMinutes": 10,
@@ -12,10 +12,10 @@
  "qcursor": 107,
  "postedToday": 39,
  "noexpEG": 136,
- "noexpAll": 389,
+ "noexpAll": 430,
  "limits": {
   "windowDays": 7,
-  "updatedAt": "2026-12-11T21:18:56.540Z",
+  "updatedAt": "2026-12-11T23:05:33.086Z",
   "sources": {
    "jooble": {
     "requests": 99,
@@ -25,7 +25,7 @@
     "lastRun": "stopped"
    },
    "workable": {
-    "requests": 1530,
+    "requests": 1683,
     "limits": 0,
     "lastLimitAt": null,
     "lastMessage": null,
