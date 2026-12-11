@@ -113,5 +113,46 @@ jobs:
             exit 0
           fi
           git commit -m "تحديث الفهرس $(date -u +%Y-%m-%dT%H:%MZ)"
-          git pull --rebase --autostash origin main
-          git push
+
+          # إعادة توليد كل الملفات المشتقة من المصادر بعد أي دمج
+          rebuild() {
+            node scripts/prune.mjs
+            node scripts/gen-list.mjs
+            node scripts/governorates.mjs
+            node scripts/routes.mjs
+            node scripts/stamp.mjs
+            node scripts/test-gate.mjs
+            node scripts/test-design.mjs
+            node scripts/test-fahemni.mjs
+          }
+
+          for attempt in 1 2 3; do
+            echo "محاولة النشر $attempt"
+            if ! git pull --rebase --autostash origin main; then
+              echo "تعارض أثناء الدمج — بندمج المصادر ونعيد توليد المشتقات بدل ما نختار جهة"
+              # الترتيب مهم: نلغي الدمج الأول عشان شجرة العمل ترجع نسختنا السليمة، وبعدين ننسخها
+              git rebase --abort || git merge --abort || true
+              cp -r data /tmp/ours-data
+              git fetch origin main
+              git reset --hard origin/main
+              cp data/jobs.json /tmp/theirs-jobs.json
+              cp -r /tmp/ours-data/. data/
+              node scripts/merge-jobs.mjs /tmp/ours-data/jobs.json /tmp/theirs-jobs.json > /tmp/merged-jobs.json
+              if node -e "const d=require('/tmp/merged-jobs.json');process.exit(d.length>=1?0:1)"; then
+                mv /tmp/merged-jobs.json data/jobs.json
+              else
+                echo "الدمج طلع فاضي — بنكمل بنسختنا زي ما هي"
+                cp /tmp/ours-data/jobs.json data/jobs.json
+              fi
+              rebuild
+              git add -A
+              git commit -m "تحديث الفهرس $(date -u +%Y-%m-%dT%H:%MZ)"
+            fi
+            if git push origin main; then
+              echo "اتنشر في المحاولة $attempt"
+              exit 0
+            fi
+            sleep $((attempt * 5))
+          done
+          echo "::error::النشر فشل بعد ٣ محاولات"
+          exit 1
