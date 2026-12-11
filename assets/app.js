@@ -12,7 +12,10 @@ function channelUrl(){
 function channelBtn(cls){ const u=channelUrl(); if(!u||FEATURES.whatsappChannel===false) return '';
   return '<a class="chanlink '+(cls||'')+'" target="_blank" rel="noopener" href="'+u+'">تابع قناة سِكّة على واتساب</a>'; }
 const S={jobs:[],paths:null,profile:JSON.parse(localStorage.getItem('sekka.profile')||'null')||{track:'',level:'',skills:[],city:'',remote:false}};
-function byNewest(a,b){ const A=a.j||a, B=b.j||b; return ((A.postedDays??9999)-(B.postedDays??9999))||((B.descLen||0)-(A.descLen||0)); }
+// ترتيب واحد لكل الصفحات: الأحدث الأول. جوه نفس اليوم مفيش وقت أدق، فالفاصل ثابت ومحايد
+// (هاش الـid) بدل طول الوصف أو البلد — عشان الترتيب مايبانش كأنه بلد أول أو مصدر أول.
+const idHash=s=>{ let h=2166136261; const t=String(s||''); for(let i=0;i<t.length;i++){ h^=t.charCodeAt(i); h=Math.imul(h,16777619)>>>0; } return h; };
+function byNewest(a,b){ const A=a.j||a, B=b.j||b; return ((A.postedDays??9999)-(B.postedDays??9999))||(idHash(A.id)-idHash(B.id)); }
 const $=(s,r=document)=>r.querySelector(s), $$=(s,r=document)=>[...r.querySelectorAll(s)];
 function clean(s){ let t=String(s??'');
   t=t.replace(/&nbsp;/gi,' ').replace(/&amp;/gi,'&').replace(/&lt;/gi,'<').replace(/&gt;/gi,'>').replace(/&quot;/gi,'"').replace(/&#0?39;|&#x27;|&apos;/gi,"'").replace(/&#(\d+);/g,(m,d)=>String.fromCharCode(+d)).replace(/&[a-zA-Z]+;/g,' ');

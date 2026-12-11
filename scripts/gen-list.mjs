@@ -28,7 +28,9 @@ const isNoExp=j=>{
   return NOEXP_RE.test((j.title||'')+' '+(j.snippet||'')+' '+((j.tags||[]).join(' ')));
 };
 const slim=j=>{const o={fst:seen[j.id]};for(const k of KEEP){if(j[k]!==undefined&&j[k]!==null&&j[k]!=='')o[k]=k==='snippet'?String(j[k]).slice(0,260):j[k];}if(isNoExp(j))o.noexp=1;return o;};
-const sorted=jobs.slice().sort((a,b)=>((a.postedDays??9999)-(b.postedDays??9999))||((b.descLen||0)-(a.descLen||0))||rank(a)-rank(b));
+const idHash=s=>{ let h=2166136261; const x=String(s||''); for(let i=0;i<x.length;i++){ h^=x.charCodeAt(i); h=Math.imul(h,16777619)>>>0; } return h; };
+// الأحدث الأول، وبعدين فاصل محايد ثابت — مش طول الوصف ولا البلد
+const sorted=jobs.slice().sort((a,b)=>((a.postedDays??9999)-(b.postedDays??9999))||(idHash(a.id)-idHash(b.id)));
 const s0=sorted.slice(0,400).map(slim);
 const s1=sorted.slice(400,3000).map(slim);
 const s2=sorted.slice(3000).map(slim);
@@ -37,7 +39,7 @@ fs.writeFileSync(`${OUT}/list-1.json`,JSON.stringify(s1));
 fs.writeFileSync(`${OUT}/list-2.json`,JSON.stringify(s2));
 // small payload for the home page so its sections never wait on the full catalog
 const pick = (list, n) => list.slice(0, n).map(slim);
-const byNew = jobs.slice().sort((a,b)=>((a.postedDays??999)-(b.postedDays??999))||((b.descLen||0)-(a.descLen||0)));
+const byNew = jobs.slice().sort((a,b)=>((a.postedDays??999)-(b.postedDays??999))||(idHash(a.id)-idHash(b.id)));
 const home = {
   latest: pick(byNew, 6),
   travel: pick(jobs.filter(j=>j.relocation).sort((a,b)=>((a.postedDays??999)-(b.postedDays??999))||((b.descLen||0)-(a.descLen||0))), 4),
