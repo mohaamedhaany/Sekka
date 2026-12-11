@@ -21,7 +21,7 @@ concurrency:
 
 jobs:
   # بوابة التكرار: مهما اتنادى الـworkflow من كذا مصدر (مجدول GitHub، Cloudflare، إيد)،
-  # مش بيشتغل أكتر من مرة كل ٤ ساعات. عشان لو المصدرين اشتغلوا مع بعض مفيش سحب مكرر ولا كوميت مكرر.
+  # مش بيشتغل أكتر من مرة كل ساعتين ونص. عشان لو المصدرين اشتغلوا مع بعض مفيش سحب مكرر ولا كوميت مكرر.
   guard:
     runs-on: ubuntu-latest
     outputs:
@@ -37,7 +37,9 @@ jobs:
             echo "forced run"
             exit 0
           fi
-          since=$(date -u -d '4 hours ago' +%Y-%m-%dT%H:%M:%SZ)
+          # ٢.٥ ساعة: أقل من أقرب فاصل بين نوبتين (٣ ساعات)، عشان نوبة ٢٣:٠٠ ما تتشالش
+          # لما نوبة ٢٠:٠٠ تنجح. الاختبار scripts/test-schedule.mjs بيحرس الشرط ده.
+          since=$(date -u -d '150 minutes ago' +%Y-%m-%dT%H:%M:%SZ)
           curl -s -H "Authorization: Bearer $GH_TOKEN" \
             "https://api.github.com/repos/${GITHUB_REPOSITORY}/actions/workflows/update.yml/runs?per_page=15" \
             -o /tmp/runs.json
@@ -101,6 +103,8 @@ jobs:
         run: node scripts/stamp.mjs
       - name: اختبارات التصميم (خطوط محلية + بريلود + أعلام)
         run: node scripts/test-design.mjs
+      - name: اختبار مواعيد التحديث (الـcron مقابل meta)
+        run: node scripts/test-schedule.mjs
       - name: اختبارات فاهمني (فهم الجمل + سلوك البحث)
         run: node scripts/test-fahemni.mjs
       - name: كوميت التحديث

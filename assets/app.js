@@ -1,8 +1,12 @@
 const LV={entry:'مبتدئ',mid:'متوسط',senior:'خبير',lead:'خبير'};
 const LVO={entry:0,mid:1,senior:2,lead:2};
-const SRC={greenhouse:'Greenhouse',lever:'Lever',workable:'Workable',ashby:'Ashby',smartrecruiters:'SmartRecruiters',amazon:'Amazon Jobs',jooble:'Jooble',himalayas:'Himalayas',remoteok:'RemoteOK',jobicy:'Jobicy',arbeitnow:'Arbeitnow'};
 const CFG=(typeof window!=='undefined'&&window.SEKKA_CONFIG)||{};
 const FEATURES=CFG.features||{};
+// المصدر بيتعرض بنوعه مش باسمه: اسم أي مزوّد أو API ممنوع يظهر للمستخدم في الموقع.
+const SOURCE_KIND_KEY={workable:'board',greenhouse:'board',lever:'board',ashby:'board',smartrecruiters:'board',teamtailor:'board',recruitee:'board',workday:'board',amazon:'board',jooble:'site',arbeitnow:'site',remoteok:'site',jobicy:'site',himalayas:'site'};
+const SOURCE_KIND_LABEL={board:'بورد الشركة',site:'موقع وظايف',other:'مصدر تاني'};
+const srcKindOf=j=>SOURCE_KIND_KEY[j.source]||'other';
+
 function channelUrl(){
   const raw=String(CFG.WHATSAPP_CHANNEL||'').trim();
   if(!raw) return '';
@@ -238,7 +242,7 @@ function valsOf(j,k){
     case 'days': return [dayBucket(j)];
     case 'salary': return [salaryBucket(j)];
     case 'travel': return [j.relocation?'yes':'no'];
-    case 'source': return [j.source];
+    case 'source': return [srcKindOf(j)];
     case 'company': return [j.company];
   }
   return [];
@@ -294,6 +298,7 @@ function renderJobs(){
   for(const legacy of ['travel','contract','relocation']){
     if(F.kind.has(legacy)){ F.kind.delete(legacy); if(legacy==='contract') F.kind.add('contract'); else F.travel.add('yes'); }
   }
+  if(F.source.size){ F.source=new Set([...F.source].map(v=>SOURCE_KIND_KEY[v]||v)); }
   if(F.travel.size){ F.travel=new Set([...F.travel].map(v=>/^(yes|true|1|travel|relocation)$/i.test(v)?'yes':(/^(no|false|0)$/i.test(v)?'no':'yes'))); }
   if(F.remote.size){ F.remote=new Set([...F.remote].map(v=>/remote|عن بعد|ريمونت/i.test(v)?'remote':(/hybrid|هجين/i.test(v)?'hybrid':(/onsite|office|من المكتب/i.test(v)?'onsite':v)))); }
   const LVK='sekka.lastVisit';
@@ -305,7 +310,8 @@ function renderJobs(){
   let page=1;
   const lc=s=>String(s||'').toLowerCase();
   const trackLabelOf=new Map(S.jobs.map(j=>[j.track,j.trackLabel]));
-  const srcLabelOf=new Map(S.jobs.map(j=>[j.source,j.sourceLabel]));
+  const srcCount=new Map();
+  for(const j of S.jobs){ const k=srcKindOf(j); srcCount.set(k,(srcCount.get(k)||0)+1); }
   const countryOf=new Map();
   for(const j of S.jobs){ if(!j.countryCode||j.countryCode==='WW') continue; const e=countryOf.get(j.countryCode)||{n:0,label:j.countryLabel||j.countryCode}; e.n++; countryOf.set(j.countryCode,e); }
   const countryNames=new Set();
@@ -326,7 +332,7 @@ function renderJobs(){
     days:[['1',DAY_LABEL['1']],['7',DAY_LABEL['7']],['30',DAY_LABEL['30']],['old',DAY_LABEL.old],['x',DAY_LABEL.x]],
     salary:[['u',SAL_LABEL.u],['a',SAL_LABEL.a],['b',SAL_LABEL.b],['c',SAL_LABEL.c],['d',SAL_LABEL.d]],
     travel:[['yes',TRAVEL_LABEL.yes],['no',TRAVEL_LABEL.no]],
-    source:[...srcLabelOf].map(([k,v])=>[k,v]),
+    source:[...srcCount].sort((a,b)=>b[1]-a[1]).map(([k])=>[k,SOURCE_KIND_LABEL[k]||SOURCE_KIND_LABEL.other]),
     company:[...coN].sort((a,b)=>b[1]-a[1]).map(([k])=>[k,k])
   };
   const SEARCHABLE=new Set(['city','company']);
@@ -694,30 +700,25 @@ function renderJob(){
 }
 
 /* ---------- next-update countdown ---------- */
-const SLOT_DEFAULT=[[8,0],[13,0],[18,0],[23,0]];
-function cairoParts(d){
-  const p=new Intl.DateTimeFormat('en-GB',{timeZone:'Africa/Cairo',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',second:'2-digit',hour12:false}).formatToParts(d);
-  const g=t=>+p.find(x=>x.type===t).value; return {y:g('year'),m:g('month'),d:g('day'),h:g('hour'),mi:g('minute'),s:g('second')};
-}
-function wallToUtc(w){ const target=Date.UTC(w.y,w.m-1,w.d,w.h,w.mi||0,0); let T=target;
-  for(let i=0;i<3;i++){ const c=cairoParts(new Date(T)); T+=target-Date.UTC(c.y,c.m-1,c.d,c.h,c.mi,c.s); } return T; }
-function nextSlot(nowMs,slots){
-  const c=cairoParts(new Date(nowMs));
-  for(let k=0;k<4;k++){ const d=new Date(Date.UTC(c.y,c.m-1,c.d+k));
-    const dd={y:d.getUTCFullYear(),m:d.getUTCMonth()+1,d:d.getUTCDate()};
-    for(const [h,mi] of slots){ const T=wallToUtc({...dd,h,mi}); if(T>nowMs+2000) return T; } }
+// المواعيد بتيجي من نفس الـcron اللي بيشغّل التحديث (meta.slotsUtc بالـUTC) وبتتعرض بتوقيت القاهرة.
+// مفيش قايمة مواعيد مكتوبة بإيد هنا، عشان ما تتناقضش مع الجدول الحقيقي.
+function nextSlotUtc(nowMs,slots){
+  const d=new Date(nowMs), base=Date.UTC(d.getUTCFullYear(),d.getUTCMonth(),d.getUTCDate());
+  for(let k=0;k<8;k++) for(const sl of slots){ const h=Number(sl[0]),mi=Number(sl[1])||0; const T=base+k*86400000+h*3600000+mi*60000; if(T>nowMs+2000) return T; }
   return nowMs+3600000;
 }
 function fmtLeft(ms){ const t=Math.max(0,Math.floor(ms/1000)),h=Math.floor(t/3600),m=Math.floor(t%3600/60),x=t%60,pad=n=>String(n).padStart(2,'0');
   return h>0?`${h}:${pad(m)}:${pad(x)}`:`${m}:${pad(x)}`; }
-let CD={target:null,slots:SLOT_DEFAULT};
+let CD={target:null,slots:null};
 function startCountdown(meta){
-  CD.slots=(meta&&meta.slots&&meta.slots.length)?meta.slots:SLOT_DEFAULT;
-  const dt=meta&&meta.nextRunAt?new Date(meta.nextRunAt).getTime():0;
-  CD.target=(dt&&dt>Date.now())?dt:nextSlot(Date.now(),CD.slots);
-  const tick=()=>{ const now=Date.now(); if(now>=CD.target) CD.target=nextSlot(now,CD.slots);
-    const el=document.getElementById('stat-next'); if(el) el.textContent=fmtLeft(CD.target-now);
+  CD.slots=(meta&&Array.isArray(meta.slotsUtc)&&meta.slotsUtc.length)?meta.slotsUtc:null;
+  CD.target=CD.slots?nextSlotUtc(Date.now(),CD.slots):null;
+  const tick=()=>{ const now=Date.now();
+    const el=document.getElementById('stat-next');
     const fb=document.getElementById('fb-next');
+    if(!CD.slots){ if(el) el.textContent='—'; if(fb) fb.innerHTML='<bdi>—</bdi>'; return; }
+    if(!CD.target||now>=CD.target) CD.target=nextSlotUtc(now,CD.slots);
+    if(el) el.textContent=fmtLeft(CD.target-now);
     if(fb){ const t=new Intl.DateTimeFormat('ar-EG',{timeZone:'Africa/Cairo',hour:'2-digit',minute:'2-digit'}).format(new Date(CD.target)); fb.innerHTML='<bdi>'+t+'</bdi>'; }
   };
   tick(); if(!window.__cdTimer) window.__cdTimer=setInterval(tick,1000);

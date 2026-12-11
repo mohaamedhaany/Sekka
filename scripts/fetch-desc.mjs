@@ -92,8 +92,16 @@ async function oneLever(j){
   return save(j.id,clean(txt));
 }
 async function oneWorkable(j){
-  const m=/apply\.workable\.com\/([^/]+)\/j\/([A-Z0-9]+)/.exec(j.url||''); if(!m) return 0;
-  const d=await get(`https://apply.workable.com/api/v1/accounts/${m[1]}/jobs/${m[2]}`);
+  const m=/apply\.workable\.com\/([^/]+)\/j\/([A-Z0-9]+)/.exec(j.url||'');
+  let acct=m&&m[1], code=m&&m[2];
+  if(!acct){
+    // روابط قصيرة apply.workable.com/j/XXXX ملهاش اسم حساب — الـredirect بيقول اسمه
+    const sh=/apply\.workable\.com\/j\/([A-Z0-9]+)/.exec(j.url||''); if(!sh) return 0;
+    code=sh[1];
+    try{ const r=await fetch('https://apply.workable.com/j/'+code,{headers:UA,redirect:'manual'}); const loc=r.headers.get('location')||''; const mm=/apply\.workable\.com\/([^/]+)\/j\//.exec(loc); acct=mm&&mm[1]; }catch(e){ return 0; }
+    if(!acct) return 0;
+  }
+  const d=await get(`https://apply.workable.com/api/v1/accounts/${acct}/jobs/${code}`);
   const txt=[d.description,d.requirements,d.benefits].filter(Boolean).join('\n\n');
   return save(j.id,clean(txt));
 }
