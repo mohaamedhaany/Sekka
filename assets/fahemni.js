@@ -191,6 +191,13 @@
     var un = document.querySelector('[data-unset]');
     if (un) un.onclick = function () { if (un.dataset.unset === 'pay') ST.pay = null; PAGE = 1; render(); };
 
+    // مدينة اتسمّت ومفيش فيها وظايف — بانل مخصوص بدل ما نعرض الفهرس كله
+    if (RES.mode === 'city-empty') {
+      $('#fh-resbar').hidden = true; $('#fh-pager').hidden = true; $('#fh-pager-top').hidden = true;
+      $('#fh-list').innerHTML = cityEmptyPanel(RES.cityEmpty || { label: 'المدينة دي', suggest: [] });
+      bindCityEmpty();
+      return;
+    }
     // نتايج
     if (!RES.total) {
       $('#fh-resbar').hidden = true; $('#fh-pager').hidden = true; $('#fh-pager-top').hidden = true;
@@ -268,6 +275,22 @@
       '<button type="button" class="linkbtn" data-rm="' + k + '" style="margin-top:10px">شيل الشريحة دي</button></div>';
   }
 
+  // مدينة اتسمّت ومفيش فيها وظايف: مبنحطّش الفهرس كله على إنه نتايج المدينة.
+  function cityEmptyPanel(ce) {
+    return '<div class="fh-empty"><b>مفيش ولا وظيفة في ' + esc(ce.label) + ' دلوقتي.</b>' +
+      '<div class="small muted" style="margin-top:8px">مبنعرضش وظايف من مدن تانية على إنها نتايج ' + esc(ce.label) + '. دي أقرب مدن فيها شغل فعلاً:</div>' +
+      '<div class="fh-opts" style="margin-top:14px">' + (ce.suggest || []).map(function (sg) {
+        return '<button type="button" class="fh-opt" data-city="' + esc(sg.key) + '">' + esc(sg.label) + '<span>' + fmt(sg.n) + '</span></button>';
+      }).join('') + '</div>' +
+      '<div style="margin-top:14px"><button type="button" class="btn" data-clear-city="1">شوف كل الوظايف</button></div></div>';
+  }
+  function bindCityEmpty() {
+    Array.prototype.forEach.call(document.querySelectorAll('[data-city]'), function (b) {
+      b.onclick = function () { setChip('city', b.dataset.city); };
+    });
+    var c = document.querySelector('[data-clear-city]');
+    if (c) c.onclick = function () { ST.city = ''; PAGE = 1; render(); };
+  }
   function emptyPanel() {
     var l = jobs(), counts = {};
     for (var i = 0; i < l.length; i++) if (l[i].track) counts[l[i].track] = (counts[l[i].track] || 0) + 1;

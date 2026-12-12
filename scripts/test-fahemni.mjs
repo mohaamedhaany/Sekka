@@ -97,5 +97,17 @@ const rGeneral = NL.search(jobs, Object.assign({}, noCountry, { pay: { good: tru
 const firstBad = rGeneral.items.findIndex(j => j.countryCode !== 'EG' && j.remote !== 'remote');
 check('جملة عامة: مصر وبعدين عن بعد وبعدين الباقي', firstBad === -1 || rGeneral.items.slice(0, firstBad).every(j => j.countryCode === 'EG' || j.remote === 'remote'), 'أول غير مصري/عن بعد في المركز ' + (firstBad + 1));
 
+// ٨) مدينة اتسمّت ومفيش فيها ولا وظيفة: صفر نتايج + اقتراحات، مش الفهرس كله.
+const stMans = NL.stateFrom(NL.parse('شغل في المنصورة'));
+const rMans = NL.search(jobs, stMans);
+check('مدينة فاضية بترجّع صفر مش الفهرس كله', rMans.mode === 'city-empty' && rMans.total === 0, 'mode=' + rMans.mode + ' total=' + rMans.total);
+check('مدينة فاضية بتقترح ٢-٣ مدن فيها شغل', !!(rMans.cityEmpty && rMans.cityEmpty.suggest.length >= 2 && rMans.cityEmpty.suggest.length <= 3), 'suggest=' + ((rMans.cityEmpty || {}).suggest || []).map(x => x.label + ':' + x.n).join('|'));
+check('اقتراحات المدينة كلها فيها وظايف فعلاً', !!(rMans.cityEmpty && rMans.cityEmpty.suggest.every(x => x.n > 0)), 'ok');
+
+// ٩) مدينة فيها وظايف بتفضل شغالة عادي (الفلتر ما اتشالش).
+const stCairo = NL.stateFrom(NL.parse('عايز شغل كول سنتر في القاهرة'));
+const rCairo = NL.search(jobs, stCairo);
+check('مدينة فيها وظايف بتفضل نتايج عادية', rCairo.mode !== 'city-empty' && rCairo.total > 0 && stCairo.city === 'cairo', 'mode=' + rCairo.mode + ' total=' + rCairo.total);
+
 console.log('\nسلوك البحث: ' + extraPass + '/' + extraTotal);
 if (pass < list.length || extraPass < extraTotal) process.exit(1);

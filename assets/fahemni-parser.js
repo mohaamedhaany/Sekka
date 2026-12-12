@@ -566,6 +566,30 @@
       if (tPay.length) { s = stPay; list = tPay; payRelaxed = true; }
     }
 
+    // مدينة اتسمّت ومفيش فيها ولا وظيفة: مبنوسّعش صامتين ونعرض الفهرس كله — بنقول الحقيقة
+    // ونقترح أقرب مدن فيها شغل، والقرار للمستخدم.
+    if (s.city) {
+      var cityCount = 0;
+      for (var cj = 0; cj < jobs.length; cj++) if (cityOk(jobs[cj], s.city)) { cityCount++; break; }
+      if (!cityCount) {
+        var sg = [];
+        for (var gi = 0; gi < CITY_LIST.length; gi++) {
+          var gk = CITY_LIST[gi];
+          if (gk.key === s.city) continue;
+          var n = 0;
+          for (var gj = 0; gj < jobs.length; gj++) if (cityOk(jobs[gj], gk.key)) n++;
+          if (n) sg.push({ key: gk.key, label: gk.label, n: n, eg: gk.country === 'EG' ? 0 : 1 });
+        }
+        // المدن المصرية الأول (المستخدم بيدوّر في مصر)، وبعدين الأكتر وظايف
+        sg.sort(function (a, b) { return (a.eg - b.eg) || (b.n - a.n); });
+        return {
+          items: [], total: 0, mode: 'city-empty', dropped: [], useless: [], payRelaxed: false,
+          thin: false, beforeCount: 0, kindRelaxed: false, countryNamed: countryNamed, gateDropped: false,
+          cityEmpty: { city: s.city, label: (cityGroupOf(s.city) || {}).label || s.city, suggest: sg.slice(0, 3) }
+        };
+      }
+    }
+
     // مرحلة أ٠: نوع الدوام المسجّل نادر (بارت تايم ١٢ وظيفة في الفهرس كله) — لو مفيش نتايج،
     // ندور على الكلمة نفسها في نص الوظيفة بدل ما نرمي الفلتر ونجيب أي حاجة.
     var kindRelaxed = false;
