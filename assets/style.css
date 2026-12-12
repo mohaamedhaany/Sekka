@@ -136,6 +136,8 @@ section{padding:var(--s-9) 0}
   .filters details[open] summary{margin-bottom:14px}
 }
 .resbar{display:flex;justify-content:space-between;align-items:center;gap:var(--s-4);margin-bottom:var(--s-4);color:var(--mu);font-size:var(--t-sm)}
+/* hidden لازم تكسب على display:flex */
+.resbar[hidden]{display:none}
 .suggest{margin:-2px 0 16px;font-size:13.5px;color:var(--mu)}
 .suggest a{color:var(--acc)}
 .chips{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 16px}
