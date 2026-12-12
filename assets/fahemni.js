@@ -208,7 +208,8 @@
       var fullOrder = RES.countryNamed
         ? 'الترتيب: البلد اللي اخترته الأول، وبعدين الشغل عن بعد، وبعدين الأنسب لكلامك، وبعدين الأحدث'
         : 'الترتيب: مصر الأول، وبعدين الشغل عن بعد، وبعدين الأنسب لكلامك، وبعدين الأحدث';
-      var shortOrder = RES.countryNamed ? 'البلد الأول' : 'مصر الأول';
+      // اللابل المختصر لازم يقول الترتيب كله، مش أول خطوة بس.
+      var shortOrder = RES.countryNamed ? 'البلد الأول ← عن بعد ← الأنسب ← الأحدث' : 'مصر ← عن بعد ← الأنسب ← الأحدث';
       orderEl.textContent = shortOrder;
       orderEl.title = fullOrder;
       orderEl.setAttribute('role', 'button');
