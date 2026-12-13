@@ -1,5 +1,5 @@
 {
- "generatedAt": "2026-12-13T19:04:21.889Z",
+ "generatedAt": "2026-12-13T19:05:25.782Z",
  "jobs": 3839,
  "egypt": 872,
  "checkMinutes": 10,
@@ -12,10 +12,10 @@
  "qcursor": 107,
  "postedToday": 47,
  "noexpEG": 124,
- "noexpAll": 608,
+ "noexpAll": 611,
  "limits": {
   "windowDays": 7,
-  "updatedAt": "2026-12-13T19:04:21.915Z",
+  "updatedAt": "2026-12-13T19:05:25.804Z",
   "sources": {
    "jooble": {
     "requests": 99,
