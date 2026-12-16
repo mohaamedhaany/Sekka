@@ -1,21 +1,21 @@
 {
- "generatedAt": "2026-12-16T16:51:12.347Z",
- "jobs": 4020,
- "egypt": 884,
+ "generatedAt": "2026-12-16T23:51:24.320Z",
+ "jobs": 4022,
+ "egypt": 883,
  "checkMinutes": 10,
  "timezone": "Africa/Cairo",
- "nextRunAt": "2026-12-16T18:00:00.000Z",
- "gulf": 1471,
+ "nextRunAt": "2026-12-17T06:00:00.000Z",
+ "gulf": 1472,
  "travel": 214,
  "sources": 10,
  "shards": 3,
  "qcursor": 107,
- "postedToday": 77,
+ "postedToday": 81,
  "noexpEG": 124,
- "noexpAll": 638,
+ "noexpAll": 639,
  "limits": {
   "windowDays": 7,
-  "updatedAt": "2026-12-16T16:51:12.372Z",
+  "updatedAt": "2026-12-16T23:51:24.338Z",
   "sources": {
    "jooble": {
     "requests": 99,
@@ -25,7 +25,7 @@
     "lastRun": "stopped"
    },
    "workable": {
-    "requests": 4268,
+    "requests": 4420,
     "limits": 0,
     "lastLimitAt": null,
     "lastMessage": null,
