@@ -1,10 +1,10 @@
 {
- "generatedAt": "2026-12-19T20:59:03.321Z",
+ "generatedAt": "2026-12-19T23:49:30.875Z",
  "jobs": 3947,
  "egypt": 863,
  "checkMinutes": 10,
  "timezone": "Africa/Cairo",
- "nextRunAt": "2026-12-19T21:00:00.000Z",
+ "nextRunAt": "2026-12-20T06:00:00.000Z",
  "gulf": 1430,
  "travel": 212,
  "sources": 10,
@@ -15,12 +15,12 @@
  "noexpAll": 634,
  "limits": {
   "windowDays": 7,
-  "updatedAt": "2026-12-19T20:59:03.351Z",
+  "updatedAt": "2026-12-19T23:49:30.904Z",
   "sources": {
    "workable": {
-    "requests": 2368,
+    "requests": 2376,
     "limits": 200,
-    "lastLimitAt": "2026-12-19T20:58:56.476Z",
+    "lastLimitAt": "2026-12-19T23:49:26.424Z",
     "lastMessage": "rate limited",
     "lastRun": "continued"
    }
