@@ -1,7 +1,7 @@
 {
- "generatedAt": "2026-12-20T07:10:28.635Z",
- "jobs": 3906,
- "egypt": 845,
+ "generatedAt": "2026-12-20T11:45:58.939Z",
+ "jobs": 3909,
+ "egypt": 848,
  "checkMinutes": 10,
  "timezone": "Africa/Cairo",
  "nextRunAt": "2026-12-20T12:00:00.000Z",
@@ -10,17 +10,17 @@
  "sources": 10,
  "shards": 3,
  "qcursor": 107,
- "postedToday": 0,
+ "postedToday": 3,
  "noexpEG": 120,
  "noexpAll": 632,
  "limits": {
   "windowDays": 7,
-  "updatedAt": "2026-12-20T07:10:28.665Z",
+  "updatedAt": "2026-12-20T11:45:58.959Z",
   "sources": {
    "workable": {
-    "requests": 1776,
+    "requests": 1784,
     "limits": 200,
-    "lastLimitAt": "2026-12-20T07:10:23.260Z",
+    "lastLimitAt": "2026-12-20T11:45:53.071Z",
     "lastMessage": "rate limited",
     "lastRun": "continued"
    }
