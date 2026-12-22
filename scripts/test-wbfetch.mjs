@@ -15,7 +15,7 @@ function fakeRes(status, { body = { jobs: [] }, headers = {} } = {}) {
 {
   let clock = 1000; const waits = [];
   const f = makeWbFetch({
-    gapMs: 100, jitterMs: 0, maxTries: 1, log: () => {},
+    gapMs: 100, jitterMs: 0, maxTries: 1, log: () => {}, onLimit: () => {},
     now: () => clock,
     wait: async ms => { waits.push(ms); clock += ms; },
     fetchImpl: async () => fakeRes(200)
@@ -29,7 +29,7 @@ function fakeRes(status, { body = { jobs: [] }, headers = {} } = {}) {
 {
   let calls = 0; const waits = [];
   const f = makeWbFetch({
-    gapMs: 0, jitterMs: 0, maxTries: 4, log: () => {},
+    gapMs: 0, jitterMs: 0, maxTries: 4, log: () => {}, onLimit: () => {},
     wait: async ms => { waits.push(ms); },
     fetchImpl: async () => { calls++; return calls === 1 ? fakeRes(429, { headers: { 'retry-after': '3' } }) : fakeRes(200, { body: { jobs: [1] } }); }
   });
@@ -43,7 +43,7 @@ function fakeRes(status, { body = { jobs: [] }, headers = {} } = {}) {
 {
   const waits = [];
   const f = makeWbFetch({
-    gapMs: 0, jitterMs: 0, maxTries: 2, log: () => {},
+    gapMs: 0, jitterMs: 0, maxTries: 2, log: () => {}, onLimit: () => {},
     wait: async ms => { waits.push(ms); },
     fetchImpl: async () => fakeRes(429, { headers: { 'retry-after': '0' } })
   });
@@ -55,7 +55,7 @@ function fakeRes(status, { body = { jobs: [] }, headers = {} } = {}) {
 {
   let calls = 0;
   const f = makeWbFetch({
-    gapMs: 0, jitterMs: 0, maxTries: 6, log: () => {},
+    gapMs: 0, jitterMs: 0, maxTries: 6, log: () => {}, onLimit: () => {},
     wait: async () => {},
     fetchImpl: async () => { calls++; return fakeRes(429); }
   });
@@ -69,7 +69,7 @@ function fakeRes(status, { body = { jobs: [] }, headers = {} } = {}) {
 // ٥) 404/400 مش بيعيد المحاولة
 {
   let calls = 0;
-  const f = makeWbFetch({ gapMs: 0, jitterMs: 0, maxTries: 4, log: () => {}, wait: async () => {}, fetchImpl: async () => { calls++; return fakeRes(404); } });
+  const f = makeWbFetch({ gapMs: 0, jitterMs: 0, maxTries: 4, log: () => {}, onLimit: () => {}, wait: async () => {}, fetchImpl: async () => { calls++; return fakeRes(404); } });
   const d = await f.getJson('https://x/d');
   ok('404 بيرجّع null من غير محاولات زيادة', d === null && calls === 1, 'calls=' + calls);
 }

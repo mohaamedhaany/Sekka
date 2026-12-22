@@ -13,7 +13,9 @@ export function makeWbFetch({
   fetchImpl = (...a) => globalThis.fetch(...a),
   now = () => Date.now(),
   wait = sleep,
-  log = (...a) => console.error(...a)
+  log = (...a) => console.error(...a),
+  // الاختبارات بتمرّر onLimit فاضي عشان متكتبش أحداث 429 وهمية في data/status.json
+  onLimit = noteLimit
 } = {}) {
   let last = 0, requests = 0, limitHits = 0, streak = 0, open = false;
   const tripAfter = Number(process.env.WB_TRIP_AFTER || 3);
@@ -65,17 +67,17 @@ export function makeWbFetch({
         // نسجّل الحد مرة واحدة للرابط الواحد، مش مع كل محاولة، عشان السجل يفضل مقروء
         if (!loggedFirst.has(url)) {
           loggedFirst.add(url);
-          noteLimit(source, { http: res.status, message: 'rate limited', stopped: false });
+          onLimit(source, { http: res.status, message: 'rate limited', stopped: false });
         }
         // قاطع: لو المزوّد رافض على طول، منضربش باقي المصادر/الدول بطلبات مالهاش فايدة.
         // السحب بيسيب مكانه في data/pullstate.json والنوبة اللي بعدها تكمّل منه.
         if (streak >= tripAfter) {
           open = true;
-          noteLimit(source, { http: res.status, message: 'cooldown: stopped after ' + streak + ' refusals', stopped: true });
+          onLimit(source, { http: res.status, message: 'cooldown: stopped after ' + streak + ' refusals', stopped: true });
           return null;
         }
         if (attempt === maxTries) {
-          noteLimit(source, { http: res.status, message: 'gave up after ' + maxTries + ' tries', stopped: true });
+          onLimit(source, { http: res.status, message: 'gave up after ' + maxTries + ' tries', stopped: true });
           return null;
         }
         const d = retryDelay(res, attempt);
