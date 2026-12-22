@@ -81,7 +81,10 @@ let deep={token:null,ended:true,stopped:false};
 if(!wb.tripped()) deep=await walk(savedDeep, DEEP_PAGES, {ageStop:true});
 if(deep.stopped) pullReason=pullReason||'المزوّد رفض الطلبات (cooldown)';
 if(deep.aged) pullReason='وقفة: صفحات أقدم من '+AGE_DAYS+' يوم';
-pullComplete = !head.stopped && !deep.stopped && deep.ended;
+// «كامل» معناها إننا شفنا القائمة كلها في النوبة دي. النوبة بتشوف ٣ صفحات من الأول + ٣ من
+// مكان ما وقفنا، فمش كاملة إلا لو القائمة نفسها خلصت في سحب الأول (head.ended).
+// (لما كانت بتتسجّل كاملة مع وقفة العمر، البوابة شالت ٦٦٩ وظيفة مصرية ظهرت «مختفية».)
+pullComplete = !head.stopped && head.ended;
 st.workable={...(st.workable||{}), deepToken: deep.ended?null:deep.token, at:new Date().toISOString()};
 fs.writeFileSync(STATE,JSON.stringify(st));
 fs.writeFileSync(DATA,JSON.stringify([...byId.values()]));
