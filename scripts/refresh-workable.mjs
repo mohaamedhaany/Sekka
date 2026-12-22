@@ -12,10 +12,16 @@ const PAGES_CAP = Number(process.env.PAGES_CAP || 999);
 // سحب مصر العميق بقى في refresh-workable-board؛ هنا بس نظرة خفيفة على الخليج.
 // المزوّد بيرفض بعد ~١٠-١٤ طلب من IP السيرفر، فالدول بتتناوب بين النوبات بدل ما كل نوبة
 // تلف على الـ٨ كلهم وتضرب cooldown في النص.
+// ميزانية الـIP في النوبة ~١٠ طلبات، وسحب مصر بياخد ٦ منها. فالدول بتاخد ٢ بس،
+// وبتتناوب على ٤ نوبات في اليوم عشان كل دولة تتغطى مرة كل يوم.
 const SLOT = Math.floor(new Date().getUTCHours() / 6) % 4;
-const PLAN_A = [['Egypt', 1], ['Saudi Arabia', 2], ['United Arab Emirates', 2]];
-const PLAN_B = [['Qatar', 1], ['Kuwait', 1], ['Bahrain', 1], ['Oman', 1], ['Jordan', 1]];
-const COUNTRIES = SLOT % 2 === 0 ? PLAN_A : PLAN_B;
+const PLANS = [
+  [['Saudi Arabia', 1], ['United Arab Emirates', 1]],
+  [['Qatar', 1], ['Kuwait', 1]],
+  [['Bahrain', 1], ['Oman', 1]],
+  [['Jordan', 1], ['Saudi Arabia', 1]]
+];
+const COUNTRIES = PLANS[SLOT];
 const AGE_DAYS = Number(process.env.WB_MAX_AGE || 45), AGE_SLACK = Number(process.env.WB_AGE_SLACK || 2);
 const CUT = cutoffIso(AGE_DAYS);
 const wb = makeWbFetch();

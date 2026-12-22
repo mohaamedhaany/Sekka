@@ -80,7 +80,7 @@ jobs:
       # المزوّد بيرفض بعد ~١٠-١٤ طلب من IP السيرفر (retry-after: 0)، فالنوبة بتاخد
       # أول ٣ صفحات (الجديد) + ٥ صفحات نكمّل فيها من مكان ما وقفنا (data/pullstate.json).
       - name: وظايف مصر من Workable board API
-        run: WB_HEAD=3 WB_DEEP=5 WB_GAP_MS=900 node scripts/refresh-workable-board.mjs
+        run: WB_HEAD=3 WB_DEEP=3 WB_GAP_MS=900 node scripts/refresh-workable-board.mjs
       - name: وظايف مصر والخليج من Workable
         run: WB_GAP_MS=900 node scripts/refresh-workable.mjs
       - name: جلب الوصف الكامل للناقص

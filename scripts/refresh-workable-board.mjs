@@ -24,7 +24,7 @@ let added=0, updated=0, pages=0, seen=0;
 // المزوّد بيرفض بعد ~١٠-١٤ طلب من IP السيرفر (retry-after: 0 يعني "شيل إيدك").
 // عشان كده السحب مقسوم: كل نوبة بتجيب أول كام صفحة (الجديد) وبعدين تكمّل من مكان ما وقفت
 // في النوبة اللي قبلها، والمكان محفوظ في data/pullstate.json.
-const HEAD_PAGES=Number(process.env.WB_HEAD||3), DEEP_PAGES=Number(process.env.WB_DEEP||5);
+const HEAD_PAGES=Number(process.env.WB_HEAD||3), DEEP_PAGES=Number(process.env.WB_DEEP||3);
 const STATE='data/pullstate.json';
 let st={}; try{ st=JSON.parse(fs.readFileSync(STATE,'utf8')); }catch{}
 const savedDeep=st.workable&&st.workable.deepToken||null;

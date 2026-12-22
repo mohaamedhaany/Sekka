@@ -89,11 +89,13 @@ function fakeRes(status, { body = { jobs: [] }, headers = {} } = {}) {
   const sweep = readFileSync(new URL('./refresh-workable.mjs', import.meta.url), 'utf8');
   const head = Number((board.match(/WB_HEAD\|\|(\d+)/) || [])[1] || 0);
   const deep = Number((board.match(/WB_DEEP\|\|(\d+)/) || [])[1] || 0);
-  const plans = [...sweep.matchAll(/PLAN_[AB] = (\[\[.*?\]\]);/gs)].map(m => [...m[1].matchAll(/', (\d+)\]/g)].map(x => Number(x[1])).reduce((a, b) => a + b, 0));
+  const block = (sweep.match(/const PLANS = \[([\s\S]*?)\n\];/) || [, ''])[1];
+  const plans = [...block.matchAll(/\[\[[^\]]*\](?:, \[[^\]]*\])*\]/g)]
+    .map(m => [...m[0].matchAll(/'[A-Za-z ]+', (\d+)\]/g)].map(x => Number(x[1])).reduce((a, b) => a + b, 0));
   const sweepCap = Math.max(...plans);
-  ok('سحب مصر في النوبة = أول الصفحات + الكمّل من المكان ≤ ١٠', head > 0 && deep > 0 && head + deep <= 10, 'head=' + head + ' deep=' + deep);
-  ok('سحب الدول في النوبة ≤ ٨', sweepCap > 0 && sweepCap <= 8, 'cap=' + sweepCap);
-  ok('مجموع طلبات النوبة ≤ ١٨', head + deep + sweepCap <= 18, 'total=' + (head + deep + sweepCap));
+  ok('سحب مصر في النوبة = أول الصفحات + الكمّل من المكان ≤ ٨', head > 0 && deep > 0 && head + deep <= 8, 'head=' + head + ' deep=' + deep);
+  ok('سحب الدول في النوبة ≤ ٢', sweepCap > 0 && sweepCap <= 2, 'cap=' + sweepCap);
+  ok('مجموع طلبات النوبة ≤ ١٠ (ميزانية الـIP)', head + deep + sweepCap <= 10, 'total=' + (head + deep + sweepCap));
 }
 
 await sleep(0);
