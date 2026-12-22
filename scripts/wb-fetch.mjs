@@ -15,7 +15,8 @@ export function makeWbFetch({
   wait = sleep,
   log = (...a) => console.error(...a)
 } = {}) {
-  let last = 0, requests = 0, limitHits = 0;
+  let last = 0, requests = 0, limitHits = 0, streak = 0, open = false;
+  const tripAfter = Number(process.env.WB_TRIP_AFTER || 3);
   const loggedFirst = new Set();
 
   async function pace() {
@@ -29,15 +30,17 @@ export function makeWbFetch({
     const ra = res && res.headers && typeof res.headers.get === 'function' ? res.headers.get('retry-after') : null;
     if (ra != null && ra !== '') {
       const secs = Number(ra);
-      if (Number.isFinite(secs)) return Math.max(0, secs * 1000);
+      if (Number.isFinite(secs) && secs > 0) return secs * 1000;
       const at = Date.parse(ra);
-      if (Number.isFinite(at)) return Math.max(0, at - now());
+      if (Number.isFinite(at) && at > now()) return at - now();
     }
-    // مفيش retry-after من المزوّد: انتظار متزايد ٥ ثواني لحد دقيقة
-    return Math.min(60000, 5000 * 2 ** (attempt - 1));
+    // المزوّد بيرجّع retry-after: 0 مع الـ429 (يعني "شيل إيدك" مش "استنى صفر").
+    // لو مشينا على الصفر كنا بنعيد ٦ محاولات في ثانية واحدة ونسيب السحب ناقص.
+    return Math.min(60000, 15000 * attempt);
   }
 
   async function getJson(url) {
+    if (open) return null;
     for (let attempt = 1; attempt <= maxTries; attempt++) {
       await pace();
       requests++;
@@ -53,14 +56,23 @@ export function makeWbFetch({
         continue;
       }
       if (res.ok) {
+        streak = 0;
         try { return await res.json(); } catch { return null; }
       }
       if (res.status === 429 || res.status === 503) {
         limitHits++;
+        streak++;
         // نسجّل الحد مرة واحدة للرابط الواحد، مش مع كل محاولة، عشان السجل يفضل مقروء
         if (!loggedFirst.has(url)) {
           loggedFirst.add(url);
           noteLimit(source, { http: res.status, message: 'rate limited', stopped: false });
+        }
+        // قاطع: لو المزوّد رافض على طول، منضربش باقي المصادر/الدول بطلبات مالهاش فايدة.
+        // السحب بيسيب مكانه في data/pullstate.json والنوبة اللي بعدها تكمّل منه.
+        if (streak >= tripAfter) {
+          open = true;
+          noteLimit(source, { http: res.status, message: 'cooldown: stopped after ' + streak + ' refusals', stopped: true });
+          return null;
         }
         if (attempt === maxTries) {
           noteLimit(source, { http: res.status, message: 'gave up after ' + maxTries + ' tries', stopped: true });
@@ -86,6 +98,7 @@ export function makeWbFetch({
     getJson,
     count: () => requests,
     limits: () => limitHits,
+    tripped: () => open,
     flush: () => { if (requests > 0) noteRequests(source, requests); }
   };
 }

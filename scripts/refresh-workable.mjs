@@ -9,12 +9,13 @@ const DATA = 'data/jobs.json';
 const DESC_DIR = 'data/desc';
 const NOW = new Date();
 const PAGES_CAP = Number(process.env.PAGES_CAP || 999);
-// سحب مصر العميق بقى في refresh-workable-board؛ هنا بس نظرة خفيفة على مصر + الخليج.
-// الأرقام دي بالسحب الواحد، والسحب متوزّع على ٤ نوبات في اليوم.
-const COUNTRIES = [
-  ['Egypt', 6], ['Saudi Arabia', 6], ['United Arab Emirates', 6],
-  ['Qatar', 2], ['Kuwait', 1], ['Bahrain', 2], ['Oman', 1], ['Jordan', 2]
-];
+// سحب مصر العميق بقى في refresh-workable-board؛ هنا بس نظرة خفيفة على الخليج.
+// المزوّد بيرفض بعد ~١٠-١٤ طلب من IP السيرفر، فالدول بتتناوب بين النوبات بدل ما كل نوبة
+// تلف على الـ٨ كلهم وتضرب cooldown في النص.
+const SLOT = Math.floor(new Date().getUTCHours() / 6) % 4;
+const PLAN_A = [['Egypt', 1], ['Saudi Arabia', 2], ['United Arab Emirates', 2]];
+const PLAN_B = [['Qatar', 1], ['Kuwait', 1], ['Bahrain', 1], ['Oman', 1], ['Jordan', 1]];
+const COUNTRIES = SLOT % 2 === 0 ? PLAN_A : PLAN_B;
 const AGE_DAYS = Number(process.env.WB_MAX_AGE || 45), AGE_SLACK = Number(process.env.WB_AGE_SLACK || 2);
 const CUT = cutoffIso(AGE_DAYS);
 const wb = makeWbFetch();
@@ -33,6 +34,7 @@ async function get(url) {
 
 const found = [];
 for (const [country, maxPages] of COUNTRIES) {
+  if (wb.tripped()) break;
   let token = null, page = 0, got = 0, oldStreak = 0;
   while (page < Math.min(maxPages, PAGES_CAP)) {
     const url = 'https://jobs.workable.com/api/v1/jobs?limit=20&location=' + encodeURIComponent(country) + (token ? '&pageToken=' + encodeURIComponent(token) : '');

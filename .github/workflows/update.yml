@@ -77,9 +77,10 @@ jobs:
         run: node scripts/refresh-recruitee.mjs
       # الفاصل الزمني (WB_GAP_MS) مقصود: السحب برشقة سريعة كان بياخد 429 بعد ~١٠ صفحات
       # وبيرجع ناقص (صفر وظايف جديدة). الفاصل + الـbackoff في scripts/wb-fetch.mjs بيرجّعوه كامل.
-      # WB_PAGES=40 بدل ١٢٠: الصفحات العميقة كلها أقدم من ٤٥ يوم ومش بتعدّي البوابة.
+      # المزوّد بيرفض بعد ~١٠-١٤ طلب من IP السيرفر (retry-after: 0)، فالنوبة بتاخد
+      # أول ٣ صفحات (الجديد) + ٥ صفحات نكمّل فيها من مكان ما وقفنا (data/pullstate.json).
       - name: وظايف مصر من Workable board API
-        run: WB_PAGES=40 WB_GAP_MS=900 node scripts/refresh-workable-board.mjs
+        run: WB_HEAD=3 WB_DEEP=5 WB_GAP_MS=900 node scripts/refresh-workable-board.mjs
       - name: وظايف مصر والخليج من Workable
         run: WB_GAP_MS=900 node scripts/refresh-workable.mjs
       - name: جلب الوصف الكامل للناقص

@@ -1,6 +1,7 @@
-// اختبارات تنظيم معدل الطلبات: الفاصل بين الطلبات، احترام retry-after، والاستسلام بعد المحاولات،
+// اختبارات تنظيم معدل الطلبات: الفاصل بين الطلبات، احترام retry-after، قاطع الـcooldown،
 // ووقفة الصفحات القديمة. مفيش شبكة هنا — كل الطلبات بfetcher مزيّف.
 import { makeWbFetch, pageIsOld, cutoffIso } from './wb-fetch.mjs';
+import { readFileSync } from 'node:fs';
 
 let pass = 0, fail = 0;
 const ok = (name, cond, extra = '') => { if (cond) { pass++; console.log('PASS ', name, extra ? '(' + extra + ')' : ''); } else { fail++; console.log('FAIL ', name, extra); } };
@@ -38,28 +39,31 @@ function fakeRes(status, { body = { jobs: [] }, headers = {} } = {}) {
   ok('الحد اتسجل مرة واحدة مش مع كل محاولة', f.limits() === 1, 'limits=' + f.limits());
 }
 
-// ٣) 429 على طول: بيستسلم بعد المحاولات وبيرجّع null
-{
-  const f = makeWbFetch({
-    gapMs: 0, jitterMs: 0, maxTries: 3, log: () => {},
-    wait: async () => {},
-    fetchImpl: async () => fakeRes(429)
-  });
-  const d = await f.getJson('https://x/b');
-  ok('429 دايمًا بيرجّع null بعد المحاولات', d === null);
-  ok('عدد المحاولات = maxTries', f.count() === 3, 'count=' + f.count());
-}
-
-// ٤) الانتظار المتزايد لما مفيش retry-after: ٥s ثم ١٠s
+// ٣) retry-after: 0 معناها "شيل إيدك" — لازم نستنى backoff حقيقي مش صفر
 {
   const waits = [];
   const f = makeWbFetch({
-    gapMs: 0, jitterMs: 0, maxTries: 3, log: () => {},
+    gapMs: 0, jitterMs: 0, maxTries: 2, log: () => {},
     wait: async ms => { waits.push(ms); },
-    fetchImpl: async () => fakeRes(429)
+    fetchImpl: async () => fakeRes(429, { headers: { 'retry-after': '0' } })
   });
-  await f.getJson('https://x/c');
-  ok('الانتظار المتزايد ٥s بعدين ١٠s', waits[0] === 5000 && waits[1] === 10000, 'waits=' + waits.join(','));
+  await f.getJson('https://x/z');
+  ok('retry-after صفر بيتحوّل لانتظار ١٥ ثانية', waits[0] === 15000, 'waits=' + waits.join(','));
+}
+
+// ٤) قاطع الـcooldown: بعد ٣ رفض ورا بعض بيقفل ومبعتش طلبات تانية
+{
+  let calls = 0;
+  const f = makeWbFetch({
+    gapMs: 0, jitterMs: 0, maxTries: 6, log: () => {},
+    wait: async () => {},
+    fetchImpl: async () => { calls++; return fakeRes(429); }
+  });
+  await f.getJson('https://x/b1');
+  const before = calls;
+  const d2 = await f.getJson('https://x/b2');
+  ok('القاطع اتفتح بعد الرفض المتكرر', f.tripped() === true);
+  ok('بعد القاطع مفيش طلبات جديدة', d2 === null && calls === before, 'calls=' + calls + ' before=' + before);
 }
 
 // ٥) 404/400 مش بيعيد المحاولة
@@ -79,17 +83,17 @@ function fakeRes(status, { body = { jobs: [] }, headers = {} } = {}) {
   ok('صفحة فاضية مش قديمة', pageIsOld([], cut) === false);
 }
 
-// ٧) ميزانية الطلبات في التشغيل الواحد (سحب مصر + الخليج) تحت السقف المعلن
+// ٧) ميزانية الطلبات في التشغيل الواحد تحت سقف الـcooldown
 {
-  const { readFileSync } = await import('node:fs');
   const board = readFileSync(new URL('./refresh-workable-board.mjs', import.meta.url), 'utf8');
   const sweep = readFileSync(new URL('./refresh-workable.mjs', import.meta.url), 'utf8');
-  const capBoard = Number((board.match(/WB_PAGES\|\|(\d+)/) || [])[1] || 0);
-  const caps = [...sweep.matchAll(/\['([A-Za-z ]+)', (\d+)\]/g)].map(m => Number(m[2]));
-  const capSweep = caps.reduce((a, b) => a + b, 0);
-  ok('سقف سحب مصر في التشغيل ≤ ٤٠ صفحة', capBoard > 0 && capBoard <= 40, 'cap=' + capBoard);
-  ok('سقف سحب الدول في التشغيل ≤ ٣٠ صفحة', capSweep > 0 && capSweep <= 30, 'cap=' + capSweep);
-  ok('مجموع طلبات التشغيل ≤ ٧٠', capBoard + capSweep <= 70, 'total=' + (capBoard + capSweep));
+  const head = Number((board.match(/WB_HEAD\|\|(\d+)/) || [])[1] || 0);
+  const deep = Number((board.match(/WB_DEEP\|\|(\d+)/) || [])[1] || 0);
+  const plans = [...sweep.matchAll(/PLAN_[AB] = (\[\[.*?\]\]);/gs)].map(m => [...m[1].matchAll(/', (\d+)\]/g)].map(x => Number(x[1])).reduce((a, b) => a + b, 0));
+  const sweepCap = Math.max(...plans);
+  ok('سحب مصر في النوبة = أول الصفحات + الكمّل من المكان ≤ ١٠', head > 0 && deep > 0 && head + deep <= 10, 'head=' + head + ' deep=' + deep);
+  ok('سحب الدول في النوبة ≤ ٨', sweepCap > 0 && sweepCap <= 8, 'cap=' + sweepCap);
+  ok('مجموع طلبات النوبة ≤ ١٨', head + deep + sweepCap <= 18, 'total=' + (head + deep + sweepCap));
 }
 
 await sleep(0);
