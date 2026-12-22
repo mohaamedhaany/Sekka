@@ -38,6 +38,7 @@ st.gate={date:day,minDesc:MIN,maxAgeDays:MAX,published:keep.length,
   droppedGoneBySource:addMaps(prev&&prev.droppedGoneBySource,cnt(dropped.gone)),
   droppedBlockedBySource:addMaps(prev&&prev.droppedBlockedBySource,cnt(dropped.blocked)),
   droppedTitleBySource:addMaps(prev&&prev.droppedTitleBySource,cnt(dropped.title||[])),
+  suspectGone:(dropped.suspectGone||[]),
   incompletePulls:incomplete};
 st.updatedAt=new Date().toISOString();
 fs.writeFileSync(STATUS,JSON.stringify(st));

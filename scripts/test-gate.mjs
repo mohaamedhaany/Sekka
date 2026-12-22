@@ -72,6 +72,29 @@ t('one-letter and symbol titles are rejected, real short titles are kept', () =>
   assert.equal(r.dropped.title.length, 2);
 });
 
+t('complete pull that would drop most of a source is treated as incomplete', () => {
+  const pulls = { workable: { complete: true, startedAt: '2026-12-01T00:00:00Z' } };
+  // ٣٠ وظيفة، ٢٥ منهم مش ظاهرة في السحب = ٨٣% من المصدر
+  const jobs = [];
+  for (let i = 0; i < 25; i++) { const j = job({ id: 'w-gone-' + i, days: 5, descLen: 1800 }); j.source = 'workable'; j.lastSeenAt = '2026-11-20T00:00:00Z'; jobs.push(j); }
+  for (let i = 0; i < 5; i++) { const j = job({ id: 'w-seen-' + i, days: 5, descLen: 1800 }); j.source = 'workable'; j.lastSeenAt = '2026-12-02T00:00:00Z'; jobs.push(j); }
+  const r = applyGate(jobs, { now, pulls });
+  assert.equal(r.dropped.gone.length, 0, 'no mass removal on an implausible complete pull');
+  assert.equal(r.keep.length, 30, 'everything stays published');
+  assert.deepEqual(r.suspectGone, ['workable'], 'source flagged as suspect');
+});
+
+t('complete pull that drops one job of many still removes it', () => {
+  const pulls = { workable: { complete: true, startedAt: '2026-12-01T00:00:00Z' } };
+  const jobs = [];
+  for (let i = 0; i < 30; i++) { const j = job({ id: 'w-keep-' + i, days: 5, descLen: 1800 }); j.source = 'workable'; j.lastSeenAt = '2026-12-02T00:00:00Z'; jobs.push(j); }
+  const gone = job({ id: 'w-gone', days: 5, descLen: 1800 }); gone.source = 'workable'; gone.lastSeenAt = '2026-11-20T00:00:00Z';
+  jobs.push(gone);
+  const r = applyGate(jobs, { now, pulls });
+  assert.equal(r.dropped.gone.length, 1, 'a single disappearance is still removed');
+  assert.deepEqual(r.suspectGone, []);
+});
+
 for (const [n, s] of results) console.log(s.padEnd(6), n);
 const failed = results.filter(([, s]) => s.startsWith('FAIL'));
 console.log(JSON.stringify({ passed: results.length - failed.length, failed: failed.length }));

@@ -44,5 +44,25 @@ export function applyGate(jobs, opts = {}) {
     if (!titleOk(j.title)) { dropped.title.push(j); continue; }
     keep.push(j);
   }
-  return { keep, pending, undated, dropped };
+  // شبكة أمان: سحب «كامل» بيشيل نسبة ضخمة من مصدر واحد = السحب ناقص مش الوظايف اختفت.
+  // حصلت فعلاً في ٢٢ ديسمبر: سحب مصر اتسجل كامل بعد ٦ طلبات، ف٦٦٩ وظيفة مصرية اتشالت.
+  // بنرجّعهم للبوابة كأن السحب ناقص، وبنسجّل المصادر المشتبه فيها.
+  const totalBySource = {}, goneBySource = {};
+  for (const j of jobs) totalBySource[j.source] = (totalBySource[j.source] || 0) + 1;
+  for (const j of dropped.gone) goneBySource[j.source] = (goneBySource[j.source] || 0) + 1;
+  const suspectGone = Object.entries(goneBySource)
+    .filter(([src, n]) => n >= 20 && n > 0.2 * (totalBySource[src] || 0))
+    .map(([src]) => src);
+  if (suspectGone.length) {
+    const back = dropped.gone.filter(j => suspectGone.includes(j.source));
+    dropped.gone = dropped.gone.filter(j => !suspectGone.includes(j.source));
+    for (const j of back) {
+      const days = ageInDays(j.postedAt, now);
+      if (days !== null && days > maxAge) { dropped.old.push(j); continue; }
+      if (!((j.descLen || 0) >= minDesc)) { dropped.thin.push(j); continue; }
+      if (!titleOk(j.title)) { dropped.title.push(j); continue; }
+      keep.push(j);
+    }
+  }
+  return { keep, pending, undated, dropped, suspectGone };
 }
