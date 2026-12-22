@@ -2,19 +2,22 @@
 // Employer-hosted postings with full descriptions, requirements and benefits.
 // Merges into data/jobs.json (same merge rules as discover.mjs). Safe to re-run.
 import fs from 'node:fs';
-import { noteRequests, noteLimit } from './limits.mjs';
-let __reqs=0;
+import { makeWbFetch, pageIsOld, cutoffIso } from './wb-fetch.mjs';
 import { resolve } from './countries.mjs';
 
 const DATA = 'data/jobs.json';
 const DESC_DIR = 'data/desc';
-const UA = { 'user-agent': 'sekka-index/1.0' };
 const NOW = new Date();
 const PAGES_CAP = Number(process.env.PAGES_CAP || 999);
+// سحب مصر العميق بقى في refresh-workable-board؛ هنا بس نظرة خفيفة على مصر + الخليج.
+// الأرقام دي بالسحب الواحد، والسحب متوزّع على ٤ نوبات في اليوم.
 const COUNTRIES = [
-  ['Egypt', 40], ['Saudi Arabia', 40], ['United Arab Emirates', 40],
-  ['Qatar', 4], ['Kuwait', 2], ['Bahrain', 7], ['Oman', 4], ['Jordan', 16]
+  ['Egypt', 6], ['Saudi Arabia', 6], ['United Arab Emirates', 6],
+  ['Qatar', 2], ['Kuwait', 1], ['Bahrain', 2], ['Oman', 1], ['Jordan', 2]
 ];
+const AGE_DAYS = Number(process.env.WB_MAX_AGE || 45), AGE_SLACK = Number(process.env.WB_AGE_SLACK || 2);
+const CUT = cutoffIso(AGE_DAYS);
+const wb = makeWbFetch();
 
 const SK = [['React',/\breact(\.js|js)?\b/i],['Next.js',/next\.?js/i],['TypeScript',/typescript/i],['JavaScript',/javascript/i],['Node.js',/node\.?js/i],['Vue',/\bvue\b/i],['Angular',/angular/i],['.NET',/\.net\b/i],['C#',/c#/i],['Java',/\bjava\b/i],['Spring',/spring/i],['Python',/\bpython\b/i],['Django',/django/i],['PHP',/\bphp\b/i],['Laravel',/laravel/i],['Golang',/\bgolang\b/i],['Kotlin',/kotlin/i],['Swift',/\bswift\b/i],['Flutter',/flutter/i],['React Native',/react native/i],['Android',/android/i],['iOS',/\bios\b/i],['SQL',/\bsql\b/i],['PostgreSQL',/postgres/i],['MongoDB',/mongo/i],['Redis',/redis/i],['Docker',/docker/i],['Kubernetes',/kubernetes|k8s/i],['AWS',/\baws\b/i],['Azure',/\bazure\b/i],['GCP',/\bgcp\b|google cloud/i],['CI/CD',/ci\/cd|jenkins|github actions/i],['Git',/\bgit\b/i],['Linux',/linux/i],['Terraform',/terraform/i],['REST APIs',/rest(ful)? api/i],['GraphQL',/graphql/i],['Microservices',/microservice/i],['Kafka',/kafka/i],['HTML/CSS',/html|css/i],['Tailwind',/tailwind/i],['Figma',/figma/i],['UI/UX',/ui\/ux|\bux\b/i],['SEO',/\bseo\b/i],['Google Ads',/google ads|adwords|google analytics/i],['Meta Ads',/facebook ads|meta ads/i],['Content Marketing',/content marketing|copywrit/i],['Social Media',/social media/i],['CRM',/\bcrm\b|salesforce|hubspot/i],['Excel',/excel/i],['Power BI',/power bi/i],['Tableau',/tableau/i],['Data Analysis',/data analy|analytics/i],['Machine Learning',/machine learning/i],['NLP',/\bnlp\b/i],['Jira',/jira/i],['Agile/Scrum',/agile|scrum/i],['Testing',/unit test|automation|selenium|cypress|jest|\bqa\b/i],['Security',/security|infosec/i],['Accounting',/accounting|bookkeep|payable|receivable/i],['Audit',/audit/i],['Financial Reporting',/financial report|financial statement/i],['SAP',/\bsap\b/i],['Odoo',/odoo/i],['Recruitment',/recruit|talent acquisition/i],['Payroll',/payroll/i],['Sales',/\bsales\b|business development|account manager/i],['Customer Service',/customer service|customer support|call center/i],['Operations',/operations|logistics|supply chain|warehouse|procurement/i],['Project Management',/project manage/i],['AutoCAD',/autocad/i],['Civil/Structural',/civil|structural/i],['Mechanical',/mechanical/i],['Electrical',/electrical/i],['Fintech',/fintech|banking|payments?/i]];
 const TW = {software:/developer|software|engineer|programmer|frontend|backend|full ?stack|devops|\bsre\b|mobile|android|\bios\b|flutter|\bqa\b|tester|\.net|java\b|php|python|react|node|golang|api|cloud|platform|infrastructure|security/i,data:/data analyst|data scien|business intelligence|analytics|machine learning|\bai\b|database/i,design:/designer|design\b|ui\/ux|graphic|motion|visual/i,marketing:/marketing|seo|social media|content|digital|brand|growth|media buyer/i,sales:/sales|business development|account manager|telesales|partnerships/i,support:/customer service|customer support|call center|technical support|customer success/i,finance:/accountant|finance|financial|audit|\btax\b|treasury|payroll|fp&a/i,hr:/human resources|\bhr\b|recruit|talent|people/i,operations:/operations|logistics|supply chain|warehouse|procurement|production|planner/i,engineering:/civil|mechanical|electrical|structural|architect|site engineer|hvac|maintenance/i};
@@ -25,26 +28,14 @@ const levelOf = t => { const s=t.toLowerCase(); if(/\b(principal|head of|directo
 const text = h => String(h||'').replace(/<\/(p|div|li|h[1-6]|tr)>/gi,'\n').replace(/<li[^>]*>/gi,'• ').replace(/<br\s*\/?>/gi,'\n').replace(/<[^>]*>/g,' ').replace(/&nbsp;/gi,' ').replace(/&amp;/gi,'&').replace(/&lt;/gi,'<').replace(/&gt;/gi,'>').replace(/&quot;/gi,'"').replace(/&#0?39;|&apos;/gi,"'").replace(/&[a-zA-Z]+;/g,' ').replace(/[ \t]+/g,' ').replace(/ *\n */g,'\n').replace(/\n{3,}/g,'\n\n').trim();
 
 async function get(url) {
-  __reqs++;
-  for (let i = 0; i < 3; i++) {
-    try {
-      const r = await fetch(url, { headers: UA, signal: AbortSignal.timeout(20000) });
-      if (r.ok) return await r.json();
-      if (r.status === 429) noteLimit('workable',{http:429,message:'rate limited',stopped:false});
-      if (r.status === 400 || r.status === 404) return null;
-    } catch {}
-    await new Promise(r => setTimeout(r, 800));
-  }
-  return null;
+  return wb.getJson(url);
 }
 
 const found = [];
-let requests = 0;
 for (const [country, maxPages] of COUNTRIES) {
-  let token = null, page = 0, got = 0;
+  let token = null, page = 0, got = 0, oldStreak = 0;
   while (page < Math.min(maxPages, PAGES_CAP)) {
     const url = 'https://jobs.workable.com/api/v1/jobs?limit=20&location=' + encodeURIComponent(country) + (token ? '&pageToken=' + encodeURIComponent(token) : '');
-    requests++;
     const d = await get(url);
     if (!d || !Array.isArray(d.jobs) || !d.jobs.length) break;
     page++;
@@ -77,6 +68,8 @@ for (const [country, maxPages] of COUNTRIES) {
       got++;
     }
     token = d.nextPageToken || null;
+    if (pageIsOld(d.jobs.map(x => x.created), CUT)) oldStreak++; else oldStreak = 0;
+    if (oldStreak >= AGE_SLACK) break;
     if (!token) break;
   }
   console.log(country, 'pages', page, 'jobs', got);
@@ -113,8 +106,8 @@ for (const j of final) {
   delete j.desc;
 }
 shards.forEach((s, i) => fs.writeFileSync(`${DESC_DIR}/${i}.json`, JSON.stringify(s)));
-noteRequests('workable',__reqs);
+wb.flush();
 fs.writeFileSync(DATA, JSON.stringify(final));
 const eg = final.filter(j => j.countryCode === 'EG').length;
 const gulf = final.filter(j => ['SA','AE','QA','KW','BH','OM'].includes(j.countryCode)).length;
-console.log(JSON.stringify({ requests, fetched: found.length, added, updated, total: final.length, egypt: eg, gulf }));
+console.log(JSON.stringify({ requests: wb.count(), limitHits: wb.limits(), fetched: found.length, added, updated, total: final.length, egypt: eg, gulf }));

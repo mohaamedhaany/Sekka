@@ -2,10 +2,14 @@
 // بنجيب وظايف مصر أولاً بالترقيم pageToken، وبنحتفظ بالوصف والمتطلبات والمزايا.
 import fs from 'node:fs';
 import { recordPull } from './pulls.mjs';
+import { makeWbFetch, pageIsOld, cutoffIso } from './wb-fetch.mjs';
 const DATA='data/jobs.json';
-const LIMIT=Number(process.env.WB_LIMIT||20), MAX_PAGES=Number(process.env.WB_PAGES||25);
+const LIMIT=Number(process.env.WB_LIMIT||20), MAX_PAGES=Number(process.env.WB_PAGES||40);
 const LOC=process.env.WB_LOCATION||'Egypt';
-const UA={'user-agent':'sekka-index/1.0','accept':'application/json'};
+// وقفة بعد كام صفحة قديمة ورا بعض: ١١٣ صفحة مصرية، أغلبها أقدم من ٤٥ يوم ومش بتعدّي البوابة
+const AGE_DAYS=Number(process.env.WB_MAX_AGE||45), AGE_SLACK=Number(process.env.WB_AGE_SLACK||3);
+const CUT=cutoffIso(AGE_DAYS);
+const wb=makeWbFetch();
 const clean=s=>String(s||'')
   .replace(/<\/(p|div|li|h[1-6]|tr|section)>/gi,'\n').replace(/<li[^>]*>/gi,'• ').replace(/<br\s*\/?>/gi,'\n')
   .replace(/<[^>]*>/g,' ').replace(/&nbsp;/gi,' ').replace(/&amp;/gi,'&').replace(/&lt;/gi,'<').replace(/&gt;/gi,'>')
@@ -15,15 +19,15 @@ const jobs=JSON.parse(fs.readFileSync(DATA,'utf8'));
 const byId=new Map(jobs.map(j=>[j.id,j]));
 const now=Date.now();
 const pullStart=new Date().toISOString();
-let pullComplete=false, pullReason=null;
+let pullComplete=false, pullReason=null, oldStreak=0;
 let added=0, updated=0, pages=0, seen=0;
 let token=null;
 do{
   const u=new URL('https://jobs.workable.com/api/v1/jobs');
   u.searchParams.set('limit',String(LIMIT)); u.searchParams.set('location',LOC);
   if(token) u.searchParams.set('pageToken',token);
-  const r=await fetch(u,{headers:UA}); if(!r.ok){ console.error('http',r.status); break; }
-  const d=await r.json(); pages++; token=d.nextPageToken||null;
+  const d=await wb.getJson(u.toString()); if(!d||!Array.isArray(d.jobs)){ pullReason=pullReason||'طلب فشل بعد المحاولات'; console.error('pull stopped'); break; }
+  pages++; token=d.nextPageToken||null;
   for(const x of (d.jobs||[])){
     seen++;
     const desc=clean([x.description,x.requirementsSection,x.benefitsSection].filter(Boolean).join('\n\n'));
@@ -50,8 +54,12 @@ do{
     else { byId.set(id,rec); added++; }
   }
   if(!token){ pullComplete=true; break; }
+  // نوقف لما الصفحات تبقى كلها برّه النافذة: مفيش داعي نسحب ٦٠ صفحة مالهاش لازمة كل تشغيل
+  if(pageIsOld((d.jobs||[]).map(x=>x.created),CUT)) oldStreak++; else oldStreak=0;
+  if(oldStreak>=AGE_SLACK){ pullReason='وقفة: صفحات أقدم من '+AGE_DAYS+' يوم'; break; }
   if(pages>=MAX_PAGES){ pullReason='page cap '+MAX_PAGES; break; }
 }while(true);
 fs.writeFileSync(DATA,JSON.stringify([...byId.values()]));
-recordPull('workable',{startedAt:pullStart,complete:pullComplete,reason:pullReason,count:seen});
-console.log(JSON.stringify({pages,seen,added,updated,total:byId.size,nextPageToken:token?'yes':'no'}));
+wb.flush();
+recordPull('workable',{startedAt:pullStart,complete:pullComplete,reason:pullReason,count:seen,requests:wb.count(),limitHits:wb.limits()});
+console.log(JSON.stringify({pages,seen,added,updated,total:byId.size,requests:wb.count(),limitHits:wb.limits(),complete:pullComplete,reason:pullReason,nextPageToken:token?'yes':'no'}));

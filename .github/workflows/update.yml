@@ -75,10 +75,13 @@ jobs:
         run: node scripts/refresh-teamtailor.mjs
       - name: وظايف مصر من بوردات Recruitee
         run: node scripts/refresh-recruitee.mjs
+      # الفاصل الزمني (WB_GAP_MS) مقصود: السحب برشقة سريعة كان بياخد 429 بعد ~١٠ صفحات
+      # وبيرجع ناقص (صفر وظايف جديدة). الفاصل + الـbackoff في scripts/wb-fetch.mjs بيرجّعوه كامل.
+      # WB_PAGES=40 بدل ١٢٠: الصفحات العميقة كلها أقدم من ٤٥ يوم ومش بتعدّي البوابة.
       - name: وظايف مصر من Workable board API
-        run: WB_PAGES=120 node scripts/refresh-workable-board.mjs
+        run: WB_PAGES=40 WB_GAP_MS=900 node scripts/refresh-workable-board.mjs
       - name: وظايف مصر والخليج من Workable
-        run: node scripts/refresh-workable.mjs
+        run: WB_GAP_MS=900 node scripts/refresh-workable.mjs
       - name: جلب الوصف الكامل للناقص
         run: DESC_LIMIT=300 node scripts/fetch-desc.mjs
       - name: تطبيع العملات بسعر موثّق
@@ -90,6 +93,8 @@ jobs:
         run: AI_LIMIT=300 node scripts/classify.mjs
       - name: اختبارات بوابة النشر
         run: node scripts/test-gate.mjs
+      - name: اختبار تنظيم معدل الطلبات
+        run: node scripts/test-wbfetch.mjs
       - name: بوابة النشر (وصف كامل + ٤٥ يوم)
         env:
           # jooble وhimalayas مقفولين — وظايفهم المعلقة مش هتقدر تعدّي البوابة، فبتتشال بدل ما تفضل معلقة للأبد
@@ -131,6 +136,7 @@ jobs:
             node scripts/routes.mjs
             node scripts/stamp.mjs
             node scripts/test-gate.mjs
+            node scripts/test-wbfetch.mjs
             node scripts/test-design.mjs
             node scripts/test-fahemni.mjs
           }
