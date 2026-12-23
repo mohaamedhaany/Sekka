@@ -1,5 +1,5 @@
 {
- "generatedAt": "2026-12-23T12:50:08.470Z",
+ "generatedAt": "2026-12-23T13:15:56.882Z",
  "jobs": 4011,
  "egypt": 854,
  "checkMinutes": 10,
@@ -15,10 +15,10 @@
  "noexpAll": 638,
  "limits": {
   "windowDays": 7,
-  "updatedAt": "2026-12-23T12:50:08.493Z",
+  "updatedAt": "2026-12-23T13:15:56.916Z",
   "sources": {
    "workable": {
-    "requests": 640,
+    "requests": 648,
     "limits": 155,
     "lastLimitAt": "2026-12-22T07:08:05.894Z",
     "lastMessage": "cooldown: stopped after 3 refusals",
