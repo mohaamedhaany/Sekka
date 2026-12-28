@@ -94,7 +94,7 @@ function fakeRes(status, { body = { jobs: [] }, headers = {} } = {}) {
     .map(m => [...m[0].matchAll(/'[A-Za-z ]+', (\d+)\]/g)].map(x => Number(x[1])).reduce((a, b) => a + b, 0));
   const sweepCap = Math.max(...plans);
   ok('سحب مصر في النوبة = أول الصفحات + الكمّل من المكان ≤ ٨', head > 0 && deep > 0 && head + deep <= 8, 'head=' + head + ' deep=' + deep);
-  ok('سحب الدول في النوبة ≤ ٢', sweepCap > 0 && sweepCap <= 2, 'cap=' + sweepCap);
+  ok('سحب الدول في النوبة ≤ ٤', sweepCap > 0 && sweepCap <= 4, 'cap=' + sweepCap);
   ok('مجموع طلبات النوبة ≤ ١٠ (ميزانية الـIP)', head + deep + sweepCap <= 10, 'total=' + (head + deep + sweepCap));
 }
 

@@ -83,6 +83,10 @@ jobs:
         run: WB_HEAD=3 WB_DEEP=3 WB_GAP_MS=900 node scripts/refresh-workable-board.mjs
       - name: وظايف مصر والخليج من Workable
         run: WB_GAP_MS=900 node scripts/refresh-workable.mjs
+      # مصادر feeds عامة (وصف كامل في نفس الرد، بدون مفتاح): بورد الشركات الألماني العام
+      # + بورصات العمل عن بعد. الطلبات متباعدة ١.٥ ثانية، و٦ صفحات كحد أقصى.
+      - name: مصادر feeds عامة
+        run: AN_PAGES=6 FEED_GAP_MS=1500 node scripts/refresh-feeds.mjs
       - name: جلب الوصف الكامل للناقص
         run: DESC_LIMIT=300 node scripts/fetch-desc.mjs
       - name: تطبيع العملات بسعر موثّق

@@ -29,7 +29,7 @@ const isNoExp=j=>{
   return NOEXP_RE.test((j.title||'')+' '+(j.snippet||'')+' '+((j.tags||[]).join(' ')));
 };
 // اسم المزوّد ممنوع يظهر للمستخدم: الشاردات بتحمل نوع المصدر بس.
-const SRC_KIND={workable:'بورد الشركة',greenhouse:'بورد الشركة',lever:'بورد الشركة',ashby:'بورد الشركة',smartrecruiters:'بورد الشركة',teamtailor:'بورد الشركة',recruitee:'بورد الشركة',workday:'بورد الشركة',amazon:'بورد الشركة',jooble:'موقع وظايف',arbeitnow:'موقع وظايف',remoteok:'موقع وظايف',jobicy:'موقع وظايف',himalayas:'موقع وظايف'};
+const SRC_KIND={workable:'بورد الشركة',greenhouse:'بورد الشركة',lever:'بورد الشركة',ashby:'بورد الشركة',smartrecruiters:'بورد الشركة',teamtailor:'بورد الشركة',recruitee:'بورد الشركة',workday:'بورد الشركة',amazon:'بورد الشركة',jooble:'موقع وظايف',arbeitnow:'موقع وظايف',remoteok:'موقع وظايف',jobicy:'موقع وظايف',himalayas:'موقع وظايف',remotive:'موقع وظايف',workingnomads:'موقع وظايف'};
 const slim=j=>{const o={fst:seen[j.id]};for(const k of KEEP){if(j[k]!==undefined&&j[k]!==null&&j[k]!=='')o[k]=k==='snippet'?String(j[k]).slice(0,260):j[k];}o.sourceLabel=SRC_KIND[j.source]||'مصدر تاني';if(isNoExp(j))o.noexp=1;return o;};
 const idHash=s=>{ let h=2166136261; const x=String(s||''); for(let i=0;i<x.length;i++){ h^=x.charCodeAt(i); h=Math.imul(h,16777619)>>>0; } return h; };
 // الأحدث الأول، وبعدين فاصل محايد ثابت — مش طول الوصف ولا البلد

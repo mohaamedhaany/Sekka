@@ -16,10 +16,10 @@ const PAGES_CAP = Number(process.env.PAGES_CAP || 999);
 // وبتتناوب على ٤ نوبات في اليوم عشان كل دولة تتغطى مرة كل يوم.
 const SLOT = Math.floor(new Date().getUTCHours() / 6) % 4;
 const PLANS = [
-  [['Saudi Arabia', 1], ['United Arab Emirates', 1]],
-  [['Qatar', 1], ['Kuwait', 1]],
-  [['Bahrain', 1], ['Oman', 1]],
-  [['Jordan', 1], ['Saudi Arabia', 1]]
+  [['Saudi Arabia', 2], ['United Arab Emirates', 2]],
+  [['Qatar', 1], ['Kuwait', 1], ['Bahrain', 1], ['Oman', 1]],
+  [['Saudi Arabia', 2], ['Qatar', 1], ['Kuwait', 1]],
+  [['United Arab Emirates', 2], ['Jordan', 1], ['Oman', 1]]
 ];
 const COUNTRIES = PLANS[SLOT];
 const AGE_DAYS = Number(process.env.WB_MAX_AGE || 45), AGE_SLACK = Number(process.env.WB_AGE_SLACK || 2);
