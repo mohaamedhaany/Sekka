@@ -15,6 +15,8 @@ const clean = s => String(s || '')
   .replace(/&quot;/gi, '"').replace(/&#0?39;|&apos;/gi, "'").replace(/&[a-zA-Z]+;/g, ' ')
   .replace(/[ \t]+/g, ' ').replace(/ *\n */g, '\n').replace(/\n{3,}/g, '\n\n').trim();
 
+import { relevantForEgypt } from './feeds-filter.mjs';
+
 const levelOf = t => {
   const s = String(t || '').toLowerCase();
   if (/\b(principal|head of|director|vp|chief|cto|lead|staff)\b/.test(s)) return 'lead';
@@ -75,6 +77,7 @@ function record({ source, id, company, title, url, city, place, remote, postedAt
 
 function merge(rec) {
   if (!rec.id || !rec.title || !rec.company || !rec.url) return;
+  if (!relevantForEgypt(rec)) { report.dropped_irrelevant = (report.dropped_irrelevant || 0) + 1; return; }
   const u = rec.url.split('?')[0];
   const hitId = byUrl.get(u) || byKey.get(key(rec));
   if (hitId) { byId.set(hitId, { ...byId.get(hitId), ...rec, id: hitId }); updated++; return; }
@@ -168,6 +171,17 @@ for (const [name, fn] of plan) {
   if (only.length && !only.includes(name)) continue;
   try { await fn(); } catch (e) { report[name + '_err'] = String(e.message || e).slice(0, 80); }
 }
+
+// تنظيف الفهرس: أي وظيفة من المصادر العامة مش مطابقة للفلتر (أونسايت في بلد تاني بدون
+// تأشيرة/نقل) بتتشال من الفهرس نفسه، مش بس من السحب الجديد.
+const FEED_SOURCES = new Set(['arbeitnow', 'jobicy', 'remoteok', 'workingnomads', 'remotive', 'himalayas']);
+let cleaned = 0;
+for (const [id, j] of [...byId]) {
+  if (!FEED_SOURCES.has(j.source)) continue;
+  const stored = shards[shardOf(id)][id] || '';
+  if (!relevantForEgypt({ ...j, desc: stored, snippet: j.snippet || '' })) { byId.delete(id); cleaned++; }
+}
+report.cleaned = cleaned;
 
 // الوصف بيتخزن في الشاردات زي بقية المصادر
 const final = [...byId.values()];

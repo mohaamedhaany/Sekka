@@ -100,6 +100,8 @@ jobs:
         run: node scripts/test-gate.mjs
       - name: اختبار تنظيم معدل الطلبات
         run: node scripts/test-wbfetch.mjs
+      - name: اختبار فلتر ملاءمة المصادر العامة
+        run: node scripts/test-feeds.mjs
       - name: بوابة النشر (وصف كامل + ٤٥ يوم)
         env:
           # jooble وhimalayas مقفولين — وظايفهم المعلقة مش هتقدر تعدّي البوابة، فبتتشال بدل ما تفضل معلقة للأبد
@@ -142,6 +144,7 @@ jobs:
             node scripts/stamp.mjs
             node scripts/test-gate.mjs
             node scripts/test-wbfetch.mjs
+            node scripts/test-feeds.mjs
             node scripts/test-design.mjs
             node scripts/test-fahemni.mjs
           }
