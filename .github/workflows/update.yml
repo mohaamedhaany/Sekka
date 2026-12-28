@@ -91,11 +91,14 @@ jobs:
         run: DESC_LIMIT=300 node scripts/fetch-desc.mjs
       - name: تطبيع العملات بسعر موثّق
         run: node scripts/currency.mjs
+      # سقف زمني للخطوة: التصنيف لما الباكلوج بيكبر بياخد وقت (المزوّد بيرد في ~٢.٤ ثانية للوظيفة)،
+      # ومن غير سقف بيقدر ياكل نص عمر النوبة. اللي مايتصنّفش بيتصنّف في النوبة اللي بعدها.
       - name: تصنيف الوظايف (مستوى + عنوان عربي + متطلبات)
         continue-on-error: true
+        timeout-minutes: 8
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
-        run: AI_LIMIT=300 node scripts/classify.mjs
+        run: AI_LIMIT=200 node scripts/classify.mjs
       - name: اختبارات بوابة النشر
         run: node scripts/test-gate.mjs
       - name: اختبار تنظيم معدل الطلبات
