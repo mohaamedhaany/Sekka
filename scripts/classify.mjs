@@ -31,8 +31,19 @@ async function callGemini(text){
   const order=goodModel?[goodModel,...MODELS.filter(m=>m!==goodModel)]:MODELS;
   let last='no model';
   for(const m of order){
-    const r=await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${m}:generateContent?key=${KEY}`,{
-      method:'POST',headers:{'content-type':'application/json'},body});
+    // أخطاء الشبكة («fetch failed») بتحصل من وقت للتاني من السيرفر، وكانت بتقفل الدفعة كلها.
+    // بنعيد المحاولة مرتين بهدوء قبل ما نستسلم.
+    let r=null;
+    for(let attempt=1;attempt<=3;attempt++){
+      try{
+        r=await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${m}:generateContent?key=${KEY}`,{
+          method:'POST',headers:{'content-type':'application/json'},body});
+        break;
+      }catch(e){
+        if(attempt===3) throw new Error('network: '+String(e.message||e).slice(0,30));
+        await new Promise(x=>setTimeout(x,attempt*3000));
+      }
+    }
     if(r.status===429) throw new Error('quota');
     if(!r.ok){ last='http '+r.status+' '+m; if(goodModel===m) goodModel=null; if(r.status>=500) await new Promise(x=>setTimeout(x,1500)); continue; }
     const d=await r.json();
