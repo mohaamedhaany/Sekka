@@ -1,6 +1,6 @@
 {
- "generatedAt": "2027-01-01T12:52:57.605Z",
- "jobs": 5701,
+ "generatedAt": "2027-01-01T14:40:47.731Z",
+ "jobs": 5730,
  "egypt": 752,
  "checkMinutes": 10,
  "timezone": "Africa/Cairo",
@@ -10,22 +10,22 @@
  "sources": 12,
  "shards": 3,
  "qcursor": 107,
- "postedToday": 185,
+ "postedToday": 213,
  "noexpEG": 108,
- "noexpAll": 755,
+ "noexpAll": 759,
  "limits": {
   "windowDays": 7,
-  "updatedAt": "2027-01-01T12:52:57.638Z",
+  "updatedAt": "2027-01-01T14:40:47.775Z",
   "sources": {
    "workable": {
-    "requests": 285,
+    "requests": 295,
     "limits": 50,
     "lastLimitAt": "2026-12-29T06:44:45.042Z",
     "lastMessage": "cooldown: stopped after 3 refusals",
     "lastRun": "stopped"
    },
    "feeds": {
-    "requests": 248,
+    "requests": 258,
     "limits": 0,
     "lastLimitAt": null,
     "lastMessage": null,
